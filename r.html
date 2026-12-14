@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://rhozzzyfucjcswpienpb.supabase.co; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://rhozzzyfucjcswpienpb.supabase.co; connect-src https://rhozzzyfucjcswpienpb.supabase.co; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
   <meta name="referrer" content="no-referrer" />
   <meta name="robots" content="noindex, nofollow" />
   <meta name="theme-color" content="#F2F6F6" media="(prefers-color-scheme: light)" />
@@ -130,6 +130,12 @@
     select { appearance: none; -webkit-appearance: none; padding-right: 36px; background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); background-position: calc(100% - 18px) 52%, calc(100% - 13px) 52%; background-size: 5px 5px; background-repeat: no-repeat; }
     .expires { margin: 4px 0 0; text-align: center; font-size: 0.8rem; color: var(--muted); }
     @media (min-width: 720px) { main { padding-top: 40px; } .bar { left: 50%; right: auto; bottom: 16px; width: min(560px, calc(100% - 32px)); transform: translateX(-50%); border: 1px solid var(--line); border-radius: 24px; padding: 12px 16px; box-shadow: 0 12px 30px rgba(15, 40, 50, 0.12); } }
+    .photos { display: flex; flex-wrap: wrap; gap: 8px; }
+    .photo { position: relative; width: 84px; height: 84px; border-radius: 14px; overflow: hidden; background: var(--soft); border: 1px solid var(--line); }
+    .photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .photo a { display: block; width: 100%; height: 100%; }
+    .photo .x { position: absolute; top: 4px; right: 4px; width: 26px; height: 26px; border-radius: 50%; border: none; background: rgba(15,25,35,0.72); color: #fff; font-size: 16px; line-height: 1; display: grid; place-items: center; cursor: pointer; }
+    .extras { display: flex; flex-wrap: wrap; gap: 4px 18px; }
     .toast { position: fixed; left: 50%; bottom: 110px; transform: translateX(-50%); background: var(--text); color: var(--bg); padding: 10px 16px; border-radius: 12px; font-weight: 600; font-size: 0.95rem; opacity: 0; transition: opacity .2s; pointer-events: none; max-width: 90vw; text-align: center; }
     .toast.on { opacity: 1; }
     .hidden { display: none !important; }
@@ -190,6 +196,7 @@
     </div>
   </div>
   <div id="toast" class="toast" role="status"></div>
+  <input id="photo-input" type="file" accept="image/*" multiple hidden />
 
   <script>
     (function () {
@@ -222,8 +229,28 @@
         return j;
       }
 
-      function edit(id) { return edits[id] || (edits[id] = { status: '', note: '', new_date: '', steps: new Set(), touched: false }); }
-      function changedCount() { return Object.values(edits).filter((e) => e.touched && (e.status || e.note.trim() || e.steps.size)).length; }
+      function edit(id) { return edits[id] || (edits[id] = { status: '', note: '', new_date: '', steps: new Set(), photos: [], touched: false }); }
+      const hasChange = (e) => e.touched && (e.status || e.note.trim() || e.steps.size || e.photos.length);
+      function changedCount() { return Object.values(edits).filter(hasChange).length; }
+
+      // Photos: shrunk on the phone first, then uploaded straight to private storage
+      async function compressImage(file, max = 1600) {
+        const bmp = await (window.createImageBitmap ? createImageBitmap(file) : new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = URL.createObjectURL(file); }));
+        const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+        const c = document.createElement('canvas');
+        c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+        c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+        return await new Promise((res) => c.toBlob((b) => res(b), 'image/jpeg', 0.82));
+      }
+      async function uploadPhoto(blob) {
+        const slot = await call({ action: 'reply_photo', token });
+        const fd = new FormData(); fd.append('cacheControl', '3600'); fd.append('', blob, 'photo.jpg');
+        const r = await fetch(slot.url, { method: 'PUT', body: fd, headers: { 'x-upsert': 'false' } });
+        if (!r.ok) throw new Error('upload_failed');
+        return slot.path;
+      }
+      const viewPhotos = (urls) => (urls && urls.length ? `<div class="photos">${urls.map((u) => `<span class="photo"><a href="${esc(u)}" target="_blank" rel="noopener" aria-label="Open photo"><img src="${esc(u)}" alt="Photo" loading="lazy" /></a></span>`).join('')}</div>` : '');
+      let photoFor = '';
       function updateBar() {
         const n = changedCount();
         $('send').disabled = !n;
@@ -255,6 +282,8 @@
           </div>` : ''}
           ${sent ? `<p class="sent-line">${ICON.tick} ${SENT_WORD[sent.status] || 'Sent'}. You can update it again below.</p>` : ''}
           ${it.message ? `<p class="from"><b>${esc(data.from || 'Note')}</b>${esc(it.message)}</p>` : ''}
+          ${viewPhotos(it.photo_urls)}
+          ${sent && (sent.photo_urls || []).length ? `<div><p class="sent-line" style="margin-bottom: 6px;">Photos you sent back</p>${viewPhotos(sent.photo_urls)}</div>` : ''}
           ${steps.length ? `<div class="progress"><span class="track"><i style="width: ${Math.round((doneN / steps.length) * 100)}%"></i></span><span>${doneN} of ${steps.length} done</span></div>
           <div class="steps">${steps.map((s) => `<button type="button" class="step" data-step="${esc(s.id)}" aria-pressed="${!!stepDone(s)}" ${s.done ? 'disabled' : ''}><span class="box">${stepDone(s) ? ICON.tick : ''}</span><span>${esc(s.text)}</span></button>`).join('')}</div>` : ''}
           <div class="choices" role="group" aria-label="How is it going?">
@@ -263,7 +292,12 @@
             <button type="button" class="choice" data-s="cant" aria-pressed="${e.status === 'cant'}">${ICON.cant}<span>Can't do it</span></button>
           </div>
           ${e.status === 'more_time' ? `<label class="f">New date that works for you<input type="date" data-date min="${today()}" value="${esc(e.new_date)}" /></label>` : ''}
-          ${e.noteOpen || e.note ? `<label class="f">Note for ${esc(data.from || 'them')}<textarea data-note maxlength="800" placeholder="Anything they should know">${esc(e.note)}</textarea></label>` : `<button type="button" class="linkbtn" data-open-note>+ Add a note</button>`}
+          ${e.noteOpen || e.note ? `<label class="f">Note for ${esc(data.from || 'them')}<textarea data-note maxlength="800" placeholder="Anything they should know">${esc(e.note)}</textarea></label>` : ''}
+          ${e.photos.length ? `<div class="photos">${e.photos.map((x, i) => `<span class="photo"><img src="${x.url}" alt="Your photo" /><button type="button" class="x" data-rm-photo="${i}" aria-label="Remove photo">×</button></span>`).join('')}</div>` : ''}
+          <div class="extras">
+            ${e.noteOpen || e.note ? '' : '<button type="button" class="linkbtn" data-open-note>+ Add a note</button>'}
+            ${e.photos.length < 4 ? `<button type="button" class="linkbtn" data-add-photo>+ ${e.photos.length ? 'Another photo' : 'Add a photo'}</button>` : ''}
+          </div>
         </section>`;
       }
 
@@ -341,6 +375,8 @@
         if (step) { const s = step.dataset.step; e.steps.has(s) ? e.steps.delete(s) : e.steps.add(s); e.touched = true; }
         else if (choice) { e.status = e.status === choice.dataset.s ? '' : choice.dataset.s; e.touched = true; }
         else if (ev.target.closest('[data-open-note]')) { e.noteOpen = true; }
+        else if (ev.target.closest('[data-add-photo]')) { photoFor = id; $('photo-input').click(); return; }
+        else if (ev.target.closest('[data-rm-photo]')) { const x = e.photos.splice(Number(ev.target.closest('[data-rm-photo]').dataset.rmPhoto), 1)[0]; if (x) URL.revokeObjectURL(x.url); }
         else return;
         const it = data.items.find((x) => x.id === id);
         card.outerHTML = itemHtml(it);
@@ -355,14 +391,44 @@
         e.touched = true; card.classList.add('changed'); updateBar();
       });
 
+      $('photo-input').addEventListener('change', async (ev) => {
+        const files = [...(ev.target.files || [])]; ev.target.value = '';
+        if (!photoFor) return;
+        const e = edit(photoFor);
+        for (const f of files) {
+          if (e.photos.length >= 4) { toast('Up to 4 photos each'); break; }
+          try { const blob = await compressImage(f); if (blob) e.photos.push({ blob, url: URL.createObjectURL(blob) }); } catch (err) { toast('Couldn’t read that photo'); }
+        }
+        e.touched = true;
+        const card = document.querySelector(`[data-id="${CSS.escape(photoFor)}"]`);
+        const it = data.items.find((x) => x.id === photoFor);
+        if (card && it) card.outerHTML = itemHtml(it);
+        updateBar();
+      });
+
       $('send').addEventListener('click', async () => {
-        const items = Object.entries(edits).filter(([, e]) => e.touched && (e.status || e.note.trim() || e.steps.size))
-          .map(([id, e]) => ({ id, status: e.status || 'update', note: e.note.trim(), new_date: e.new_date, steps_done: [...e.steps] }));
-        if (!items.length) return;
+        const chosen = Object.entries(edits).filter(([, e]) => hasChange(e));
+        if (!chosen.length) return;
         $('send').disabled = true; $('send').textContent = 'Sending…';
+        let items;
+        try {
+          const nPhotos = chosen.reduce((t, [, e]) => t + e.photos.length, 0);
+          if (nPhotos) $('send').textContent = nPhotos === 1 ? 'Uploading photo…' : `Uploading ${nPhotos} photos…`;
+          items = [];
+          for (const [id, e] of chosen) {
+            const photos = [];
+            for (const x of e.photos) photos.push(await uploadPhoto(x.blob));
+            items.push({ id, status: e.status || 'update', note: e.note.trim(), new_date: e.new_date, steps_done: [...e.steps], photos });
+          }
+          $('send').textContent = 'Sending…';
+        } catch (err) {
+          toast(err.status === 410 ? 'This page has closed.' : 'A photo didn’t upload. Check your connection and try again.');
+          updateBar();
+          return;
+        }
         try {
           await call({ action: 'reply', token, items });
-          for (const k of Object.keys(edits)) delete edits[k];
+          for (const k of Object.keys(edits)) { (edits[k].photos || []).forEach((x) => URL.revokeObjectURL(x.url)); delete edits[k]; }
           toast(`Sent to ${data.from || 'them'}. Thank you.`);
           $('hint').textContent = 'Sent. Come back to this page any time to update again.';
           $('join').classList.add('thanks');
