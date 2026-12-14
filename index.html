@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Diverse Universe: a calm focus app</title>
+  <meta name="description" content="A calm focus app, built with ADHD and dyslexia in mind, by a dyslexic founder. One thing at a time, brain dump, focus timer and gentle nudges." />
+  <meta name="theme-color" content="#F2F5F6" />
+  <meta property="og:title" content="Diverse Universe" />
+  <meta property="og:description" content="A calm focus app, built with ADHD and dyslexia in mind, by a dyslexic founder." />
+  <meta property="og:image" content="https://diverseuniverse.org/icons/rabbit-icon-512.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/rabbit-favicon-32.png" />
+  <link rel="apple-touch-icon" href="icons/rabbit-apple-touch-icon.png" />
+  <style>
+    @font-face { font-family: 'DM Sans'; src: url('DMSans.woff2') format('woff2'); font-weight: 400 800; font-display: swap; }
+    :root { --bg: #F2F5F6; --card: #FCFDFD; --soft: #E9EFF1; --text: #17303A; --text2: #3E5862; --muted: #5E727A; --accent: #1F5662;
+      --grad: linear-gradient(160deg, #2A6D7A 0%, #1F5662 100%); --shadow: 0 8px 24px rgba(31,86,98,0.08); --n1: rgba(120,190,200,0.20); --n2: rgba(120,190,200,0.12); }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #0F1A24; --card: #172431; --soft: #1E2E3B; --text: #E6EEF0; --text2: #BBCAD0; --muted: #93A6AE; --accent: #7CC3CF;
+        --grad: linear-gradient(160deg, #3E8C99 0%, #2A6D7A 100%); --shadow: none; --n1: rgba(90,160,180,0.16); --n2: rgba(120,110,190,0.12); }
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--bg); }
+    body { margin: 0; color: var(--text); font-family: 'DM Sans', system-ui, sans-serif; font-size: 18px; line-height: 1.55; -webkit-font-smoothing: antialiased;
+      background: radial-gradient(60% 40% at 10% 0%, var(--n1), transparent 70%), radial-gradient(50% 40% at 100% 30%, var(--n2), transparent 70%), var(--bg); }
+    main { max-width: 760px; margin: 0 auto; padding: 48px 22px 40px; }
+    .brand { display: flex; align-items: center; gap: 14px; font-weight: 700; font-size: 1.05rem; }
+    .brand img { width: 52px; height: 52px; border-radius: 14px; box-shadow: 0 10px 26px rgba(31,86,98,0.22); }
+    h1 { font-size: clamp(2.2rem, 7vw, 3.4rem); line-height: 1.08; letter-spacing: -0.02em; margin: 44px 0 16px; }
+    .lead { font-size: 1.2rem; color: var(--text2); margin: 0 0 28px; max-width: 34em; }
+    .ctas { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 54px; padding: 0 28px; border-radius: 999px; font-weight: 700; text-decoration: none; font-size: 1.05rem; }
+    .btn.main { background: var(--grad); color: #fff; box-shadow: 0 8px 20px rgba(31,86,98,0.22); }
+    .soon { color: var(--muted); font-size: 0.95rem; }
+    h2 { font-size: 1.5rem; letter-spacing: -0.01em; margin: 64px 0 18px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+    .card { background: var(--card); border-radius: 20px; padding: 20px; box-shadow: var(--shadow); }
+    @media (prefers-color-scheme: dark) { .card { border: 1px solid #2A3C4A; } }
+    .card b { display: block; font-size: 1.08rem; margin-bottom: 4px; }
+    .card span { color: var(--text2); font-size: 0.98rem; }
+    .founder { background: var(--soft); border-radius: 20px; padding: 22px; margin-top: 16px; color: var(--text2); }
+    footer { max-width: 760px; margin: 0 auto; padding: 24px 22px 48px; display: flex; flex-wrap: wrap; gap: 18px; color: var(--muted); font-size: 0.95rem; }
+    footer a { color: var(--accent); }
+    a:focus-visible, .btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="brand"><img src="icons/rabbit-icon-512.png" alt="" /> Diverse Universe</div>
+    <h1>A calm focus app.</h1>
+    <p class="lead">Built with ADHD and dyslexia in mind, by a dyslexic founder. Pick one thing, start it, and get back on track when you drift.</p>
+    <div class="ctas">
+      <a class="btn main" href="https://lawton1964.github.io/diverse-universe/?source=site">Try it free</a>
+      <span class="soon">Works in your browser. Android app coming to Google Play.</span>
+    </div>
+
+    <h2>What it does</h2>
+    <div class="grid">
+      <div class="card"><b>One thing at a time</b><span>Today shows the one task that matters now, not a wall of lists.</span></div>
+      <div class="card"><b>Brain dump</b><span>Type, talk or snap a photo of your notes. It sorts them into tasks.</span></div>
+      <div class="card"><b>Focus timer</b><span>Set your own length. A gentle circle, not a stopwatch.</span></div>
+      <div class="card"><b>Climb out of rabbit holes</b><span>Fell down one? It helps you park it and get back to what matters.</span></div>
+      <div class="card"><b>Share tasks with anyone</b><span>Send a task to someone. They tick it off and send it back, no app needed.</span></div>
+      <div class="card"><b>Easy to read</b><span>Simple or full layout, calm colours, and an easy-read or dyslexia font.</span></div>
+    </div>
+
+    <h2>Why it exists</h2>
+    <div class="founder">I'm Chris, and I'm dyslexic. Most productivity apps felt busy and wordy to me. Diverse Universe is the calm, simple tool I wanted: fewer words, fewer taps, and kindness when the day goes sideways.</div>
+  </main>
+  <footer>
+    <span>© 2026 Diverse Universe</span>
+    <a href="privacy/">Privacy</a>
+    <a href="https://lawton1964.github.io/diverse-universe/delete-account.html">Delete your account</a>
+    <a href="mailto:diverseuniverse.app@gmail.com">Contact</a>
+  </footer>
+</body>
+</html>
