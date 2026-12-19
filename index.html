@@ -1,159 +1,202 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-AU">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Diverse Universe: one thing at a time</title>
   <meta name="description" content="A calm focus app, built with ADHD and dyslexia in mind, by a dyslexic founder. One thing at a time, brain dump, focus timer and gentle nudges." />
-  <meta name="theme-color" content="#F3F7F9" />
+  <meta name="theme-color" content="#FFA898" />
   <meta property="og:title" content="Diverse Universe" />
   <meta property="og:description" content="A calm focus app, built with ADHD and dyslexia in mind, by a dyslexic founder." />
-  <meta property="og:image" content="https://diverseuniverse.org/icons/rabbit-icon-512.png" />
+  <meta property="og:image" content="https://diverseuniverse.org/img/share.png" />
+  <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" type="image/png" sizes="32x32" href="icons/rabbit-favicon-32.png" />
   <link rel="apple-touch-icon" href="icons/rabbit-apple-touch-icon.png" />
   <style>
     @font-face { font-family: 'DM Sans'; src: url('DMSans.woff2') format('woff2'); font-weight: 100 1000; font-display: swap; }
-    /* Same colours as the app: navy ink, warm orange, misty background */
-    :root { --bg: #F3F7F9; --bg2: #E2EBF0; --card: #FFFFFF; --soft: #EAF0F3; --line: #E0E8ED; --text: #142440; --text2: #4A5B70; --muted: #66768A;
-      --teal: #22585F; --orange-a: #F7B567; --orange-b: #EE8A2E; --navy: #16233A; --shadow: 0 10px 30px rgba(20,36,64,0.08); }
-    @media (prefers-color-scheme: dark) {
-      :root { --bg: #0E1626; --bg2: #0A1120; --card: #151F33; --soft: #1A2640; --line: #26324A; --text: #EEF2F8; --text2: #C2CCDA; --muted: #95A3B6;
-        --teal: #9ED3DB; --navy: #0A1120; --shadow: none; }
-    }
+    /* Soft coral: the same colours as the app */
+    :root { color-scheme: light; --coral: #FFA898; --blush: #FFEDE9; --ink: #321C19; --ink2: #5E443F; --line: #F0DAD5; }
     * { box-sizing: border-box; }
-    html { background: var(--bg); }
-    body { margin: 0; color: var(--text); font-family: 'DM Sans', system-ui, sans-serif; font-size: 18px; line-height: 1.55; -webkit-font-smoothing: antialiased;
-      background: radial-gradient(900px 700px at 50% 0%, var(--card) 0%, var(--bg) 55%, var(--bg2) 100%) no-repeat, var(--bg); }
-    a { color: var(--teal); }
-    main { max-width: 1080px; margin: 0 auto; padding: 36px 22px 40px; overflow-x: clip; }
-    .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; font-size: 1.05rem; letter-spacing: -0.01em; }
-    .brand img { width: 46px; height: 46px; border-radius: 13px; box-shadow: 0 10px 24px rgba(20,36,64,0.22); }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: #fff; color: var(--ink); font-family: 'DM Sans', system-ui, sans-serif; font-size: 18px; line-height: 1.55; -webkit-font-smoothing: antialiased; overflow-x: clip; }
+    .in { max-width: 1120px; margin: 0 auto; padding-inline: 22px; }
+    h1, h2, h3 { margin: 0; letter-spacing: -0.03em; line-height: 1.05; font-weight: 800; text-wrap: balance; }
+    h2 { font-size: clamp(2rem, 5.4vw, 3rem); }
+    p { margin: 0; }
+    a { color: inherit; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 58px; padding: 0 32px; border-radius: 16px; background: var(--ink); color: #fff; font-weight: 800; font-size: 1.1rem; text-decoration: none; }
+    .btn:hover { background: #4A2C27; }
+    a:focus-visible, button:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; border-radius: 12px; }
+    .phone { background: #1C1110; border-radius: 13% / 6.9%; padding: 3.2%; }
+    .phone img { display: block; width: 100%; height: auto; border-radius: 10.4% / 5.5%; }
 
-    .hero { display: grid; gap: 28px; align-items: center; margin-top: 30px; }
-    .eyebrow { display: inline-block; padding: 7px 14px; border-radius: 999px; background: var(--card); border: 1px solid var(--line); color: var(--teal);
-      font-size: 0.78rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
-    h1 { font-size: clamp(2.8rem, 9vw, 4.6rem); line-height: 0.98; letter-spacing: -0.045em; margin: 16px 0 16px; font-weight: 800; }
-    .acc { background: linear-gradient(100deg, var(--orange-a), var(--orange-b)); -webkit-background-clip: text; background-clip: text; color: transparent; }
-    .lead { font-size: 1.2rem; color: var(--text2); margin: 0 0 26px; max-width: 30em; }
-    .ctas { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; }
-    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 56px; padding: 0 30px; border-radius: 999px; font-weight: 800; text-decoration: none; font-size: 1.08rem; }
-    .btn.main { background: linear-gradient(135deg, var(--orange-a), var(--orange-b)); color: #fff; box-shadow: 0 12px 28px rgba(238,138,46,0.38); }
-    .btn.main:hover { filter: brightness(1.04); transform: translateY(-1px); }
-    .soon { color: var(--muted); font-size: 0.95rem; }
+    header { background: var(--coral); }
+    .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 22px; }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; }
+    .brand img { width: 46px; height: 46px; border-radius: 13px; }
+    .top a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; text-underline-offset: 4px; }
+    .hero { display: grid; gap: 20px; padding-top: 44px; }
+    h1 { font-size: clamp(3.3rem, 14.5vw, 6.6rem); line-height: 0.94; letter-spacing: -0.05em; }
+    .lead { font-size: 1.22rem; margin: 24px 0 28px; max-width: 29em; }
+    .soon { margin-top: 14px; font-size: 1rem; }
+    .stage { position: relative; width: min(340px, 84vw); margin: 140px auto 0; height: min(480px, 118vw); }
+    .peek { position: absolute; z-index: 2; right: 20px; top: -146px; width: 116px; }
+    .stage .phone { position: relative; z-index: 1; }
+    .crop { overflow: hidden; height: 100%; }
 
-    /* Phone with a real app screen, the rabbit peeking over the top */
-    .phone-wrap { position: relative; justify-self: center; width: min(300px, 76vw); margin-top: 96px; }
-    .phone-wrap::before { content: ''; position: absolute; inset: -40px -50px; border-radius: 80px; background: radial-gradient(closest-side, rgba(246,179,94,0.35), transparent); z-index: 0; }
-    .phone { position: relative; z-index: 1; background: var(--navy); border-radius: 46px; padding: 12px; box-shadow: 0 30px 60px rgba(20,36,64,0.25); }
-    .phone img { display: block; width: 100%; height: auto; border-radius: 35px; }
-    .peek { position: absolute; z-index: 2; right: 18px; top: -112px; width: 104px; }
+    section { padding-block: 84px; }
+    .three { display: grid; gap: 18px; margin-top: 36px; }
+    .shot { background: var(--blush); border-radius: 28px; padding: 30px 26px 0; overflow: hidden; display: flex; flex-direction: column; }
+    .shot:nth-child(2) { background: var(--coral); }
+    .shot h3, .more h3 { font-size: 1.5rem; letter-spacing: -0.02em; line-height: 1.15; }
+    .shot p { margin: 8px 0 26px; }
+    .shot .crop { height: 390px; margin-top: auto; }
+    .shot .phone { width: min(270px, 100%); margin-inline: auto; }
+    .more { display: grid; gap: 28px 40px; margin-top: 52px; }
+    .more p { margin-top: 6px; color: var(--ink2); }
 
-    h2 { font-size: clamp(1.6rem, 4.6vw, 2.2rem); letter-spacing: -0.03em; line-height: 1.1; margin: 76px 0 20px; font-weight: 800; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
-    .card { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 22px; box-shadow: var(--shadow); }
-    .ico { width: 44px; height: 44px; border-radius: 14px; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 12px;
-      background: rgba(246,179,94,0.16); color: var(--orange-b); }
-    .card b { display: block; font-size: 1.1rem; margin-bottom: 4px; letter-spacing: -0.01em; }
-    .card span { color: var(--text2); font-size: 0.98rem; }
+    .themes { background: var(--blush); overflow: hidden; }
+    .themes .in { display: grid; gap: 34px; align-items: center; }
+    .sws { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 14px; margin-top: 26px; }
+    .sws button { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 6px 12px 6px 6px; border: 2px solid transparent; border-radius: 16px; background: none; color: var(--ink); font: inherit; font-size: 1rem; font-weight: 700; line-height: 1.15; text-align: left; cursor: pointer; }
+    .sws button[aria-pressed="true"] { background: #fff; border-color: var(--ink); }
+    .sws i { flex: none; width: 42px; height: 42px; border-radius: 12px; box-shadow: inset 0 0 0 1px rgba(50,28,25,0.12); }
+    .themes .phone { width: min(310px, 80vw); margin: 0 auto; }
 
-    .plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
-    .plan { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 24px; box-shadow: var(--shadow); }
-    .plan.best { border: 2px solid var(--orange-b); }
-    .plan .name { font-weight: 800; font-size: 1.15rem; }
-    .plan .price { font-size: 2.1rem; font-weight: 800; letter-spacing: -0.03em; margin: 2px 0 10px; }
-    .plan .price small { font-size: 1rem; font-weight: 600; color: var(--muted); letter-spacing: 0; }
-    .plan ul { margin: 0; padding-left: 20px; color: var(--text2); }
-    .plan li { margin: 4px 0; }
-    .tag { display: inline-block; margin-left: 8px; padding: 3px 10px; border-radius: 999px; background: linear-gradient(135deg, var(--orange-a), var(--orange-b)); color: #fff; font-size: 0.72rem; font-weight: 800; vertical-align: middle; }
-    .note { color: var(--muted); font-size: 0.95rem; margin-top: 14px; }
+    .plans { display: grid; gap: 18px; margin-top: 36px; }
+    .plan { border: 2px solid var(--line); border-radius: 28px; padding: 30px 28px; }
+    .plan.best { background: var(--coral); border-color: var(--coral); }
+    .plan .name { font-weight: 800; font-size: 1.2rem; }
+    .plan .price { font-size: 3rem; font-weight: 800; letter-spacing: -0.04em; line-height: 1.15; margin: 2px 0 14px; }
+    .plan .price small { font-size: 1.05rem; font-weight: 600; letter-spacing: 0; }
+    .plan ul { margin: 0; padding-left: 20px; }
+    .plan li { margin: 6px 0; }
+    .note { margin-top: 20px; color: var(--ink2); max-width: 44em; }
 
-    .founder { background: var(--card); border: 1px solid var(--line); border-left: 5px solid var(--orange-b); border-radius: 22px; padding: 24px; color: var(--text2); box-shadow: var(--shadow); }
-    .final { text-align: center; margin: 80px 0 10px; }
-    .final h2 { margin: 0 0 18px; }
-    footer { max-width: 1080px; margin: 0 auto; padding: 24px 22px 48px; display: flex; flex-wrap: wrap; gap: 18px; color: var(--muted); font-size: 0.95rem; }
-    @media (prefers-color-scheme: dark) { .phone { background: #22304A; box-shadow: 0 0 0 1px #33415E, 0 30px 60px rgba(0,0,0,0.45); } }
-    a:focus-visible, .btn:focus-visible { outline: 3px solid var(--orange-b); outline-offset: 3px; }
+    .founder { background: var(--ink); color: #FFF2EF; }
+    .founder .in { max-width: 820px; }
+    .founder h2 { color: var(--coral); }
+    .founder p { font-size: clamp(1.2rem, 2.8vw, 1.5rem); line-height: 1.5; margin-top: 22px; }
 
-    @media (min-width: 880px) {
-      main { padding-top: 44px; }
-      .hero { grid-template-columns: 1.15fr 0.85fr; gap: 40px; margin-top: 40px; }
-      .phone-wrap { margin-top: 110px; width: 320px; }
-      .grid { grid-template-columns: repeat(3, 1fr); }
+    .final { background: var(--coral); text-align: center; padding-bottom: 96px; }
+    .final .card { position: relative; display: inline-block; max-width: 620px; width: 100%; margin-top: 46px; padding: 48px 24px 50px; border-radius: 30px; background: #fff; }
+    .final .btn { margin-top: 24px; }
+    .ears { position: absolute; left: 50%; bottom: 100%; width: 148px; margin-left: -74px; display: block; }
+    footer { padding: 28px 0 48px; }
+    footer .in { display: flex; flex-wrap: wrap; gap: 4px 22px; align-items: center; font-size: 1rem; color: var(--ink2); }
+    footer a { display: inline-flex; align-items: center; min-height: 44px; }
+
+    @media (min-width: 760px) {
+      .three { grid-template-columns: repeat(3, 1fr); }
+      .more { grid-template-columns: repeat(3, 1fr); }
+      .plans { grid-template-columns: 1fr 1fr; }
+      section { padding-block: 110px; }
     }
-    @media (prefers-reduced-motion: no-preference) { .btn.main { transition: transform .15s, filter .15s; } }
+    @media (min-width: 900px) {
+      .hero { grid-template-columns: 1.15fr 0.85fr; gap: 48px; align-items: center; padding-top: 30px; }
+      .hero > div:first-child { padding-bottom: 60px; }
+      .stage { width: 370px; height: 560px; margin-top: 132px; }
+      .themes .in { grid-template-columns: 1fr 0.8fr; gap: 70px; }
+      .themes .phone { width: 320px; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    @media (prefers-reduced-motion: no-preference) { .peek { animation: up 0.8s cubic-bezier(0.2,0.8,0.3,1) 0.3s both; } @keyframes up { from { transform: translateY(120px); } } }
   </style>
 </head>
 <body>
-  <main>
-    <div class="brand"><img src="icons/rabbit-icon-512.png" alt="" /> Diverse Universe</div>
-
-    <section class="hero">
+  <header>
+    <div class="in top"><div class="brand"><img src="icons/rabbit-icon-512.png" alt="" /> Diverse Universe</div><a href="#pricing">Pricing</a></div>
+    <div class="in hero">
       <div>
-        <span class="eyebrow">A calm focus app</span>
-        <h1>One thing<br><span class="acc">at a time.</span></h1>
-        <p class="lead">Built with ADHD and dyslexia in mind, by a dyslexic founder. Pick one thing, start it, and get back on track when you drift.</p>
-        <div class="ctas">
-          <a class="btn main" href="https://lawton1964.github.io/diverse-universe/?source=site">Try it free</a>
-          <span class="soon">7 days free in your browser. Android app coming soon.</span>
-        </div>
+        <h1>One thing at a time.</h1>
+        <p class="lead">A calm focus app, built with ADHD and dyslexia in mind, by a dyslexic founder. Pick one thing, start it, and get back on track when you drift.</p>
+        <a class="btn" href="https://lawton1964.github.io/diverse-universe/?source=site">Try it free</a>
+        <p class="soon">7 days free in your browser. Android app coming soon.</p>
       </div>
-      <div class="phone-wrap">
+      <div class="stage">
         <svg class="peek" viewBox="312 270 400 560" aria-hidden="true">
-          <g stroke="#0F1C30" stroke-width="14" stroke-linejoin="round" stroke-linecap="round" fill="#FFFFFF">
+          <g stroke="#321C19" stroke-width="14" stroke-linejoin="round" stroke-linecap="round" fill="#FFFFFF">
             <path d="M440 520 C392 420 380 300 430 286 C486 274 494 410 484 506 Z"/>
             <path d="M584 520 C632 420 644 300 594 286 C538 274 530 410 540 506 Z"/>
             <ellipse cx="512" cy="660" rx="178" ry="150"/>
           </g>
-          <path d="M446 500 C414 420 410 330 434 322 C460 316 466 420 464 496 Z" fill="#F7B6C8"/>
-          <path d="M578 500 C610 420 614 330 590 322 C564 316 558 420 560 496 Z" fill="#F7B6C8"/>
-          <path d="M424 640 Q448 610 472 640 M552 640 Q576 610 600 640" fill="none" stroke="#0F1C30" stroke-width="14" stroke-linecap="round"/>
-          <ellipse cx="408" cy="690" rx="28" ry="17" fill="#F7B6C8" opacity=".85"/><ellipse cx="616" cy="690" rx="28" ry="17" fill="#F7B6C8" opacity=".85"/>
-          <path d="M500 672 Q512 682 524 672 M512 678 L512 690 M494 694 Q512 712 530 694" fill="none" stroke="#0F1C30" stroke-width="9" stroke-linecap="round"/>
-          <g stroke="#0F1C30" stroke-width="13" stroke-linejoin="round" fill="#FFFFFF"><ellipse cx="430" cy="790" rx="50" ry="34"/><ellipse cx="594" cy="790" rx="50" ry="34"/></g>
-          <g stroke="#0F1C30" stroke-width="7" stroke-linecap="round"><path d="M418 784 v12 M442 784 v12 M582 784 v12 M606 784 v12"/></g>
+          <path d="M446 500 C414 420 410 330 434 322 C460 316 466 420 464 496 Z" fill="#FFA898"/>
+          <path d="M578 500 C610 420 614 330 590 322 C564 316 558 420 560 496 Z" fill="#FFA898"/>
+          <path d="M424 640 Q448 610 472 640 M552 640 Q576 610 600 640" fill="none" stroke="#321C19" stroke-width="14" stroke-linecap="round"/>
+          <ellipse cx="408" cy="690" rx="28" ry="17" fill="#FFA898" opacity=".85"/><ellipse cx="616" cy="690" rx="28" ry="17" fill="#FFA898" opacity=".85"/>
+          <path d="M500 672 Q512 682 524 672 M512 678 L512 690 M494 694 Q512 712 530 694" fill="none" stroke="#321C19" stroke-width="9" stroke-linecap="round"/>
+          <g stroke="#321C19" stroke-width="13" stroke-linejoin="round" fill="#FFFFFF"><ellipse cx="430" cy="790" rx="50" ry="34"/><ellipse cx="594" cy="790" rx="50" ry="34"/></g>
+          <g stroke="#321C19" stroke-width="7" stroke-linecap="round"><path d="M418 784 v12 M442 784 v12 M582 784 v12 M606 784 v12"/></g>
         </svg>
-        <div class="phone"><img src="app-today.jpg" alt="The Today screen of Diverse Universe, showing one task, Finish the proposal, with a Begin button" width="640" height="1100" /></div>
+        <div class="crop"><div class="phone"><img  src="img/today-coral.webp" alt="The Today screen of Diverse Universe, showing one task, Write the party invite, with a Begin button" width="590" height="1111" /></div></div>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section class="in">
+      <h2>What it does</h2>
+      <div class="three">
+        <div class="shot"><h3>Brain dump</h3><p>Type, talk or snap a photo of your notes. It sorts them into tasks.</p><div class="crop"><div class="phone"><img  src="img/brain-dump.webp" alt="Brain dump screen with a messy list typed in" width="590" height="1111" loading=lazy /></div></div></div>
+        <div class="shot"><h3>Focus timer</h3><p>Set your own length. The rabbit climbs up as you go.</p><div class="crop"><div class="phone"><img  src="img/focus.webp" alt="Focus screen with rabbit ears rising behind the timer circle" width="590" height="1111" loading=lazy /></div></div></div>
+        <div class="shot"><h3>Climb out of rabbit holes</h3><p>Fell down one? Park it and get back to what matters.</p><div class="crop"><div class="phone"><img  src="img/rabbit-hole.webp" alt="Rabbit hole screen asking what pulled you in" width="590" height="1111" loading=lazy /></div></div></div>
+      </div>
+      <div class="more">
+        <div><h3>One thing at a time</h3><p>Today shows the one task that matters now, not a wall of lists.</p></div>
+        <div><h3>Share tasks with anyone</h3><p>Send a task to someone. They tick it off and send it back, no app needed.</p></div>
+        <div><h3>Easy to read</h3><p>Simple or full layout, calm colours, and an easy-read or dyslexia font.</p></div>
       </div>
     </section>
 
-    <h2>What it does</h2>
-    <div class="grid">
-      <div class="card"><span class="ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg></span><b>One thing at a time</b><span>Today shows the one task that matters now, not a wall of lists.</span></div>
-      <div class="card"><span class="ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 6h16M4 12h10M4 18h7"/></svg></span><b>Brain dump</b><span>Type, talk or snap a photo of your notes. It sorts them into tasks.</span></div>
-      <div class="card"><span class="ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg></span><b>Focus timer</b><span>Set your own length. A gentle circle, not a stopwatch.</span></div>
-      <div class="card"><span class="ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><ellipse cx="12" cy="18" rx="8" ry="3"/><path d="M12 15V4M8 8l4-4 4 4"/></svg></span><b>Climb out of rabbit holes</b><span>Fell down one? Park it and get back to what matters.</span></div>
-      <div class="card"><span class="ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg></span><b>Share tasks with anyone</b><span>Send a task to someone. They tick it off and send it back, no app needed.</span></div>
-      <div class="card"><span class="ico" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 20l6-16 6 16M6.5 14h7M17 20h4"/></svg></span><b>Easy to read</b><span>Simple or full layout, calm colours, and an easy-read or dyslexia font.</span></div>
-    </div>
-
-    <h2>Simple pricing</h2>
-    <div class="plans">
-      <div class="plan">
-        <div class="name">Base</div>
-        <div class="price">A$2.49 <small>a month</small></div>
-        <ul><li>Your tasks, one thing at a time</li><li>Focus timer, Park and Rabbit hole</li><li>Mood, Sleep and Wins</li><li>Reminders, and sync between phone and PC</li></ul>
+    <section class="themes">
+      <div class="in">
+        <div><h2>Pick colours that suit you.</h2><div class="sws" role="group" aria-label="Colour themes"><button type="button" data-t="coral" aria-pressed="true"><i style="background:#FFA898"></i>Soft coral</button><button type="button" data-t="sherbet" aria-pressed="false"><i style="background:linear-gradient(120deg,#FFBE8A,#FF9FB4 52%,#D5B4F2)"></i>Sherbet</button><button type="button" data-t="peachdawn" aria-pressed="false"><i style="background:linear-gradient(135deg,#FFD3B0,#FFB2C0)"></i>Peach dawn</button><button type="button" data-t="apricot" aria-pressed="false"><i style="background:linear-gradient(135deg,#FFCB95,#FFA77F)"></i>Apricot</button><button type="button" data-t="sunrise" aria-pressed="false"><i style="background:linear-gradient(180deg,#E9E2F2,#FBDDDD 48%,#FFE7CC)"></i>Sunrise</button><button type="button" data-t="cocoa" aria-pressed="false"><i style="background:#EBD8CA"></i>Milk and cocoa</button><button type="button" data-t="shell" aria-pressed="false"><i style="background:linear-gradient(135deg,#FBD3CF,#E0D0F0)"></i>Shell</button><button type="button" data-t="seaglass" aria-pressed="false"><i style="background:linear-gradient(135deg,#BDEBE3,#BFE0EE)"></i>Sea glass</button><button type="button" data-t="dusk" aria-pressed="false"><i style="background:linear-gradient(135deg,#2B2530 50%,#FFB39F 50%)"></i>Dusk</button><button type="button" data-t="moonstone" aria-pressed="false"><i style="background:linear-gradient(135deg,#FFFFFF,#CFD0DB)"></i>Moonstone</button></div></div>
+        <div class="phone"><img id="theme-img" src="img/today-coral.webp" alt="The Today screen in the Soft coral theme" width="590" height="1111" loading=lazy /></div>
       </div>
-      <div class="plan best">
-        <div class="name">Everything <span class="tag">Recommended</span></div>
-        <div class="price">A$5.99 <small>a month</small></div>
-        <ul><li>All of Base</li><li>AI help: brain dump sorting, I'm stuck, photo notes and the coach</li><li>Projects, Life admin, goals and habits</li><li>Send a task and get the reply back</li></ul>
-      </div>
-    </div>
-    <p class="note">Start with 7 days free, no card needed. Pay with a card, Google Pay or Apple Pay. Cancel any time. Your list is always yours.</p>
+    </section>
 
-    <h2>Why it exists</h2>
-    <div class="founder">I'm Chris. I've often found productivity apps and task lists rigid and hard to get value from. Most felt busy and wordy to me. Diverse Universe is the calm, simple tool I wanted: fewer words, fewer taps, and kindness when the day goes sideways.<br><br>Not every mind works the same way. Diverse Universe gives you options to plan, focus and get things done your way.</div>
+    <section class="in" id="pricing">
+      <h2>Simple pricing</h2>
+      <div class="plans">
+        <div class="plan">
+          <div class="name">Base</div>
+          <div class="price">A$2.49 <small>a month</small></div>
+          <ul><li>Your tasks, one thing at a time</li><li>Focus timer, Park and Rabbit hole</li><li>Mood, Sleep and Wins</li><li>Reminders, and sync between phone and PC</li></ul>
+        </div>
+        <div class="plan best">
+          <div class="name">Everything (recommended)</div>
+          <div class="price">A$5.99 <small>a month</small></div>
+          <ul><li>All of Base</li><li>AI help: brain dump sorting, I'm stuck, photo notes and the coach</li><li>Projects, Life admin, goals and habits</li><li>Send a task and get the reply back</li></ul>
+        </div>
+      </div>
+      <p class="note">Start with 7 days free, no card needed. Pay with a card, Google Pay or Apple Pay. Cancel any time. Your list is always yours.</p>
+    </section>
+
+    <section class="founder">
+      <div class="in">
+        <h2>Why it exists</h2>
+        <p>I'm Chris. I've often found productivity apps and task lists rigid and hard to get value from. Most felt busy and wordy to me. Diverse Universe is the calm, simple tool I wanted: fewer words, fewer taps, and kindness when the day goes sideways.</p>
+        <p>Not every mind works the same way. Diverse Universe gives you options to plan, focus and get things done your way.</p>
+      </div>
+    </section>
 
     <section class="final">
-      <h2>Ready for your <span class="acc">one thing?</span></h2>
-      <a class="btn main" href="https://lawton1964.github.io/diverse-universe/?source=site">Try it free</a>
+      <div class="in"><div class="card"><svg class="ears" viewBox="0 0 74 50" aria-hidden="true"><g fill="#fff" stroke="#321C19" stroke-width="3"><ellipse cx="25" cy="36" rx="11" ry="32" transform="rotate(-9 25 60)"/><ellipse cx="49" cy="36" rx="11" ry="32" transform="rotate(16 49 60)"/></g><g fill="#FFA898"><ellipse cx="25" cy="39" rx="4.5" ry="21" transform="rotate(-9 25 60)"/><ellipse cx="49" cy="39" rx="4.5" ry="21" transform="rotate(16 49 60)"/></g></svg><h2>Ready for your one thing?</h2><a class="btn" href="https://lawton1964.github.io/diverse-universe/?source=site">Try it free</a></div></div>
     </section>
   </main>
-  <footer>
+  <footer><div class="in">
     <span>© 2026 Diverse Universe</span>
     <a href="privacy/">Privacy</a>
     <a href="https://lawton1964.github.io/diverse-universe/delete-account.html">Delete your account</a>
     <a href="mailto:diverseuniverse.app@gmail.com">Contact</a>
-  </footer>
+  </div></footer>
+  <script>
+    document.querySelector('.sws').addEventListener('click', (e) => {
+      const b = e.target.closest('button'); if (!b) return;
+      document.querySelectorAll('.sws button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      const i = document.getElementById('theme-img');
+      i.src = 'img/today-' + b.dataset.t + '.webp';
+      i.alt = 'The Today screen in the ' + b.textContent + ' theme';
+    });
+  </script>
 </body>
 </html>
