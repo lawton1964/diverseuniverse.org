@@ -311,7 +311,7 @@
         $('hello').textContent = `Hi ${data.name}`;
         $('initial').textContent = (data.name || '?').trim().charAt(0).toUpperCase();
         const from = data.from || 'They';
-        $('join-text').textContent = `${from} uses it to plan, focus and share tasks like these. A calm focus app built with ADHD and dyslexia in mind, by a dyslexic founder.`;
+        $('join-text').textContent = `${from} uses it to plan, focus and share tasks like these. A calm focus app for everyone. Built with ADHD and dyslexia in mind, by a dyslexic founder.`;
         $('join-play').classList.toggle('hidden', !(PLAY_LIVE && /Android/.test(navigator.userAgent)));
         $('lead').textContent = items.length
           ? `${data.from || 'Someone'} asked for your help with ${items.length === 1 ? 'this' : `these ${items.length} things`}. Update what you can, then tap Send back.`
