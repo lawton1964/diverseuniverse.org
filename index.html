@@ -15,7 +15,7 @@
   <style>
     @font-face { font-family: 'DM Sans'; src: url('DMSans.woff2') format('woff2'); font-weight: 100 1000; font-display: swap; }
     /* Soft coral: the same colours as the app */
-    :root { color-scheme: light; --coral: #FFA898; --blush: #FFEDE9; --ink: #321C19; --ink2: #5E443F; --line: #F0DAD5; }
+    :root { color-scheme: light; --coral: #FFA898; --blush: #FFEDE9; --ink: #15223C; --ink2: #414D65; --line: #EFDDDB; }
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
     body { margin: 0; background: #fff; color: var(--ink); font-family: 'DM Sans', system-ui, sans-serif; font-size: 18px; line-height: 1.55; -webkit-font-smoothing: antialiased; overflow-x: clip; }
@@ -25,9 +25,9 @@
     p { margin: 0; }
     a { color: inherit; }
     .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 58px; padding: 0 32px; border-radius: 16px; background: var(--ink); color: #fff; font-weight: 800; font-size: 1.1rem; text-decoration: none; }
-    .btn:hover { background: #4A2C27; }
+    .btn:hover { background: #24355A; }
     a:focus-visible, button:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; border-radius: 12px; }
-    .phone { background: #1C1110; border-radius: 13% / 6.9%; padding: 3.2%; }
+    .phone { background: #0D1526; border-radius: 13% / 6.9%; padding: 3.2%; }
     .phone img { display: block; width: 100%; height: auto; border-radius: 10.4% / 5.5%; }
 
     header { background: var(--coral); }
@@ -60,7 +60,7 @@
     .sws { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 14px; margin-top: 26px; }
     .sws button { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 6px 12px 6px 6px; border: 2px solid transparent; border-radius: 16px; background: none; color: var(--ink); font: inherit; font-size: 1rem; font-weight: 700; line-height: 1.15; text-align: left; cursor: pointer; }
     .sws button[aria-pressed="true"] { background: #fff; border-color: var(--ink); }
-    .sws i { flex: none; width: 42px; height: 42px; border-radius: 12px; box-shadow: inset 0 0 0 1px rgba(50,28,25,0.12); }
+    .sws i { flex: none; width: 42px; height: 42px; border-radius: 12px; box-shadow: inset 0 0 0 1px rgba(21,34,60,0.12); }
     .themes .phone { width: min(310px, 80vw); margin: 0 auto; }
 
     .plans { display: grid; gap: 18px; margin-top: 36px; }
@@ -115,18 +115,18 @@
       </div>
       <div class="stage">
         <svg class="peek" viewBox="312 270 400 560" aria-hidden="true">
-          <g stroke="#321C19" stroke-width="14" stroke-linejoin="round" stroke-linecap="round" fill="#FFFFFF">
+          <g stroke="#15223C" stroke-width="14" stroke-linejoin="round" stroke-linecap="round" fill="#FFFFFF">
             <path d="M440 520 C392 420 380 300 430 286 C486 274 494 410 484 506 Z"/>
             <path d="M584 520 C632 420 644 300 594 286 C538 274 530 410 540 506 Z"/>
             <ellipse cx="512" cy="660" rx="178" ry="150"/>
           </g>
           <path d="M446 500 C414 420 410 330 434 322 C460 316 466 420 464 496 Z" fill="#FFA898"/>
           <path d="M578 500 C610 420 614 330 590 322 C564 316 558 420 560 496 Z" fill="#FFA898"/>
-          <path d="M424 640 Q448 610 472 640 M552 640 Q576 610 600 640" fill="none" stroke="#321C19" stroke-width="14" stroke-linecap="round"/>
+          <path d="M424 640 Q448 610 472 640 M552 640 Q576 610 600 640" fill="none" stroke="#15223C" stroke-width="14" stroke-linecap="round"/>
           <ellipse cx="408" cy="690" rx="28" ry="17" fill="#FFA898" opacity=".85"/><ellipse cx="616" cy="690" rx="28" ry="17" fill="#FFA898" opacity=".85"/>
-          <path d="M500 672 Q512 682 524 672 M512 678 L512 690 M494 694 Q512 712 530 694" fill="none" stroke="#321C19" stroke-width="9" stroke-linecap="round"/>
-          <g stroke="#321C19" stroke-width="13" stroke-linejoin="round" fill="#FFFFFF"><ellipse cx="430" cy="790" rx="50" ry="34"/><ellipse cx="594" cy="790" rx="50" ry="34"/></g>
-          <g stroke="#321C19" stroke-width="7" stroke-linecap="round"><path d="M418 784 v12 M442 784 v12 M582 784 v12 M606 784 v12"/></g>
+          <path d="M500 672 Q512 682 524 672 M512 678 L512 690 M494 694 Q512 712 530 694" fill="none" stroke="#15223C" stroke-width="9" stroke-linecap="round"/>
+          <g stroke="#15223C" stroke-width="13" stroke-linejoin="round" fill="#FFFFFF"><ellipse cx="430" cy="790" rx="50" ry="34"/><ellipse cx="594" cy="790" rx="50" ry="34"/></g>
+          <g stroke="#15223C" stroke-width="7" stroke-linecap="round"><path d="M418 784 v12 M442 784 v12 M582 784 v12 M606 784 v12"/></g>
         </svg>
         <div class="crop"><div class="phone"><img  src="img/today-coral.webp" alt="The Today screen of Diverse Universe, showing one task, Write the party invite, with a Begin button" width="590" height="1111" /></div></div>
       </div>
@@ -180,7 +180,7 @@
     </section>
 
     <section class="final">
-      <div class="in"><div class="card"><svg class="ears" viewBox="0 0 74 50" aria-hidden="true"><g fill="#fff" stroke="#321C19" stroke-width="3"><ellipse cx="25" cy="36" rx="11" ry="32" transform="rotate(-9 25 60)"/><ellipse cx="49" cy="36" rx="11" ry="32" transform="rotate(16 49 60)"/></g><g fill="#FFA898"><ellipse cx="25" cy="39" rx="4.5" ry="21" transform="rotate(-9 25 60)"/><ellipse cx="49" cy="39" rx="4.5" ry="21" transform="rotate(16 49 60)"/></g></svg><h2>Ready for your one thing?</h2><a class="btn" href="https://lawton1964.github.io/diverse-universe/?source=site">Try it free</a></div></div>
+      <div class="in"><div class="card"><svg class="ears" viewBox="0 0 74 50" aria-hidden="true"><g fill="#fff" stroke="#15223C" stroke-width="3"><ellipse cx="25" cy="36" rx="11" ry="32" transform="rotate(-9 25 60)"/><ellipse cx="49" cy="36" rx="11" ry="32" transform="rotate(16 49 60)"/></g><g fill="#FFA898"><ellipse cx="25" cy="39" rx="4.5" ry="21" transform="rotate(-9 25 60)"/><ellipse cx="49" cy="39" rx="4.5" ry="21" transform="rotate(16 49 60)"/></g></svg><h2>Ready for your one thing?</h2><a class="btn" href="https://lawton1964.github.io/diverse-universe/?source=site">Try it free</a></div></div>
     </section>
   </main>
   <footer><div class="in">
