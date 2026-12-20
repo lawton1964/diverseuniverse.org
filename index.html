@@ -63,6 +63,22 @@
     .sws i { flex: none; width: 42px; height: 42px; border-radius: 12px; box-shadow: inset 0 0 0 1px rgba(21,34,60,0.12); }
     .themes .phone { width: min(310px, 80vw); margin: 0 auto; }
 
+    .pill { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; margin-top: 18px; padding: 8px 20px 8px 16px; border-radius: 999px; background: #fff; font-weight: 700; font-size: 1rem; line-height: 1.25; text-decoration: none; }
+    .pill:hover { text-decoration: underline; text-underline-offset: 4px; }
+    .pill .dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #FF8552; }
+    .devices { padding-bottom: 0; }
+    .devs { display: grid; gap: 18px; margin-top: 36px; }
+    .dev { border: 2px solid var(--line); border-radius: 28px; padding: 28px; }
+    .dev h3 { font-size: 1.5rem; }
+    .dev { display: flex; flex-direction: column; align-items: flex-start; }
+    .dev ol { margin: 12px 0 0; padding-left: 22px; }
+    .dev li { margin: 6px 0; }
+    .devices .sub { margin-top: 14px; font-size: 1.15rem; color: var(--ink2); }
+    .play { margin-top: 18px; padding: 28px; border-radius: 28px; background: var(--coral); }
+    .play h3 { font-size: 1.6rem; }
+    .play p { margin-top: 8px; max-width: 36em; }
+    .dev .go { display: inline-flex; align-items: center; min-height: 44px; margin-top: auto; padding-top: 14px; font-weight: 700; text-underline-offset: 4px; }
+
     .plans { display: grid; gap: 18px; margin-top: 36px; }
     .plan { border: 2px solid var(--line); border-radius: 28px; padding: 30px 28px; }
     .plan.best { background: var(--coral); border-color: var(--coral); }
@@ -90,6 +106,7 @@
       .three { grid-template-columns: repeat(3, 1fr); }
       .more { grid-template-columns: repeat(3, 1fr); }
       .plans { grid-template-columns: 1fr 1fr; }
+      .devs { grid-template-columns: repeat(3, 1fr); }
       section { padding-block: 110px; }
     }
     @media (min-width: 900px) {
@@ -111,7 +128,8 @@
         <h1>One thing at a time.</h1>
         <p class="lead">A calm focus app for everyone. Built with ADHD and dyslexia in mind, by a dyslexic founder. Pick one thing, start it, and get back on track when you drift.</p>
         <a class="btn" href="https://app.diverseuniverse.org/?source=site">Try it free</a>
-        <p class="soon">7 days free in your browser. Android app coming soon.</p>
+        <p class="soon">7 days free, no card needed. Add it to your home screen on any device.</p>
+        <a class="pill" href="#devices"><span class="dot" aria-hidden="true"></span>On Google Play mid January</a>
       </div>
       <div class="stage">
         <svg class="peek" viewBox="312 270 400 560" aria-hidden="true">
@@ -151,6 +169,31 @@
       <div class="in">
         <div><h2>Pick colours that suit you.</h2><div class="sws" role="group" aria-label="Colour themes"><button type="button" data-t="coral" aria-pressed="true"><i style="background:#FFA898"></i>Soft coral</button><button type="button" data-t="sherbet" aria-pressed="false"><i style="background:linear-gradient(120deg,#FFBE8A,#FF9FB4 52%,#D5B4F2)"></i>Sherbet</button><button type="button" data-t="peachdawn" aria-pressed="false"><i style="background:linear-gradient(135deg,#FFD3B0,#FFB2C0)"></i>Peach dawn</button><button type="button" data-t="apricot" aria-pressed="false"><i style="background:linear-gradient(135deg,#FFCB95,#FFA77F)"></i>Apricot</button><button type="button" data-t="sunrise" aria-pressed="false"><i style="background:linear-gradient(180deg,#E9E2F2,#FBDDDD 48%,#FFE7CC)"></i>Sunrise</button><button type="button" data-t="cocoa" aria-pressed="false"><i style="background:#EBD8CA"></i>Milk and cocoa</button><button type="button" data-t="shell" aria-pressed="false"><i style="background:linear-gradient(135deg,#FBD3CF,#E0D0F0)"></i>Shell</button><button type="button" data-t="seaglass" aria-pressed="false"><i style="background:linear-gradient(135deg,#BDEBE3,#BFE0EE)"></i>Sea glass</button><button type="button" data-t="dusk" aria-pressed="false"><i style="background:linear-gradient(135deg,#2B2530 50%,#FFB39F 50%)"></i>Dusk</button><button type="button" data-t="moonstone" aria-pressed="false"><i style="background:linear-gradient(135deg,#FFFFFF,#CFD0DB)"></i>Moonstone</button></div></div>
         <div class="phone"><img id="theme-img" src="img/today-coral.webp" alt="The Today screen in the Soft coral theme" width="590" height="1111" loading=lazy /></div>
+      </div>
+    </section>
+
+    <section class="devices" id="devices">
+      <div class="in">
+        <h2>Put it on your home screen today.</h2>
+        <p class="sub">It works on any phone, tablet or computer. You don't need an app store.</p>
+        <div class="devs">
+          <div class="dev">
+            <h3>Android</h3>
+            <ol><li>Open the app in Chrome.</li><li>Tap <strong>⋮</strong> at the top.</li><li>Tap <strong>Add to Home screen</strong>.</li></ol>
+            <a class="go" href="https://app.diverseuniverse.org/?source=site">Open the app</a>
+          </div>
+          <div class="dev">
+            <h3>iPhone and iPad</h3>
+            <ol><li>Open the app in Safari.</li><li>Tap <strong>Share</strong>.</li><li>Tap <strong>Add to Home Screen</strong>.</li></ol>
+            <a class="go" href="https://app.diverseuniverse.org/apple">Show me each step</a>
+          </div>
+          <div class="dev">
+            <h3>Computer</h3>
+            <ol><li>Open the app in Chrome or Edge.</li><li>Click the <strong>install</strong> icon in the address bar.</li></ol>
+            <a class="go" href="https://app.diverseuniverse.org/?source=site">Open the app</a>
+          </div>
+        </div>
+        <div class="play"><h3>Coming to Google Play</h3><p>The Android app arrives mid January 2027. Start now and your list will be there when you sign in.</p></div>
       </div>
     </section>
 
