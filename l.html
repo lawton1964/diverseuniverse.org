@@ -72,6 +72,7 @@
     .save { background: #fff; border: 2px solid var(--coral); }
     .save ol { margin: 0; padding-left: 22px; display: grid; gap: 6px; }
     .save .btn.wide { width: 100%; margin-top: 4px; }
+    .try p { margin: 0; color: var(--muted); } .try .btn { text-decoration: none; text-align: center; align-self: flex-start; display: inline-flex; align-items: center; justify-content: center; }
     .save .small { margin: 0; font-size: .86rem; color: var(--muted); }
     .save .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
     .x { flex: none; width: 40px; height: 40px; border: 0; background: none; font-size: 1.5rem; line-height: 1; cursor: pointer; color: var(--ink2); }
@@ -329,6 +330,8 @@
       '<p style="margin:0">One tap from your home screen, straight to this page.</p>' +
       '<button class="btn wide" id="save-go">' + esc(info.label) + '</button>' + steps + '</div>';
   }
+  // A quiet invite at the end of the page, for people who like what they see
+  var TRY = '<div class="card try"><h2>Want one for your own list?</h2><p>This was made with Diverse Universe, a calm app for doing one thing at a time. No account needed to start.</p><a class="btn alt" href="https://app.diverseuniverse.org/?try=1&amp;source=shared" target="_blank" rel="noopener">Try it yourself</a></div>';
   function saveGo() {
     if (installPrompt) {
       var pr = installPrompt; installPrompt = null;
@@ -403,7 +406,7 @@
     all.forEach(function (l) { openOf(l).forEach(function (i) { if (i.who === 'them') mine.push({ l: l, i: i, flag: i.flag, due: i.due }); }); });
     mine.sort(bySoon);
     if (mine.length) html += '<h2 class="h">Yours, coming up</h2><div class="list">' + mine.slice(0, 5).map(function (m) { return rowHtml(m.i, m.l, true); }).join('') + '</div>';
-    app.innerHTML = html + saveCardHtml();
+    app.innerHTML = html + saveCardHtml() + TRY;
     saveBind();
     if (first) window.scrollTo(0, 0);
   }
@@ -480,7 +483,7 @@
       '<form class="field" id="note-form"><label for="note-in" class="hidden">Message</label><input id="note-in" type="text" maxlength="600" placeholder="Message ' + fromN + '" autocomplete="off" /><button class="btn alt" type="submit">Send</button></form></div>';
     var keepFocus = document.activeElement && document.activeElement.id;
     var noteVal = (document.getElementById('note-in') || {}).value || '';
-    app.innerHTML = html;
+    app.innerHTML = html + TRY;
     if (noteVal) document.getElementById('note-in').value = noteVal;
     if (keepFocus === 'note-in') document.getElementById('note-in').focus();
     saveBind();
