@@ -69,7 +69,7 @@
     .pill:hover { text-decoration: underline; text-underline-offset: 4px; }
     .pill .dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #FF8552; }
     .devices { padding-bottom: 0; }
-    .devs { display: grid; gap: 18px; margin-top: 36px; }
+    .devs { display: grid; gap: 18px; margin-top: 18px; }
     .dev { border: 2px solid var(--line); border-radius: 28px; padding: 28px; }
     .dev h3 { font-size: 1.5rem; }
     .dev { display: flex; flex-direction: column; align-items: flex-start; }
@@ -99,6 +99,10 @@
     .final { background: var(--coral); text-align: center; padding-bottom: 96px; }
     .final .card { position: relative; display: inline-block; max-width: 620px; width: 100%; margin-top: 46px; padding: 48px 24px 50px; border-radius: 30px; background: #fff; }
     .final .btn { margin-top: 24px; }
+    .ctas { display: flex; flex-wrap: wrap; gap: 12px; }
+    .btn.alt { background: transparent; color: var(--ink); border: 2px solid var(--ink); }
+    .devs-go { margin-top: 26px; }
+    .devs-or { margin-top: 22px; color: var(--ink2); }
     .ears { position: absolute; left: 50%; bottom: 100%; width: 148px; margin-left: -74px; display: block; }
     footer { padding: 28px 0 48px; }
     footer .in { display: flex; flex-wrap: wrap; gap: 4px 22px; align-items: center; font-size: 1rem; color: var(--ink2); }
@@ -129,7 +133,7 @@
       <div>
         <h1>One thing at a time.</h1>
         <p class="lead">A calm focus app for everyone. Built with ADHD and dyslexia in mind, by a dyslexic founder. Pick one thing, start it, and get back on track when you drift.</p>
-        <a class="btn" href="https://app.diverseuniverse.org/?source=site">Try it free</a>
+        <div class="ctas"><a class="btn" href="https://app.diverseuniverse.org/?source=site">Try it free</a><a class="btn alt get-app" href="https://app.diverseuniverse.org/?install=1&amp;source=site">Get the app</a></div>
         <p class="soon">7 days free, no card needed. Add it to your home screen on any device.</p>
         <a class="pill" href="#devices"><span class="dot" aria-hidden="true"></span>On Google Play mid January</a>
       </div>
@@ -178,6 +182,8 @@
       <div class="in">
         <h2>Put it on your home screen today.</h2>
         <p class="sub">It works on any phone, tablet or computer. You don't need an app store.</p>
+        <a class="btn get-app devs-go" href="https://app.diverseuniverse.org/?install=1&amp;source=site">Get the app on this device</a>
+        <p class="devs-or">It picks the right steps for your device. Or follow them yourself:</p>
         <div class="devs">
           <div class="dev">
             <h3>Android</h3>
@@ -243,5 +249,13 @@
       i.alt = 'The Today screen in the ' + b.textContent + ' theme';
     });
   </script>
+<script>
+  // iPhone and iPad in Safari go straight to the picture guide, as Apple has no one-tap install
+  (function () {
+    var ua = navigator.userAgent;
+    var ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (ios && !/CriOS|FxiOS|EdgiOS/.test(ua)) document.querySelectorAll('.get-app').forEach(function (a) { a.href = 'https://app.diverseuniverse.org/apple'; });
+  })();
+</script>
 </body>
 </html>
