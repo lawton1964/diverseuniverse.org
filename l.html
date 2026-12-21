@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://rhozzzyfucjcswpienpb.supabase.co; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://rhozzzyfucjcswpienpb.supabase.co; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
   <meta name="referrer" content="no-referrer" />
   <meta name="robots" content="noindex, nofollow" />
   <meta name="theme-color" content="#FFA898" />
@@ -527,6 +527,32 @@
     }).catch(function () { if (!list) app.innerHTML = '<p class="msg-line">No connection. Pull down to try again.</p>'; });
   }
   load();
+  /* ---------- New version of this page? Pick it up by itself ----------
+     Change BUILD every time this page is published. */
+  var BUILD = '2026-12-21-2';
+  var lastLook = 0, newBuild = '';
+  function busy() {
+    return rec || document.querySelector('.sheet-bd') || /^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '') ||
+      Array.prototype.some.call(document.querySelectorAll('input'), function (i) { return i.value.trim(); });
+  }
+  function swap() {
+    // Never while they're typing, and only once per version so it can't loop
+    if (!newBuild || busy()) return;
+    try { if (sessionStorage.getItem('du_l_build') === newBuild) return; sessionStorage.setItem('du_l_build', newBuild); } catch (e) { return; }
+    location.reload();
+  }
+  function lookForNew() {
+    if (newBuild) { swap(); return; }
+    if (Date.now() - lastLook < 300000) return;
+    lastLook = Date.now();
+    fetch(location.pathname + location.search, { cache: 'reload' }).then(function (x) { return x.ok ? x.text() : ''; }).then(function (t) {
+      var m = t.match(/var BUILD = '([^']+)'/);
+      if (m && m[1] !== BUILD) { newBuild = m[1]; swap(); }
+    }).catch(function () {});
+  }
+  setTimeout(lookForNew, 1500);
+  setInterval(function () { if (document.visibilityState === 'visible') lookForNew(); }, 20000);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') lookForNew(); });
   // Stay up to date while it's open
   setInterval(function () { if (key && list && document.visibilityState === 'visible' && !document.querySelector('.sheet-bd') && document.activeElement.tagName !== 'INPUT') load(); }, 15000);
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && key) load(); });
