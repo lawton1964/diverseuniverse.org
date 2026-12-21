@@ -93,6 +93,10 @@
     .sheet input { width: 100%; min-width: 0; min-height: 52px; border-radius: 16px; border: 1.5px solid var(--line); background: #fff; padding: 0 16px; font-size: 1rem; font-weight: 400; }
     .sheet .filters button { min-height: 44px; }
     .t .talk { display: flex; align-items: center; gap: 5px; width: fit-content; margin-top: 3px; padding: 2px 9px; border-radius: 99px; background: #FFDAD3; color: var(--ink); font-weight: 700; }
+    .t .doing { display: flex; align-items: center; gap: 6px; width: fit-content; margin-top: 4px; padding: 3px 11px 3px 8px; border-radius: 99px; background: var(--ink); color: #fff; font-weight: 700; }
+    .dico { flex: none; display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 2px solid currentColor; background: linear-gradient(90deg, currentColor 50%, transparent 50%); }
+    .on-it { width: 100%; min-height: 50px; display: flex; align-items: center; justify-content: center; gap: 9px; border-radius: 16px; border: 2px dashed var(--ink); background: #fff; color: var(--ink); font-weight: 700; font-size: 1rem; cursor: pointer; }
+    .on-it[aria-pressed="true"] { border-style: solid; background: var(--ink); color: #fff; }
     .marks { display: flex; flex-wrap: wrap; gap: 8px; }
     .marks svg { margin-right: 6px; vertical-align: -2px; }
     .prio { align-self: flex-start; min-height: 44px; padding: 0 16px; border-radius: 99px; border: 1.5px solid var(--line); background: #fff; font-weight: 700; cursor: pointer; }
@@ -224,11 +228,11 @@
   }
   // Ticked things last. By date: soonest day first, no date after, with things to discuss and priority at the top of each day
   function order(a, b) {
-    return (a.done ? 1 : 0) - (b.done ? 1 : 0) || (sort === 'date' ? (a.due || '9999').localeCompare(b.due || '9999') : 0) || (a.done ? 0 : (b.talk ? 1 : 0) - (a.talk ? 1 : 0) || (b.flag ? 1 : 0) - (a.flag ? 1 : 0));
+    return (a.done ? 1 : 0) - (b.done ? 1 : 0) || (a.done ? 0 : (b.doing ? 1 : 0) - (a.doing ? 1 : 0)) || (sort === 'date' ? (a.due || '9999').localeCompare(b.due || '9999') : 0) || (a.done ? 0 : (b.talk ? 1 : 0) - (a.talk ? 1 : 0) || (b.flag ? 1 : 0) - (a.flag ? 1 : 0));
   }
   // Which heading a task sits under
   function dayOf(i) {
-    if (i.done) return 'Done'; if (!i.due) return 'No date'; if (i.due < day(0)) return 'Overdue'; if (i.due === day(0)) return 'Today'; if (i.due === day(1)) return 'Tomorrow';
+    if (i.done) return 'Done'; if (i.doing) return 'In progress'; if (!i.due) return 'No date'; if (i.due < day(0)) return 'Overdue'; if (i.due === day(0)) return 'Today'; if (i.due === day(1)) return 'Tomorrow';
     var d = new Date(i.due + 'T12:00:00');
     return ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][d.getDay()] + ' ' + dueText(i.due).replace(/^\w+ /, '') + (i.due > day(180) && i.due.slice(0, 4) !== day(0).slice(0, 4) ? ' ' + i.due.slice(0, 4) : '');
   }
@@ -428,7 +432,7 @@
     var who = solo ? '' : /^p_/.test(i.who) ? '<span class="who other">' + esc(nameOf(l, i.who)) + '</span>' : i.who === 'them' ? '<span class="who me">Me</span>' : i.who === 'me' ? '<span class="who them">' + fromN + '</span>' : (i.done ? '<span class="who">Anyone</span>' : '<button class="who" data-accept="' + esc(i.id) + '" aria-label="I’ll do ' + esc(i.text) + '">I’ll do it</button>');
     var late = !!i.due && !i.done && i.due < day(0);
     var sub = home ? (solo ? 'From ' + fromN : esc(l.name)) : i.done && i.doneBy ? 'Ticked by ' + esc(nameOf(l, i.doneBy)) : i.by === 'them' ? 'Added by you' : '';
-    return '<div class="row' + (i.done ? ' done' : '') + (inDay === 'last' ? ' last' : '') + '" data-l="' + esc(l.t) + '"><button class="tick" data-tick="' + esc(i.id) + '" aria-pressed="' + !!i.done + '"><span class="box">' + (i.done ? TICK : '') + '</span><span class="t">' + (i.flag ? FLAG : '') + esc(i.text) + (i.due && (!inDay || i.done || late) ? '<small class="due' + (late ? ' late' : '') + '">' + (late ? 'Was due ' : 'Due ') + esc(late ? dueText(i.due).replace(/^\w{3} /, '') : dueText(i.due)) + '</small>' : '') + (i.talk && !i.done ? '<small class="talk">' + CHAT + 'To discuss' + (i.talk !== 'them' ? ' · ' + esc(nameOf(l, i.talk)) : '') + '</small>' : '') + (sub ? '<small>' + sub + '</small>' : '') + '</span></button>' + who +
+    return '<div class="row' + (i.done ? ' done' : '') + (inDay === 'last' ? ' last' : '') + '" data-l="' + esc(l.t) + '"><button class="tick" data-tick="' + esc(i.id) + '" aria-pressed="' + !!i.done + '"><span class="box">' + (i.done ? TICK : '') + '</span><span class="t">' + (i.flag ? FLAG : '') + esc(i.text) + (i.due && (!inDay || i.done || i.doing || late) ? '<small class="due' + (late ? ' late' : '') + '">' + (late ? 'Was due ' : 'Due ') + esc(late ? dueText(i.due).replace(/^\w{3} /, '') : dueText(i.due)) + '</small>' : '') + (i.doing && !i.done ? '<small class="doing"><i class="dico" aria-hidden="true"></i>In progress · ' + (i.doing === 'them' ? 'You' : esc(nameOf(l, i.doing))) + '</small>' : '') + (i.talk && !i.done ? '<small class="talk">' + CHAT + 'To discuss' + (i.talk !== 'them' ? ' · ' + esc(nameOf(l, i.talk)) : '') + '</small>' : '') + (sub ? '<small>' + sub + '</small>' : '') + '</span></button>' + who +
       '<button class="msgbtn" data-msg="' + esc(i.id) + '" aria-label="' + (solo ? 'More for ' : 'Edit ') + esc(i.text) + '">' + PEN + '</button>' + (home || l.kind === 'project' || i.nosteps ? '' : stepsHtml(i)) + '</div>';
   }
   function saveBind() {
@@ -520,6 +524,7 @@
     var solo = list.kind === 'person'; // single tasks: they can discuss, add steps and message, not change it
     var bd = document.createElement('div'); bd.className = 'sheet-bd';
     bd.innerHTML = '<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ed-t"><h2 id="ed-t">' + (solo ? esc(it.text) : 'Edit ' + (list.kind === 'project' ? 'step' : 'task')) + '</h2>' +
+      (it.done || list.kind === 'project' || it.nosteps ? '' : (it.doing && it.doing !== 'them' ? '<p class="lab">' + esc(nameOf(list, it.doing)) + ' is working on this.</p>' : '') + '<button type="button" class="on-it" id="ed-doing" aria-pressed="' + (it.doing === 'them') + '"><i class="dico" aria-hidden="true"></i>' + (it.doing === 'them' ? 'In progress. Tap to pause' : it.doing ? 'I’m on it now' : 'Mark in progress') + '</button>') +
       '<div' + (solo ? ' class="hidden"' : ' style="display:contents"') + '><label>Name<input id="ed-text" type="text" maxlength="160" autocomplete="off" value="' + esc(was.text) + '" /></label>' +
       '<label>Due date<input id="ed-due" type="date" value="' + esc(was.due) + '" /></label>' +
       '<div class="filters" role="group" aria-label="Quick dates">' + [[day(0), 'Today'], [day(1), 'Tomorrow'], ['', 'No date']].map(function (c) { return '<button type="button" data-d="' + c[0] + '">' + c[1] + '</button>'; }).join('') + '</div>' +
@@ -561,6 +566,7 @@
       else if (w) { who = w.getAttribute('data-w'); paint(); }
       else if (rm) { if (!armed) { armed = true; rm.textContent = 'Tap again to remove'; return; } close(); op({ type: 'remove', id: id }); }
       else if (e.target.closest('#ed-steps')) { if (save()) { stepsOpen = id; stepText = ''; render(); var n = document.getElementById('step-in'); if (n) n.focus(); } }
+      else if (e.target.closest('#ed-doing')) { var on = it.doing !== 'them'; if (save()) op({ type: 'edit', id: id, doing: on }); }
       else if (e.target.closest('#ed-talk')) { talk = !talk; paint(); }
       else if (e.target.closest('#ed-prio')) { flag = !flag; paint(); }
       else if (e.target === bd || e.target.closest('#ed-x')) close();
