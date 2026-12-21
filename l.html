@@ -134,6 +134,9 @@
     .pb.s { background: var(--soft); margin-top: 8px; height: 7px; }
     .pb.s i { background: var(--them); }
     h2.h { margin: 4px 0 -4px; font-size: 1.05rem; }
+    .who.other { background: #FFDAD3; border-color: #FFDAD3; }
+    .ask { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; border-top: 1px solid var(--line); }
+    .ask small { display: block; color: var(--muted); }
     .hidden { display: none !important; }
     @media (prefers-reduced-motion: no-preference) { .row { transition: background .2s; } }
   </style>
@@ -350,15 +353,18 @@
     if (!st.length && !open) return '';
     return '<div class="steps"><button type="button" class="steps-t" data-steps="' + esc(i.id) + '" aria-expanded="' + open + '">' + (st.length ? 'Steps ' + st.filter(function (s) { return s.done; }).length + ' of ' + st.length : 'Steps') + ' <span aria-hidden="true">' + (open ? '▴' : '▾') + '</span></button>' +
       (open ? st.map(function (s) {
-        return '<div class="step' + (s.done ? ' done' : '') + '"><button type="button" class="tick" data-step="' + esc(s.id) + '" data-of="' + esc(i.id) + '" aria-pressed="' + !!s.done + '"><span class="box">' + (s.done ? TICK : '') + '</span><span class="t">' + esc(s.text) + '</span></button><button type="button" class="x" data-step-del="' + esc(s.id) + '" data-of="' + esc(i.id) + '" aria-label="Remove ' + esc(s.text) + '">×</button></div>';
+        return '<div class="step' + (s.done ? ' done' : '') + '"><button type="button" class="tick" data-step="' + esc(s.id) + '" data-of="' + esc(i.id) + '" aria-pressed="' + !!s.done + '"><span class="box">' + (s.done ? TICK : '') + '</span><span class="t">' + esc(s.text) + '</span></button>' + (list && list.kind === 'person' ? '' : '<button type="button" class="x" data-step-del="' + esc(s.id) + '" data-of="' + esc(i.id) + '" aria-label="Remove ' + esc(s.text) + '">×</button>') + '</div>';
       }).join('') + '<form class="field" id="step-form"><input id="step-in" type="text" maxlength="300" enterkeyhint="done" autocomplete="off" placeholder="Add a step" aria-label="Add a step to ' + esc(i.text) + '" value="' + esc(stepText) + '" /><button class="btn" type="submit">Add</button></form>' : '') + '</div>';
   }
   /* ---------- Everything shared with you: home, then lists and projects ---------- */
   var all = [], view = '';
   var plural = function (n, one, many) { return n + ' ' + (n === 1 ? one : many); };
   var ICON = function (p) { return '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>'; };
+  var I_TODO = ICON('<path d="M4 12l5 5L20 6"></path>');
+  var nameOf = function (l, v) { return v === 'them' ? 'you' : v === 'me' ? l.from || 'Them' : (l.people || {})[v] || 'Someone else'; };
+  var phText = function () { return !list ? 'Add to the list' : list.kind === 'person' ? 'Ask for something' : list.kind === 'project' ? 'Add a step' : 'Add to the list'; };
   var I_LIST = ICON('<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"></path>'), I_PROJ = ICON('<path d="M5 21V4h13l-3 4.5 3 4.5H5"></path>');
-  var kindOf = function (k) { return all.filter(function (l) { return (l.kind === 'project' ? 'project' : 'list') === k; }); };
+  var kindOf = function (k) { return all.filter(function (l) { return (l.kind || 'list') === k; }); };
   var openOf = function (l) { return (l.items || []).filter(function (i) { return !i.done; }); };
   var bySoon = function (a, b) { return (b.flag ? 1 : 0) - (a.flag ? 1 : 0) || (a.due || '9999').localeCompare(b.due || '9999'); };
   function big(attr, icon, title, sub, pct) {
@@ -390,6 +396,7 @@
     var psMine = ps.reduce(function (n, l) { return n + openOf(l).filter(function (i) { return i.who === 'them'; }).length; }, 0);
     var o = owners();
     var html = BRAND + '<div class="hero">' + EARS + '<h1>' + (me ? 'Hi ' + esc(me) : 'Hello') + '</h1><p>Here’s what ' + (o.length === 1 ? esc(o[0]) + ' has' : 'people have') + ' shared with you.</p></div>';
+    kindOf('person').forEach(function (l) { html += big('data-open="' + esc(l.t) + '"', I_TODO, 'Your actions', plural(openOf(l).length, 'thing', 'things') + ' to do' + (o.length > 1 ? ' for ' + (l.from || 'someone') : '')); });
     if (ls.length) html += big('data-cat="lists"', I_LIST, 'Lists', plural(ls.length, 'list', 'lists') + ', ' + plural(lsOpen, 'thing', 'things') + ' to do');
     if (ps.length) html += big('data-cat="projects"', I_PROJ, 'Projects', plural(ps.length, 'project', 'projects') + (psMine ? ', ' + (psMine === 1 ? '1 step is' : psMine + ' steps are') + ' yours' : ''));
     var mine = [];
@@ -414,11 +421,12 @@
   }
   function rowHtml(i, l, home, inDay) {
     var fromN = esc(l.from || 'Them');
-    var who = i.who === 'them' ? '<span class="who me">Me</span>' : i.who === 'me' ? '<span class="who them">' + fromN + '</span>' : (i.done ? '<span class="who">Anyone</span>' : '<button class="who" data-accept="' + esc(i.id) + '" aria-label="I’ll do ' + esc(i.text) + '">I’ll do it</button>');
+    var solo = l.kind === 'person';
+    var who = solo ? '' : /^p_/.test(i.who) ? '<span class="who other">' + esc(nameOf(l, i.who)) + '</span>' : i.who === 'them' ? '<span class="who me">Me</span>' : i.who === 'me' ? '<span class="who them">' + fromN + '</span>' : (i.done ? '<span class="who">Anyone</span>' : '<button class="who" data-accept="' + esc(i.id) + '" aria-label="I’ll do ' + esc(i.text) + '">I’ll do it</button>');
     var late = !!i.due && !i.done && i.due < day(0);
-    var sub = home ? esc(l.name) : i.done && i.doneBy ? 'Ticked by ' + (i.doneBy === 'them' ? 'you' : fromN) : i.by === 'them' ? 'Added by you' : '';
-    return '<div class="row' + (i.done ? ' done' : '') + (inDay === 'last' ? ' last' : '') + '" data-l="' + esc(l.t) + '"><button class="tick" data-tick="' + esc(i.id) + '" aria-pressed="' + !!i.done + '"><span class="box">' + (i.done ? TICK : '') + '</span><span class="t">' + (i.flag ? FLAG : '') + esc(i.text) + (i.due && (!inDay || i.done || late) ? '<small class="due' + (late ? ' late' : '') + '">' + (late ? 'Was due ' : 'Due ') + esc(late ? dueText(i.due).replace(/^\w{3} /, '') : dueText(i.due)) + '</small>' : '') + (i.talk && !i.done ? '<small class="talk">' + CHAT + 'To discuss' + (i.talk === 'me' ? ' · ' + fromN : '') + '</small>' : '') + (sub ? '<small>' + sub + '</small>' : '') + '</span></button>' + who +
-      '<button class="msgbtn" data-msg="' + esc(i.id) + '" aria-label="Edit ' + esc(i.text) + '">' + PEN + '</button>' + (home || l.kind === 'project' ? '' : stepsHtml(i)) + '</div>';
+    var sub = home ? (solo ? 'From ' + fromN : esc(l.name)) : i.done && i.doneBy ? 'Ticked by ' + esc(nameOf(l, i.doneBy)) : i.by === 'them' ? 'Added by you' : '';
+    return '<div class="row' + (i.done ? ' done' : '') + (inDay === 'last' ? ' last' : '') + '" data-l="' + esc(l.t) + '"><button class="tick" data-tick="' + esc(i.id) + '" aria-pressed="' + !!i.done + '"><span class="box">' + (i.done ? TICK : '') + '</span><span class="t">' + (i.flag ? FLAG : '') + esc(i.text) + (i.due && (!inDay || i.done || late) ? '<small class="due' + (late ? ' late' : '') + '">' + (late ? 'Was due ' : 'Due ') + esc(late ? dueText(i.due).replace(/^\w{3} /, '') : dueText(i.due)) + '</small>' : '') + (i.talk && !i.done ? '<small class="talk">' + CHAT + 'To discuss' + (i.talk !== 'them' ? ' · ' + esc(nameOf(l, i.talk)) : '') + '</small>' : '') + (sub ? '<small>' + sub + '</small>' : '') + '</span></button>' + who +
+      '<button class="msgbtn" data-msg="' + esc(i.id) + '" aria-label="' + (solo ? 'More for ' : 'Edit ') + esc(i.text) + '">' + PEN + '</button>' + (home || l.kind === 'project' || i.nosteps ? '' : stepsHtml(i)) + '</div>';
   }
   function saveBind() {
     var sx = document.getElementById('save-x');
@@ -430,38 +438,45 @@
     if (view === 'home') return renderHome(first);
     if (view === 'lists' || view === 'projects') return renderCat(first);
     if (!list) return;
-    var proj = list.kind === 'project';
-    document.getElementById('add-in').placeholder = rec ? 'Listening…' : proj ? 'Add a step' : 'Add to the list';
+    var proj = list.kind === 'project', solo = list.kind === 'person';
+    if (solo) filter = 'all';
+    document.getElementById('add-in').placeholder = rec ? 'Listening…' : phText();
+    document.querySelector('#add-form .btn').textContent = list.kind === 'person' ? 'Ask' : 'Add';
     document.title = list.name;
     bar.classList.remove('hidden');
     var items = list.items || [];
     var open = items.filter(function (i) { return !i.done; }).length;
     var meN = items.filter(function (i) { return i.who === 'them' && !i.done; }).length;
     var shown = items.filter(function (i) { return filter === 'all' || (filter === 'mine' ? i.who === 'them' : i.who !== 'them'); });
+    var keepSort = sort; if (solo) sort = 'date';
     shown.sort(order);
     // Day headings, unless everything would sit under the same one
     var days = sort === 'date' ? shown.map(dayOf) : [];
     var byDay = days.some(function (d) { return d !== days[0]; }) || (!!days[0] && days[0] !== 'No date' && days[0] !== 'Done');
+    sort = keepSort;
     var last = (list.notes || []).slice(-1)[0];
     var fromN = esc(list.from || 'Them');
     var doneN = items.length - open;
-    var cat = proj ? 'project' : 'list';
-    var html = BRAND + (all.length > 1 ? (kindOf(cat).length > 1 ? '<button type="button" class="bk" data-go="' + cat + 's">‹ ' + (proj ? 'Projects' : 'Lists') + '</button>' : '<button type="button" class="bk" data-go="home">‹ Home</button>') : '') +
-      '<div class="hero">' + EARS + '<h1>' + esc(list.name) + '</h1><p>' + (proj ? 'Shared by ' + fromN + '. ' + (items.length ? doneN + ' of ' + items.length + ' steps done' : 'No steps yet') : 'Shared by ' + fromN + '. ' + open + ' to do') + (meN ? ', ' + meN + ' yours' : '') + '.</p>' +
+    var cat = list.kind || 'list';
+    var html = BRAND + (all.length > 1 ? (!solo && kindOf(cat).length > 1 ? '<button type="button" class="bk" data-go="' + cat + 's">‹ ' + (proj ? 'Projects' : 'Lists') + '</button>' : '<button type="button" class="bk" data-go="home">‹ Home</button>') : '') +
+      '<div class="hero">' + EARS + '<h1>' + esc(list.name) + '</h1><p>' + (solo ? 'From ' + fromN + '. ' + open + ' to do' : proj ? 'Shared by ' + fromN + '. ' + (items.length ? doneN + ' of ' + items.length + ' steps done' : 'No steps yet') : 'Shared by ' + fromN + '. ' + open + ' to do') + (meN && !solo ? ', ' + meN + ' yours' : '') + '.</p>' +
       (proj ? '<div class="pb"><i style="width:' + (items.length ? Math.round(doneN / items.length * 100) : 0) + '%"></i></div>' : '') +
       '<span class="live"><i aria-hidden="true"></i>Updated ' + esc(ago(list.updated_at)) + '</span></div>';
     html += saveCardHtml();
-    html += '<div class="filters" role="group" aria-label="Show">' +
+    if (!solo) html += '<div class="filters" role="group" aria-label="Show">' +
       [['all', 'All ' + items.length], ['mine', 'Mine'], ['rest', 'Others']].map(function (f) { return '<button data-f="' + f[0] + '" aria-pressed="' + (filter === f[0]) + '">' + f[1] + '</button>'; }).join('') +
       '<button class="sort" data-sort aria-label="Sorted ' + (sort === 'date' ? 'by date' : 'as added') + '. Tap to change">↕ ' + (sort === 'date' ? 'Date' : 'Added') + '</button></div>';
     html += '<div class="list">' + (shown.length ? shown.map(function (i, n) {
       return (byDay && days[n] !== days[n - 1] ? '<div class="dayh' + (days[n] === 'Overdue' ? ' late' : '') + '" role="heading" aria-level="2">' + esc(days[n]) + '<span>' + days.filter(function (d) { return d === days[n]; }).length + '</span></div>' : '') + rowHtml(i, list, false, byDay ? (days[n + 1] !== days[n] ? 'last' : 'mid') : '');
-    }).join('') : '<p class="empty">' + (filter === 'mine' ? 'Nothing is yours yet. Tap “I’ll do it” on anything.' : proj ? 'No steps yet. Add the first one below.' : 'Nothing here yet. Add something below.') + '</p>') + '</div>';
+    }).join('') : '<p class="empty">' + (solo ? 'Nothing to do right now.' : filter === 'mine' ? 'Nothing is yours yet. Tap “I’ll do it” on anything.' : proj ? 'No steps yet. Add the first one below.' : 'Nothing here yet. Add something below.') + '</p>') + '</div>';
+    if (solo && (list.asks || []).length) html += '<div class="card"><h2>You asked for</h2>' + list.asks.map(function (a) {
+      return '<div class="ask"><span>' + esc(a.text) + '<small>' + (a.st === 'no' ? 'Not this time' : 'Waiting for ' + fromN) + '</small></span><button type="button" class="linkbtn" data-ask-x="' + esc(a.id) + '">' + (a.st === 'no' ? 'Clear' : 'Cancel') + '</button></div>';
+    }).join('') + '</div>';
     var notes = (list.notes || []).slice(-8);
     html += '<div class="card"><h2>Messages</h2>' + (notes.length ? '<div class="notes">' + notes.map(function (n) {
       var it = n.item_id && items.find(function (x) { return x.id === n.item_id; });
-      return '<div class="note' + (n.by === 'them' ? ' mine' : '') + '"><b>' + (n.by === 'them' ? 'You' : fromN) + (it ? ' · ' + esc(it.text) : '') + ' · ' + esc(ago(n.at)) + '</b><p>' + esc(n.text) + '</p></div>';
-    }).join('') + '</div>' : '<p style="margin:0;color:var(--muted)">Send ' + fromN + ' a message about ' + (proj ? 'this project' : 'the list') + '.</p>') +
+      return '<div class="note' + (n.by === 'them' ? ' mine' : '') + '"><b>' + (n.by === 'them' ? 'You' : fromN) + (it ? ' · ' + esc(it.text) : n.about ? ' · ' + esc(n.about) : '') + ' · ' + esc(ago(n.at)) + '</b><p>' + esc(n.text) + '</p></div>';
+    }).join('') + '</div>' : '<p style="margin:0;color:var(--muted)">Send ' + fromN + ' a message' + (solo ? '. Only ' + fromN + ' sees it' : ' about ' + (proj ? 'this project' : 'the list')) + '.</p>') +
       '<form class="field" id="note-form"><label for="note-in" class="hidden">Message</label><input id="note-in" type="text" maxlength="600" placeholder="Message ' + fromN + '" autocomplete="off" /><button class="btn alt" type="submit">Send</button></form></div>';
     var keepFocus = document.activeElement && document.activeElement.id;
     var noteVal = (document.getElementById('note-in') || {}).value || '';
@@ -499,17 +514,18 @@
   function editItem(id) {
     var it = list.items.find(function (x) { return x.id === id; }); if (!it) return;
     var was = { text: it.text, due: it.due || '', flag: !!it.flag, who: it.who || '', talk: !!it.talk }, flag = was.flag, talk = was.talk, who = was.who, armed = false;
+    var solo = list.kind === 'person'; // single tasks: they can discuss, add steps and message, not change it
     var bd = document.createElement('div'); bd.className = 'sheet-bd';
-    bd.innerHTML = '<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ed-t"><h2 id="ed-t">Edit ' + (list.kind === 'project' ? 'step' : 'task') + '</h2>' +
-      '<label>Name<input id="ed-text" type="text" maxlength="160" autocomplete="off" value="' + esc(was.text) + '" /></label>' +
+    bd.innerHTML = '<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ed-t"><h2 id="ed-t">' + (solo ? esc(it.text) : 'Edit ' + (list.kind === 'project' ? 'step' : 'task')) + '</h2>' +
+      '<div' + (solo ? ' class="hidden"' : ' style="display:contents"') + '><label>Name<input id="ed-text" type="text" maxlength="160" autocomplete="off" value="' + esc(was.text) + '" /></label>' +
       '<label>Due date<input id="ed-due" type="date" value="' + esc(was.due) + '" /></label>' +
       '<div class="filters" role="group" aria-label="Quick dates">' + [[day(0), 'Today'], [day(1), 'Tomorrow'], ['', 'No date']].map(function (c) { return '<button type="button" data-d="' + c[0] + '">' + c[1] + '</button>'; }).join('') + '</div>' +
-      '<div class="marks"><button type="button" class="prio" id="ed-prio">' + FLAG.replace('role="img" aria-label="Priority"', 'aria-hidden="true"') + 'Priority</button><button type="button" class="prio" id="ed-talk">' + CHAT + 'To discuss</button></div>' +
+      '</div><div class="marks"><button type="button" class="prio' + (solo ? ' hidden' : '') + '" id="ed-prio">' + FLAG.replace('role="img" aria-label="Priority"', 'aria-hidden="true"') + 'Priority</button><button type="button" class="prio" id="ed-talk">' + CHAT + 'To discuss</button></div>' +
       '<label id="ed-why-l" class="hidden">What about it? (optional)<input id="ed-why" type="text" maxlength="600" autocomplete="off" placeholder="e.g. Is Saturday better?" /></label>' +
-      '<p class="lab">Who’s doing it</p><div class="filters" role="group" aria-label="Who’s doing it">' + [['them', 'Me'], ['me', esc(list.from || 'Them')], ['', 'Anyone']].map(function (c) { return '<button type="button" data-w="' + c[0] + '">' + c[1] + '</button>'; }).join('') + '</div>' +
+      (solo ? '' : '<p class="lab">Who’s doing it</p><div class="filters" role="group" aria-label="Who’s doing it">' + [['them', 'Me'], ['me', esc(list.from || 'Them')], ['', 'Anyone']].concat(Object.keys(list.people || {}).map(function (k) { return [k, esc(list.people[k])]; })).map(function (c) { return '<button type="button" data-w="' + c[0] + '">' + c[1] + '</button>'; }).join('') + '</div>') +
       '<button type="button" class="btn wide" id="ed-save">Save</button>' +
-      (list.kind === 'project' || view === 'home' ? '<button type="button" class="btn alt wide" id="ed-msg">Send a message about this</button>' : '<div class="two"><button type="button" class="btn alt" id="ed-steps">' + ((it.steps || []).length ? 'See steps' : '+ Add steps') + '</button><button type="button" class="btn alt" id="ed-msg">Message</button></div>') +
-      '<div class="two">' + (it.by === 'them' ? '<button type="button" class="linkbtn" id="ed-del">Remove</button>' : '') + '<button type="button" class="linkbtn" id="ed-x"' + (it.by === 'them' ? '' : ' style="grid-column:1/-1;justify-self:center"') + '>Cancel</button></div></div>';
+      (list.kind === 'project' || view === 'home' || it.nosteps ? '<button type="button" class="btn alt wide" id="ed-msg">Send a message about this</button>' : '<div class="two"><button type="button" class="btn alt" id="ed-steps">' + ((it.steps || []).length ? 'See steps' : '+ Add steps') + '</button><button type="button" class="btn alt" id="ed-msg">Message</button></div>') +
+      '<div class="two">' + (it.by === 'them' && !solo ? '<button type="button" class="linkbtn" id="ed-del">Remove</button>' : '') + '<button type="button" class="linkbtn" id="ed-x"' + (it.by === 'them' ? '' : ' style="grid-column:1/-1;justify-self:center"') + '>Cancel</button></div></div>';
     document.body.appendChild(bd);
     var $ = function (s) { return bd.querySelector(s); }, text = $('#ed-text'), due = $('#ed-due');
     var paint = function () {
@@ -565,6 +581,8 @@
   }
   app.addEventListener('click', function (e) {
     var row = e.target.closest('[data-l]'), gv = e.target.closest('[data-go]'), cat = e.target.closest('[data-cat]'), one = e.target.closest('[data-open]');
+    var ax = e.target.closest('[data-ask-x]');
+    if (ax) { op({ type: 'ask_remove', id: ax.dataset.askX }); return; }
     if (gv) { go(gv.dataset.go); return; }
     if (one) { go('item', one.dataset.open); return; }
     if (cat) { var xs = kindOf(cat.dataset.cat === 'projects' ? 'project' : 'list'); if (xs.length === 1) go('item', xs[0].t); else go(cat.dataset.cat); return; }
@@ -587,7 +605,7 @@
   /* ---------- Say it: words land in the box to check before Add ---------- */
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition, rec = null;
   var micBtn = document.getElementById('mic');
-  function micPaint() { micBtn.classList.toggle('on', !!rec); micBtn.setAttribute('aria-pressed', String(!!rec)); micBtn.setAttribute('aria-label', rec ? 'Stop listening' : 'Say it'); document.getElementById('add-in').placeholder = rec ? 'Listening…' : list && list.kind === 'project' ? 'Add a step' : 'Add to the list'; }
+  function micPaint() { micBtn.classList.toggle('on', !!rec); micBtn.setAttribute('aria-pressed', String(!!rec)); micBtn.setAttribute('aria-label', rec ? 'Stop listening' : 'Say it'); document.getElementById('add-in').placeholder = rec ? 'Listening…' : phText(); }
   function micStop() { var r = rec; rec = null; if (r) { try { r.abort(); } catch (e) {} } micPaint(); }
   if (SR) {
     micBtn.classList.remove('hidden');
@@ -611,7 +629,7 @@
   document.getElementById('add-form').onsubmit = function (e) {
     if (rec) micStop();
     e.preventDefault(); var inp = document.getElementById('add-in'); var t = inp.value.trim(); if (!t) return;
-    inp.value = ''; op({ type: 'add', text: t, who: '' });
+    inp.value = ''; if (list && list.kind === 'person') op({ type: 'ask', text: t }).then(function () { flash('Sent to ' + (list.from || 'them') + '. It shows here until they answer.'); }); else op({ type: 'add', text: t, who: '' });
   };
 
   // One key opens everything the same person shares with this email. Lists from other people have their own keys
@@ -665,7 +683,7 @@
   load();
   /* ---------- New version of this page? Pick it up by itself ----------
      Change BUILD every time this page is published. */
-  var BUILD = '2026-12-21-5';
+  var BUILD = '2026-12-21-6';
   var lastLook = 0, newBuild = '';
   function busy() {
     return rec || document.querySelector('.sheet-bd') || /^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '') ||
