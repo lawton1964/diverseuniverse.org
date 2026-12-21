@@ -1,4 +1,6 @@
 User-agent: *
 Disallow: /r.html
+Disallow: /l.html
+Disallow: /l$
 
 Sitemap: https://diverseuniverse.org/sitemap.xml
