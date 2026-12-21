@@ -87,6 +87,9 @@
     .sheet label { display: flex; flex-direction: column; gap: 6px; font-weight: 700; font-size: 0.92rem; }
     .sheet input { width: 100%; min-width: 0; min-height: 52px; border-radius: 16px; border: 1.5px solid var(--line); background: #fff; padding: 0 16px; font-size: 1rem; font-weight: 400; }
     .sheet .filters button { min-height: 44px; }
+    .t .talk { display: flex; align-items: center; gap: 5px; width: fit-content; margin-top: 3px; padding: 2px 9px; border-radius: 99px; background: #FFDAD3; color: var(--ink); font-weight: 700; }
+    .marks { display: flex; flex-wrap: wrap; gap: 8px; }
+    .marks svg { margin-right: 6px; vertical-align: -2px; }
     .prio { align-self: flex-start; min-height: 44px; padding: 0 16px; border-radius: 99px; border: 1.5px solid var(--line); background: #fff; font-weight: 700; cursor: pointer; }
     .prio[aria-pressed="true"] { background: var(--them); border-color: var(--them); }
     .prio[aria-pressed="true"] .flag { fill: #fff; }
@@ -152,6 +155,7 @@
   var PEN = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path></svg>';
   var EARS = '<svg class="ears" width="74" height="50" viewBox="0 0 74 50" aria-hidden="true"><g class="ears-out"><ellipse cx="25" cy="36" rx="11" ry="32" transform="rotate(-9 25 60)"></ellipse><ellipse cx="49" cy="36" rx="11" ry="32" transform="rotate(16 49 60)"></ellipse></g><g class="ears-in"><ellipse cx="25" cy="39" rx="4.5" ry="21" transform="rotate(-9 25 60)"></ellipse><ellipse cx="49" cy="39" rx="4.5" ry="21" transform="rotate(16 49 60)"></ellipse></g></svg>';
   var BRAND = '<a class="brand" href="https://diverseuniverse.org/" target="_blank" rel="noopener"><img src="/icons/rabbit-favicon-32.png" alt="" />Diverse Universe</a>';
+  var CHAT = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"></path></svg>';
   var FLAG = '<svg class="flag" width="16" height="16" viewBox="0 0 24 24" fill="#FF8552" stroke="currentColor" stroke-width="2" stroke-linejoin="round" role="img" aria-label="Priority"><path d="M5 21V4h13l-3 4.5 3 4.5H5"></path></svg>';
   var app = document.getElementById('app');
   var bar = document.getElementById('bar');
@@ -212,7 +216,7 @@
   }
   // Ticked things last. Then priority, then the soonest date, then no date
   function order(a, b) {
-    return (a.done ? 1 : 0) - (b.done ? 1 : 0) || (a.done ? 0 : (b.flag ? 1 : 0) - (a.flag ? 1 : 0)) || (sort === 'date' ? (a.due || '9999').localeCompare(b.due || '9999') : 0);
+    return (a.done ? 1 : 0) - (b.done ? 1 : 0) || (a.done ? 0 : (b.talk ? 1 : 0) - (a.talk ? 1 : 0) || (b.flag ? 1 : 0) - (a.flag ? 1 : 0)) || (sort === 'date' ? (a.due || '9999').localeCompare(b.due || '9999') : 0);
   }
 
   function call(body) {
@@ -403,7 +407,7 @@
     var who = i.who === 'them' ? '<span class="who me">Me</span>' : i.who === 'me' ? '<span class="who them">' + fromN + '</span>' : (i.done ? '<span class="who">Anyone</span>' : '<button class="who" data-accept="' + esc(i.id) + '" aria-label="I’ll do ' + esc(i.text) + '">I’ll do it</button>');
     var late = !!i.due && !i.done && i.due < day(0);
     var sub = home ? esc(l.name) : i.done && i.doneBy ? 'Ticked by ' + (i.doneBy === 'them' ? 'you' : fromN) : i.by === 'them' ? 'Added by you' : '';
-    return '<div class="row' + (i.done ? ' done' : '') + '" data-l="' + esc(l.t) + '"><button class="tick" data-tick="' + esc(i.id) + '" aria-pressed="' + !!i.done + '"><span class="box">' + (i.done ? TICK : '') + '</span><span class="t">' + (i.flag ? FLAG : '') + esc(i.text) + (i.due ? '<small class="due' + (late ? ' late' : '') + '">' + (late ? 'Was due ' : 'Due ') + esc(late ? dueText(i.due).replace(/^\w{3} /, '') : dueText(i.due)) + '</small>' : '') + (sub ? '<small>' + sub + '</small>' : '') + '</span></button>' + who +
+    return '<div class="row' + (i.done ? ' done' : '') + '" data-l="' + esc(l.t) + '"><button class="tick" data-tick="' + esc(i.id) + '" aria-pressed="' + !!i.done + '"><span class="box">' + (i.done ? TICK : '') + '</span><span class="t">' + (i.flag ? FLAG : '') + esc(i.text) + (i.due ? '<small class="due' + (late ? ' late' : '') + '">' + (late ? 'Was due ' : 'Due ') + esc(late ? dueText(i.due).replace(/^\w{3} /, '') : dueText(i.due)) + '</small>' : '') + (i.talk && !i.done ? '<small class="talk">' + CHAT + 'To discuss' + (i.talk === 'me' ? ' · ' + fromN : '') + '</small>' : '') + (sub ? '<small>' + sub + '</small>' : '') + '</span></button>' + who +
       '<button class="msgbtn" data-msg="' + esc(i.id) + '" aria-label="Edit ' + esc(i.text) + '">' + PEN + '</button>' + (home || l.kind === 'project' ? '' : stepsHtml(i)) + '</div>';
   }
   function saveBind() {
@@ -479,13 +483,14 @@
   function flash(t) { var p = document.createElement('p'); p.className = 'msg-line'; p.textContent = t; app.prepend(p); setTimeout(function () { p.remove(); }, 4000); }
   function editItem(id) {
     var it = list.items.find(function (x) { return x.id === id; }); if (!it) return;
-    var was = { text: it.text, due: it.due || '', flag: !!it.flag, who: it.who || '' }, flag = was.flag, who = was.who, armed = false;
+    var was = { text: it.text, due: it.due || '', flag: !!it.flag, who: it.who || '', talk: !!it.talk }, flag = was.flag, talk = was.talk, who = was.who, armed = false;
     var bd = document.createElement('div'); bd.className = 'sheet-bd';
     bd.innerHTML = '<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ed-t"><h2 id="ed-t">Edit ' + (list.kind === 'project' ? 'step' : 'task') + '</h2>' +
       '<label>Name<input id="ed-text" type="text" maxlength="160" autocomplete="off" value="' + esc(was.text) + '" /></label>' +
       '<label>Due date<input id="ed-due" type="date" value="' + esc(was.due) + '" /></label>' +
       '<div class="filters" role="group" aria-label="Quick dates">' + [[day(0), 'Today'], [day(1), 'Tomorrow'], ['', 'No date']].map(function (c) { return '<button type="button" data-d="' + c[0] + '">' + c[1] + '</button>'; }).join('') + '</div>' +
-      '<button type="button" class="prio" id="ed-prio">' + FLAG.replace('role="img" aria-label="Priority"', 'aria-hidden="true"') + 'Priority</button>' +
+      '<div class="marks"><button type="button" class="prio" id="ed-prio">' + FLAG.replace('role="img" aria-label="Priority"', 'aria-hidden="true"') + 'Priority</button><button type="button" class="prio" id="ed-talk">' + CHAT + 'To discuss</button></div>' +
+      '<label id="ed-why-l" class="hidden">What about it? (optional)<input id="ed-why" type="text" maxlength="600" autocomplete="off" placeholder="e.g. Is Saturday better?" /></label>' +
       '<p class="lab">Who’s doing it</p><div class="filters" role="group" aria-label="Who’s doing it">' + [['them', 'Me'], ['me', esc(list.from || 'Them')], ['', 'Anyone']].map(function (c) { return '<button type="button" data-w="' + c[0] + '">' + c[1] + '</button>'; }).join('') + '</div>' +
       '<button type="button" class="btn wide" id="ed-save">Save</button>' +
       (list.kind === 'project' || view === 'home' ? '<button type="button" class="btn alt wide" id="ed-msg">Send a message about this</button>' : '<div class="two"><button type="button" class="btn alt" id="ed-steps">' + ((it.steps || []).length ? 'See steps' : '+ Add steps') + '</button><button type="button" class="btn alt" id="ed-msg">Message</button></div>') +
@@ -496,6 +501,8 @@
       Array.prototype.forEach.call(bd.querySelectorAll('[data-d]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-d') === due.value)); });
       Array.prototype.forEach.call(bd.querySelectorAll('[data-w]'), function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-w') === who)); });
       $('#ed-prio').setAttribute('aria-pressed', String(flag));
+      $('#ed-talk').setAttribute('aria-pressed', String(talk));
+      $('#ed-why-l').classList.toggle('hidden', !talk || was.talk);
     };
     var close = function () { bd.remove(); };
     var save = function () {
@@ -506,8 +513,10 @@
       if (due.value !== was.due) o.due = due.value;
       if (flag !== was.flag) o.flag = flag;
       if (who !== was.who) o.who = who;
+      if (talk !== was.talk) o.talk = talk;
+      var why = talk && !was.talk ? $('#ed-why').value.trim() : '', tok = token;
       close();
-      if (Object.keys(o).length > 2) op(o);
+      if (Object.keys(o).length > 2) op(o).then(function () { if (why && token === tok) op({ type: 'note', item_id: id, text: why }); });
       return true;
     };
     paint();
@@ -518,6 +527,7 @@
       else if (w) { who = w.getAttribute('data-w'); paint(); }
       else if (rm) { if (!armed) { armed = true; rm.textContent = 'Tap again to remove'; return; } close(); op({ type: 'remove', id: id }); }
       else if (e.target.closest('#ed-steps')) { if (save()) { stepsOpen = id; stepText = ''; render(); var n = document.getElementById('step-in'); if (n) n.focus(); } }
+      else if (e.target.closest('#ed-talk')) { talk = !talk; paint(); }
       else if (e.target.closest('#ed-prio')) { flag = !flag; paint(); }
       else if (e.target === bd || e.target.closest('#ed-x')) close();
       else if (e.target.closest('#ed-save')) save();
@@ -640,7 +650,7 @@
   load();
   /* ---------- New version of this page? Pick it up by itself ----------
      Change BUILD every time this page is published. */
-  var BUILD = '2026-12-21-3';
+  var BUILD = '2026-12-21-4';
   var lastLook = 0, newBuild = '';
   function busy() {
     return rec || document.querySelector('.sheet-bd') || /^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '') ||
