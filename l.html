@@ -36,7 +36,11 @@
     .filters button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
     .list { background: #fff; border: 1.5px solid var(--line); border-radius: 22px; padding: 4px 14px; }
     .row { display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--line); }
-    .row:last-child { border-bottom: 0; }
+    .row:last-child, .row.last { border-bottom: 0; }
+    .dayh { display: flex; justify-content: space-between; align-items: center; margin: 4px -8px 0; padding: 7px 12px; border-radius: 12px; background: var(--soft); font-size: 0.92rem; font-weight: 700; }
+    .dayh span { font-weight: 600; color: var(--muted); }
+    .dayh.late { background: #FFC2A0; }
+    .dayh.late span { color: var(--ink); }
     .tick { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 6px 0; background: none; border: 0; text-align: left; cursor: pointer; }
     .box { flex: none; width: 26px; height: 26px; border-radius: 8px; border: 2px solid var(--ink); display: grid; place-items: center; }
     .row.done > .tick .box { background: var(--ink); color: #fff; }
@@ -214,9 +218,15 @@
     var d = new Date(s + 'T12:00:00');
     return ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getDay()] + ' ' + d.getDate() + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getMonth()];
   }
-  // Ticked things last. Then priority, then the soonest date, then no date
+  // Ticked things last. By date: soonest day first, no date after, with things to discuss and priority at the top of each day
   function order(a, b) {
-    return (a.done ? 1 : 0) - (b.done ? 1 : 0) || (a.done ? 0 : (b.talk ? 1 : 0) - (a.talk ? 1 : 0) || (b.flag ? 1 : 0) - (a.flag ? 1 : 0)) || (sort === 'date' ? (a.due || '9999').localeCompare(b.due || '9999') : 0);
+    return (a.done ? 1 : 0) - (b.done ? 1 : 0) || (sort === 'date' ? (a.due || '9999').localeCompare(b.due || '9999') : 0) || (a.done ? 0 : (b.talk ? 1 : 0) - (a.talk ? 1 : 0) || (b.flag ? 1 : 0) - (a.flag ? 1 : 0));
+  }
+  // Which heading a task sits under
+  function dayOf(i) {
+    if (i.done) return 'Done'; if (!i.due) return 'No date'; if (i.due < day(0)) return 'Overdue'; if (i.due === day(0)) return 'Today'; if (i.due === day(1)) return 'Tomorrow';
+    var d = new Date(i.due + 'T12:00:00');
+    return ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][d.getDay()] + ' ' + dueText(i.due).replace(/^\w+ /, '') + (i.due > day(180) && i.due.slice(0, 4) !== day(0).slice(0, 4) ? ' ' + i.due.slice(0, 4) : '');
   }
 
   function call(body) {
@@ -402,12 +412,12 @@
       }).join('');
     if (first) window.scrollTo(0, 0);
   }
-  function rowHtml(i, l, home) {
+  function rowHtml(i, l, home, inDay) {
     var fromN = esc(l.from || 'Them');
     var who = i.who === 'them' ? '<span class="who me">Me</span>' : i.who === 'me' ? '<span class="who them">' + fromN + '</span>' : (i.done ? '<span class="who">Anyone</span>' : '<button class="who" data-accept="' + esc(i.id) + '" aria-label="I’ll do ' + esc(i.text) + '">I’ll do it</button>');
     var late = !!i.due && !i.done && i.due < day(0);
     var sub = home ? esc(l.name) : i.done && i.doneBy ? 'Ticked by ' + (i.doneBy === 'them' ? 'you' : fromN) : i.by === 'them' ? 'Added by you' : '';
-    return '<div class="row' + (i.done ? ' done' : '') + '" data-l="' + esc(l.t) + '"><button class="tick" data-tick="' + esc(i.id) + '" aria-pressed="' + !!i.done + '"><span class="box">' + (i.done ? TICK : '') + '</span><span class="t">' + (i.flag ? FLAG : '') + esc(i.text) + (i.due ? '<small class="due' + (late ? ' late' : '') + '">' + (late ? 'Was due ' : 'Due ') + esc(late ? dueText(i.due).replace(/^\w{3} /, '') : dueText(i.due)) + '</small>' : '') + (i.talk && !i.done ? '<small class="talk">' + CHAT + 'To discuss' + (i.talk === 'me' ? ' · ' + fromN : '') + '</small>' : '') + (sub ? '<small>' + sub + '</small>' : '') + '</span></button>' + who +
+    return '<div class="row' + (i.done ? ' done' : '') + (inDay === 'last' ? ' last' : '') + '" data-l="' + esc(l.t) + '"><button class="tick" data-tick="' + esc(i.id) + '" aria-pressed="' + !!i.done + '"><span class="box">' + (i.done ? TICK : '') + '</span><span class="t">' + (i.flag ? FLAG : '') + esc(i.text) + (i.due && (!inDay || i.done || late) ? '<small class="due' + (late ? ' late' : '') + '">' + (late ? 'Was due ' : 'Due ') + esc(late ? dueText(i.due).replace(/^\w{3} /, '') : dueText(i.due)) + '</small>' : '') + (i.talk && !i.done ? '<small class="talk">' + CHAT + 'To discuss' + (i.talk === 'me' ? ' · ' + fromN : '') + '</small>' : '') + (sub ? '<small>' + sub + '</small>' : '') + '</span></button>' + who +
       '<button class="msgbtn" data-msg="' + esc(i.id) + '" aria-label="Edit ' + esc(i.text) + '">' + PEN + '</button>' + (home || l.kind === 'project' ? '' : stepsHtml(i)) + '</div>';
   }
   function saveBind() {
@@ -429,6 +439,9 @@
     var meN = items.filter(function (i) { return i.who === 'them' && !i.done; }).length;
     var shown = items.filter(function (i) { return filter === 'all' || (filter === 'mine' ? i.who === 'them' : i.who !== 'them'); });
     shown.sort(order);
+    // Day headings, unless everything would sit under the same one
+    var days = sort === 'date' ? shown.map(dayOf) : [];
+    var byDay = days.some(function (d) { return d !== days[0]; }) || (!!days[0] && days[0] !== 'No date' && days[0] !== 'Done');
     var last = (list.notes || []).slice(-1)[0];
     var fromN = esc(list.from || 'Them');
     var doneN = items.length - open;
@@ -441,7 +454,9 @@
     html += '<div class="filters" role="group" aria-label="Show">' +
       [['all', 'All ' + items.length], ['mine', 'Mine'], ['rest', 'Others']].map(function (f) { return '<button data-f="' + f[0] + '" aria-pressed="' + (filter === f[0]) + '">' + f[1] + '</button>'; }).join('') +
       '<button class="sort" data-sort aria-label="Sorted ' + (sort === 'date' ? 'by date' : 'as added') + '. Tap to change">↕ ' + (sort === 'date' ? 'Date' : 'Added') + '</button></div>';
-    html += '<div class="list">' + (shown.length ? shown.map(function (i) { return rowHtml(i, list); }).join('') : '<p class="empty">' + (filter === 'mine' ? 'Nothing is yours yet. Tap “I’ll do it” on anything.' : proj ? 'No steps yet. Add the first one below.' : 'Nothing here yet. Add something below.') + '</p>') + '</div>';
+    html += '<div class="list">' + (shown.length ? shown.map(function (i, n) {
+      return (byDay && days[n] !== days[n - 1] ? '<div class="dayh' + (days[n] === 'Overdue' ? ' late' : '') + '" role="heading" aria-level="2">' + esc(days[n]) + '<span>' + days.filter(function (d) { return d === days[n]; }).length + '</span></div>' : '') + rowHtml(i, list, false, byDay ? (days[n + 1] !== days[n] ? 'last' : 'mid') : '');
+    }).join('') : '<p class="empty">' + (filter === 'mine' ? 'Nothing is yours yet. Tap “I’ll do it” on anything.' : proj ? 'No steps yet. Add the first one below.' : 'Nothing here yet. Add something below.') + '</p>') + '</div>';
     var notes = (list.notes || []).slice(-8);
     html += '<div class="card"><h2>Messages</h2>' + (notes.length ? '<div class="notes">' + notes.map(function (n) {
       var it = n.item_id && items.find(function (x) { return x.id === n.item_id; });
@@ -650,7 +665,7 @@
   load();
   /* ---------- New version of this page? Pick it up by itself ----------
      Change BUILD every time this page is published. */
-  var BUILD = '2026-12-21-4';
+  var BUILD = '2026-12-21-5';
   var lastLook = 0, newBuild = '';
   function busy() {
     return rec || document.querySelector('.sheet-bd') || /^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '') ||
