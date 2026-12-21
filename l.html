@@ -67,6 +67,12 @@
     .bar .field { max-width: 560px; margin: 0 auto; }
     .save { background: #fff; border: 2px solid var(--coral); }
     .save ol { margin: 0; padding-left: 22px; display: grid; gap: 6px; }
+    .switch { display: flex; gap: 8px; overflow-x: auto; align-items: center; padding-bottom: 2px; }
+    .switch span { font-weight: 700; font-size: .86rem; color: var(--muted); white-space: nowrap; }
+    .switch button { min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1.5px solid var(--ink); background: #fff; color: var(--ink); font: inherit; font-weight: 700; white-space: nowrap; cursor: pointer; }
+    .switch button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+    .save .btn.wide { width: 100%; margin-top: 4px; }
+    .save .small { margin: 0; font-size: .86rem; color: var(--muted); }
     .save .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
     .x { flex: none; width: 40px; height: 40px; border: 0; background: none; font-size: 1.5rem; line-height: 1; cursor: pointer; color: var(--ink2); }
     .gate { min-height: 80vh; display: flex; flex-direction: column; justify-content: center; gap: 16px; }
@@ -103,10 +109,48 @@
   var bar = document.getElementById('bar');
   var store = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
 
-  var m = location.hash.match(/^#([A-Za-z0-9_-]{20,64})/);
-  var token = m ? m[1] : (store.get('du_list_last') || '');
-  if (m) store.set('du_list_last', token);
+  // The list lives in the address as ?list=… (older links used #…). A home screen copy on iPhone
+  // has its own storage, so the add-to-home-screen button briefly puts this device's key after # too.
+  var qs = new URLSearchParams(location.search);
+  var hashTok = (location.hash.match(/^#([A-Za-z0-9_-]{20,64})(?:$|&)/) || [])[1];
+  var hashKey = (location.hash.match(/[#&]k=([A-Za-z0-9_-]{30,80})/) || [])[1];
+  var hashAll = (location.hash.match(/[#&]s=([A-Za-z0-9_~.-]{50,4000})/) || [])[1];
+  var token = qs.get('list') || hashTok || store.get('du_list_last') || '';
+  if (!/^[A-Za-z0-9_-]{20,64}$/.test(token)) token = '';
+  if (token) store.set('du_list_last', token);
+  if (token && hashKey && !store.get('du_list_key:' + token)) store.set('du_list_key:' + token, hashKey);
+  // Every list shared with this person on this device, so one home screen icon holds them all
+  var myLists = (function () { try { return JSON.parse(store.get('du_lists') || '[]').filter(function (x) { return x && /^[A-Za-z0-9_-]{20,64}$/.test(x.t); }); } catch (e) { return []; } })();
+  if (hashAll) hashAll.split('.').forEach(function (pair) {
+    var bits = pair.split('~'); var t = bits[0], k = bits[1];
+    if (!/^[A-Za-z0-9_-]{20,64}$/.test(t) || !/^[A-Za-z0-9_-]{30,80}$/.test(k || '')) return;
+    if (!store.get('du_list_key:' + t)) store.set('du_list_key:' + t, k);
+    if (!myLists.some(function (x) { return x.t === t; })) myLists.push({ t: t, n: '' });
+  });
+  function rememberList(t, name) {
+    myLists = myLists.filter(function (x) { return x.t !== t; }); myLists.unshift({ t: t, n: String(name || '').slice(0, 60) });
+    myLists = myLists.slice(0, 20); store.set('du_lists', JSON.stringify(myLists));
+  }
+  function forgetList(t) { myLists = myLists.filter(function (x) { return x.t !== t; }); store.set('du_lists', JSON.stringify(myLists)); }
+  var keyedLists = function () { return myLists.filter(function (x) { return store.get('du_list_key:' + x.t); }); };
+  if (token && (hashTok || hashKey || hashAll || !qs.get('list'))) try { history.replaceState(null, '', '/l?list=' + token); } catch (e) {}
   var key = token ? store.get('du_list_key:' + token) : '';
+
+  /* ---------- Which device is this? ---------- */
+  var UA = navigator.userAgent;
+  var isIOS = /iPhone|iPad|iPod/.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var isIPad = /iPad/.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var isAndroid = /Android/.test(UA);
+  var isMac = !isIOS && /Macintosh|Mac OS X/.test(UA);
+  var isSafariDesktop = isMac && /Version\/[\d.]+.*Safari/.test(UA) && !/Chrome|Chromium|Edg\/|Firefox/.test(UA);
+  var isFirefox = /Firefox|FxiOS/.test(UA);
+  var isSamsung = /SamsungBrowser/.test(UA);
+  var installed = function () { return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; };
+  // Android and computers install from this little app file. iPhone must not see it (it would open the bare page)
+  if (!isIOS) { var mf = document.createElement('link'); mf.rel = 'manifest'; mf.href = '/l.webmanifest'; document.head.appendChild(mf); }
+  var installPrompt = null;
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); installPrompt = e; if (list) render(); });
+  window.addEventListener('appinstalled', function () { store.set('du_list_saved', '1'); installPrompt = null; if (list) render(); });
   var list = null, filter = 'all', hint = '', from = '';
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
 
@@ -161,7 +205,7 @@
     if (inp.value.length !== 6) { msg.textContent = 'Type the 6 numbers from the email.'; return; }
     msg.textContent = 'Checking…';
     call({ action: 'list_verify', code: inp.value }).then(function (d) {
-      if (d.key) { key = d.key; store.set('du_list_key:' + token, key); list = d.list; render(true); }
+      if (d.key) { key = d.key; store.set('du_list_key:' + token, key); list = d.list; rememberList(token, list && list.name); render(true); }
       else if (d.error === 'wrong') { inp.value = ''; msg.textContent = d.left ? 'That code isn’t right. Try again.' : 'That code isn’t right. Send a new one.'; }
       else msg.textContent = 'That code has run out. Tap Send a new code.';
     }).catch(function () { msg.textContent = 'No connection. Try again.'; });
@@ -172,17 +216,59 @@
   }
 
   /* ---------- The list ---------- */
-  function savedHow() {
-    var ua = navigator.userAgent;
-    if (window.matchMedia('(display-mode: standalone)').matches || navigator.standalone) return null;
-    if (/iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) {
-      if (/CriOS/.test(ua)) return ['Tap <b>Share</b> in the address bar.', 'Tap <b>Add to Home Screen</b>.', 'Tap <b>Add</b>.'];
-      return ['Tap <b>Share</b> (the square with an arrow) at the bottom.', 'Scroll down and tap <b>Add to Home Screen</b>.', 'Tap <b>Add</b>.'];
+  function saveInfo() {
+    if (installed()) return null;
+    if (isIOS) {
+      var where = isIPad ? 'iPad' : 'iPhone';
+      var steps = /CriOS|EdgiOS/.test(UA)
+        ? ['Tap <b>Share</b> (the square with an arrow) in the address bar.', 'Tap <b>Add to Home Screen</b>.', 'Tap <b>Add</b>.']
+        : isFirefox
+          ? ['Tap <b>&#8801;</b> (menu) at the bottom, then <b>Share</b>.', 'Tap <b>Add to Home Screen</b>.', 'Tap <b>Add</b>.']
+          : [isIPad ? 'Tap <b>Share</b> (the square with an arrow) at the top right.' : 'Tap <b>Share</b> (the square with an arrow) at the bottom. If you can’t see it, tap <b>•••</b> first.', 'Scroll down and tap <b>Add to Home Screen</b>. If it’s not there, tap <b>More</b>.', 'Leave <b>Open as Web App</b> on, then tap <b>Add</b>.'];
+      return { label: 'Add to ' + where + ' home screen', steps: steps, ios: true };
     }
-    if (/SamsungBrowser/.test(ua)) return ['Tap <b>&#8801;</b> at the bottom right.', 'Tap <b>Add page to</b>, then <b>Home screen</b>.', 'Tap <b>Add</b>.'];
-    if (/Android/.test(ua)) return ['Tap <b>&#8942;</b> at the top right.', 'Tap <b>Add to Home screen</b>.', 'Tap <b>Add</b>.'];
-    return ['Bookmark this page so you can find it again.', 'Or open it on your phone from the email and save it there.'];
+    if (isAndroid) {
+      var a = isSamsung ? ['Tap <b>&#8801;</b> at the bottom right.', 'Tap <b>Add page to</b>, then <b>Home screen</b>.', 'Tap <b>Add</b>.']
+        : isFirefox ? ['Tap <b>&#8942;</b> (menu).', 'Tap <b>Add app to Home screen</b> (or <b>Install</b>).', 'Tap <b>Add</b>.']
+        : ['Tap <b>&#8942;</b> at the top right.', 'Tap <b>Add to Home screen</b>, then <b>Install</b>.', 'Tap <b>Add</b> or <b>Install</b>.'];
+      return { label: 'Add to Android home screen', steps: a };
+    }
+    if (isSafariDesktop) return { label: 'Add to your Dock', steps: ['In the menu bar, click <b>File</b>.', 'Click <b>Add to Dock</b>.', 'Click <b>Add</b>. It opens like an app from your Dock.'] };
+    if (isFirefox) return { label: 'Bookmark this list', steps: ['Press <b>' + (isMac ? '⌘' : 'Ctrl') + ' + D</b>.', 'Click <b>Save</b>.', 'Tip: open it on your phone from the email too, and save it there.'] };
+    var edge = /Edg\//.test(UA);
+    return { label: 'Install on this computer', steps: edge
+      ? ['Click <b>…</b> at the top right.', 'Click <b>Apps</b>, then <b>Install this site as an app</b>.', 'Click <b>Install</b>.']
+      : ['Click the install icon at the right end of the address bar. Or click <b>&#8942;</b>, then <b>Cast, save and share</b>.', 'Click <b>Install page as app</b>.', 'Click <b>Install</b>.'] };
   }
+  var saveOpen = false;
+  function saveCardHtml() {
+    var info = saveInfo();
+    if (!info || store.get('du_list_saved') === '1') return '';
+    var steps = saveOpen ? '<ol>' + info.steps.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol>' +
+      (info.ios ? '<p class="small">After that, open it from the new icon. It remembers you, so no new code.</p>' : '') +
+      '<button class="linkbtn" id="save-done">I’ve done it</button>' : '';
+    return '<div class="card save" role="note"><div class="top"><h2>Open it like an app</h2><button class="x" id="save-x" aria-label="Hide this">×</button></div>' +
+      '<p style="margin:0">One tap from your home screen, straight to this list.</p>' +
+      '<button class="btn wide" id="save-go">' + esc(info.label) + '</button>' + steps + '</div>';
+  }
+  function saveGo() {
+    if (installPrompt) {
+      var pr = installPrompt; installPrompt = null;
+      pr.prompt();
+      pr.userChoice.then(function (c) { if (c && c.outcome === 'accepted') store.set('du_list_saved', '1'); render(); }).catch(function () { render(); });
+      return;
+    }
+    if (isIOS && key) {
+      // The home screen copy starts with empty storage: carry this device's key in the saved address
+      var pairs = keyedLists().map(function (x) { return x.t + '~' + store.get('du_list_key:' + x.t); });
+      if (!pairs.some(function (pr) { return pr.indexOf(token + '~') === 0; })) pairs.unshift(token + '~' + key);
+      try { history.replaceState(null, '', '/l?list=' + token + '#s=' + pairs.join('.')); } catch (e) {}
+      setTimeout(function () { try { history.replaceState(null, '', '/l?list=' + token); } catch (e) {} }, 180000);
+    }
+    saveOpen = true; render();
+    var c = document.querySelector('.save'); if (c) c.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }
+
   function render(first) {
     if (!list) return;
     document.title = list.name;
@@ -193,13 +279,15 @@
     var shown = items.filter(function (i) { return filter === 'all' || (filter === 'mine' ? i.who === 'them' : i.who !== 'them'); });
     shown.sort(function (a, b) { return (a.done ? 1 : 0) - (b.done ? 1 : 0); });
     var last = (list.notes || []).slice(-1)[0];
-    var how = savedHow();
-    var showSave = how && store.get('du_list_saved') !== '1';
     var fromN = esc(list.from || 'Them');
     var html = '<div class="brand"><img src="/icons/rabbit-favicon-32.png" alt="" />Diverse Universe</div>' +
       '<div class="hero"><h1>' + esc(list.name) + '</h1><p>Shared by ' + fromN + '. ' + open + ' to do' + (meN ? ', ' + meN + ' yours' : '') + '.</p>' +
       '<span class="live"><i aria-hidden="true"></i>Updated ' + esc(ago(list.updated_at)) + '</span></div>';
-    if (showSave) html += '<div class="card save" role="note"><div class="top"><h2>Save it to your home screen</h2><button class="x" id="save-x" aria-label="Hide this">×</button></div><p style="margin:0">So it opens like an app, straight to this list.</p><ol>' + how.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol></div>';
+    var others = keyedLists().filter(function (x) { return x.t !== token; });
+    if (others.length) html += '<div class="switch" role="group" aria-label="Your lists"><span>Your lists</span>' +
+      '<button aria-pressed="true">' + esc(list.name) + '</button>' +
+      others.map(function (x) { return '<button data-go-list="' + esc(x.t) + '" aria-pressed="false">' + esc(x.n || 'Another list') + '</button>'; }).join('') + '</div>';
+    html += saveCardHtml();
     html += '<div class="filters" role="group" aria-label="Show">' +
       [['all', 'All ' + items.length], ['mine', 'Mine'], ['rest', 'Everyone else']].map(function (f) { return '<button data-f="' + f[0] + '" aria-pressed="' + (filter === f[0]) + '">' + f[1] + '</button>'; }).join('') + '</div>';
     html += '<div class="list">' + (shown.length ? shown.map(function (i) {
@@ -221,6 +309,9 @@
     if (keepFocus === 'note-in') document.getElementById('note-in').focus();
     var sx = document.getElementById('save-x');
     if (sx) sx.onclick = function () { store.set('du_list_saved', '1'); render(); };
+    var sg = document.getElementById('save-go'); if (sg) sg.onclick = saveGo;
+    Array.prototype.forEach.call(document.querySelectorAll('[data-go-list]'), function (b) { b.onclick = function () { goList(b.getAttribute('data-go-list')); }; });
+    var sd = document.getElementById('save-done'); if (sd) sd.onclick = function () { store.set('du_list_saved', '1'); saveOpen = false; render(); };
     document.getElementById('note-form').onsubmit = function (e) {
       e.preventDefault(); var inp = document.getElementById('note-in'); var t = inp.value.trim(); if (!t) return;
       inp.value = ''; op({ type: 'note', text: t });
@@ -260,6 +351,12 @@
     inp.value = ''; op({ type: 'add', text: t, who: '' });
   };
 
+  function goList(t) {
+    token = t; key = store.get('du_list_key:' + t) || ''; list = null; filter = 'all'; saveOpen = false;
+    store.set('du_list_last', t);
+    try { history.replaceState(null, '', '/l?list=' + t); } catch (e) {}
+    app.innerHTML = '<p class="msg-line">Opening…</p>'; load(); window.scrollTo(0, 0);
+  }
   function load() {
     if (!token) { showGone(); return; }
     if (!key) {
@@ -267,9 +364,9 @@
       return;
     }
     call({ action: 'list_page' }).then(function (d) {
-      if (d.list) { var firstTime = !list; list = d.list; render(firstTime); }
+      if (d.list) { var firstTime = !list; list = d.list; rememberList(token, list.name); render(firstTime); }
       else if (d.status === 401) { key = ''; from = d.from || ''; hint = d.email_hint || ''; showGate('send'); }
-      else if (d.status === 404) showGone();
+      else if (d.status === 404) { forgetList(token); var next = keyedLists()[0]; if (next) goList(next.t); else showGone(); }
     }).catch(function () { if (!list) app.innerHTML = '<p class="msg-line">No connection. Pull down to try again.</p>'; });
   }
   load();
