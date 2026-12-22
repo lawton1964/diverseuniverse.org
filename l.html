@@ -63,6 +63,8 @@
     .field { display: flex; gap: 8px; }
     .field input { flex: 1; min-width: 0; min-height: 52px; padding: 0 16px; border-radius: 16px; border: 1.5px solid var(--line); background: #fff; font-size: 1rem; }
     .field input:focus { outline: 3px solid rgba(21,34,60,0.18); border-color: var(--ink); }
+    .alb { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1.5px solid var(--line); } .alb.hidden { display: none; } .alb p { margin: 0; } .alb .small { color: var(--muted); font-size: 0.92rem; } .alb .small .linkbtn { padding: 0; }
+    .alck { display: flex; align-items: center; gap: 12px; min-height: 48px; cursor: pointer; } .alck input { width: 22px; height: 22px; accent-color: var(--ink); }
     .btn { min-height: 52px; padding: 0 20px; border-radius: 16px; border: 0; background: var(--ink); color: #fff; font-weight: 800; cursor: pointer; }
     .btn.alt { background: #fff; color: var(--ink); border: 2px solid var(--ink); }
     .btn.wide { width: 100%; min-height: 56px; }
@@ -334,6 +336,47 @@
       '<p style="margin:0">One tap from your home screen, straight to this page.</p>' +
       '<button class="btn wide" id="save-go">' + esc(info.label) + '</button>' + steps + '</div>';
   }
+  /* ---------- Notifications when there's a message ---------- */
+  var al = null, alFor = '', alMsg = '', alBusy = false;
+  var canPush = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+  var alReg = function () { return navigator.serviceWorker.register('/l-sw.js', { scope: '/l' }).then(function (g) { return g.active ? g : new Promise(function (ok) { var w = g.installing || g.waiting; if (!w) return ok(g); w.addEventListener('statechange', function () { if (w.state === 'activated') ok(g); }); }); }); };
+  var alSub = function () { return !canPush ? Promise.resolve(null) : navigator.serviceWorker.getRegistration('/l').then(function (g) { return g && Notification.permission === 'granted' ? g.pushManager.getSubscription() : null; }); };
+  function alLoad() {
+    if (alFor === token || !key) return; alFor = token; al = null; var t = token;
+    alSub().catch(function () { return null; }).then(function (s) { return call({ action: 'list_alerts', op: 'get', endpoint: s ? s.endpoint : '' }); }).then(function (d) { if (d.status === 200 && t === token) { al = d; alDraw(); } }).catch(function () {});
+  }
+  function bytes(b64) { var raw = atob((b64 + '==='.slice((b64.length + 3) % 4)).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(raw, function (c) { return c.charCodeAt(0); }); }
+  function alHtml() {
+    if (!al) return '';
+    var fromN = esc(list.from || 'them');
+    var mail = al.on ? '' : '<p class="small">' + (al.mail ? 'Until then, we’ll email you when there’s a message, at most once an hour. <button type="button" class="linkbtn" data-al="mail-off">Stop the emails</button>' : 'Message emails are off. <button type="button" class="linkbtn" data-al="mail-on">Turn them back on</button>') + '</p>';
+    var say = alMsg ? '<p role="status"><b>' + esc(alMsg) + '</b></p>' : '';
+    if (al.on) return say + '<p class="small">Message notifications are on for this device.</p>' +
+      [['show', 'Show the words on my lock screen'], ['changes', 'Tell me about every change too']].map(function (x) { return '<label class="alck"><input type="checkbox" data-al-set="' + x[0] + '"' + (al[x[0]] ? ' checked' : '') + '> ' + x[1] + '</label>'; }).join('') +
+      '<button type="button" class="linkbtn" data-al="off" style="align-self:flex-start">Turn off</button>';
+    if (isIOS && !installed()) return '<p><b>Want to know when ' + fromN + ' sends a message?</b> Add this page to your Home Screen first. Open it from there and you can turn notifications on.</p>' + mail;
+    if (!canPush) return mail;
+    return '<p><b>Want to know when ' + fromN + ' sends a message?</b></p><button type="button" class="btn" data-al="on"' + (alBusy ? ' disabled' : '') + ' style="align-self:flex-start">Turn on notifications</button>' + say + mail;
+  }
+  function alDraw() { var b = document.getElementById('al-box'); if (b) { b.innerHTML = alHtml(); b.classList.toggle('hidden', !b.innerHTML); } }
+  function alSend(s, show, changes) { var j = s.toJSON(); return call({ action: 'list_alerts', op: 'on', sub: { endpoint: j.endpoint, keys: j.keys }, tz: Intl.DateTimeFormat().resolvedOptions().timeZone, show: show, changes: changes }).then(function (d) { if (d.status !== 200) throw new Error('no'); al = d; }); }
+  function alAct(what) {
+    if (alBusy) return; alBusy = true; alMsg = '';
+    var p;
+    if (what === 'on') {
+      p = Notification.requestPermission().then(function (perm) {
+        if (perm !== 'granted') { alMsg = perm === 'denied' ? 'Notifications are blocked. Allow them for this site in your phone’s settings, then try again.' : 'No problem. You can turn this on any time.'; return; }
+        return alReg().then(function (g) { return g.pushManager.getSubscription().then(function (s) { return s || g.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes(al.key) }); }); }).then(function (s) { return alSend(s, false, false); });
+      });
+    } else if (what === 'off') p = alSub().then(function (s) { return call({ action: 'list_alerts', op: 'off', endpoint: s ? s.endpoint : '' }); }).then(function (d) { if (d.status !== 200) throw new Error('no'); al = d; });
+    else p = call({ action: 'list_alerts', op: 'mail', mail: what === 'mail-on' }).then(function (d) { if (d.status !== 200) throw new Error('no'); al = Object.assign(d, { on: al.on }); });
+    p.catch(function () { alMsg = 'That didn’t work. Check your connection and try again.'; }).then(function () { alBusy = false; alDraw(); });
+  }
+  app.addEventListener('click', function (e) { var b = e.target.closest('[data-al]'); if (b) { e.stopImmediatePropagation(); alAct(b.dataset.al); } });
+  app.addEventListener('change', function (e) {
+    var k = e.target.dataset.alSet; if (!k) return; var on = e.target.checked, was = al[k];
+    al[k] = on; alSub().then(function (s) { return alSend(s, al.show, al.changes); }).catch(function () { al[k] = was; alMsg = 'That didn’t save. Try again.'; }).then(alDraw);
+  });
   // A quiet invite at the end of the page, for people who like what they see
   var TRY = '<div class="card try"><h2>Want one for your own list?</h2><p>This was made with Diverse Universe, a calm app for doing one thing at a time. No account needed to start.</p><a class="btn alt" href="https://app.diverseuniverse.org/?try=1&amp;source=shared" target="_blank" rel="noopener">Try it yourself</a></div>';
   function saveGo() {
@@ -484,13 +527,13 @@
       var it = n.item_id && items.find(function (x) { return x.id === n.item_id; });
       return '<div class="note' + (n.by === 'them' ? ' mine' : '') + '"><b>' + (n.by === 'them' ? 'You' : fromN) + (it ? ' · ' + esc(it.text) : n.about ? ' · ' + esc(n.about) : '') + ' · ' + esc(ago(n.at)) + '</b><p>' + esc(n.text) + '</p></div>';
     }).join('') + '</div>' : '<p style="margin:0;color:var(--muted)">Send ' + fromN + ' a message' + (solo ? '. Only ' + fromN + ' sees it' : ' about ' + (proj ? 'this project' : 'the list')) + '.</p>') +
-      '<form class="field" id="note-form"><label for="note-in" class="hidden">Message</label><input id="note-in" type="text" maxlength="600" placeholder="Message ' + fromN + '" autocomplete="off" /><button class="btn alt" type="submit">Send</button></form></div>';
+      '<form class="field" id="note-form"><label for="note-in" class="hidden">Message</label><input id="note-in" type="text" maxlength="600" placeholder="Message ' + fromN + '" autocomplete="off" /><button class="btn alt" type="submit">Send</button></form><div id="al-box" class="alb' + (al ? '' : ' hidden') + '">' + alHtml() + '</div></div>';
     var keepFocus = document.activeElement && document.activeElement.id;
     var noteVal = (document.getElementById('note-in') || {}).value || '';
     app.innerHTML = html + TRY;
     if (noteVal) document.getElementById('note-in').value = noteVal;
     if (keepFocus === 'note-in') document.getElementById('note-in').focus();
-    saveBind();
+    saveBind(); alLoad();
     document.getElementById('note-form').onsubmit = function (e) {
       e.preventDefault(); var inp = document.getElementById('note-in'); var t = inp.value.trim(); if (!t) return;
       inp.value = ''; op({ type: 'note', text: t });
@@ -692,7 +735,7 @@
   load();
   /* ---------- New version of this page? Pick it up by itself ----------
      Change BUILD every time this page is published. */
-  var BUILD = '2026-12-21-6';
+  var BUILD = '2026-12-22-2';
   var lastLook = 0, newBuild = '';
   function busy() {
     return rec || document.querySelector('.sheet-bd') || /^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '') ||
