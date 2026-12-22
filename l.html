@@ -40,7 +40,8 @@
     .dayh { display: flex; justify-content: space-between; align-items: center; margin: 4px -8px 0; padding: 7px 12px; border-radius: 12px; background: var(--soft); font-size: 0.92rem; font-weight: 700; }
     .dayh span { font-weight: 600; color: var(--muted); }
     .dayh.late { background: #FFC2A0; }
-    .dayh.late span { color: var(--ink); }
+    .dayh.late span, .dayh.fresh span { color: var(--ink); }
+    .dayh.fresh { background: #FF8552; color: var(--ink); }
     .tick { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 6px 0; background: none; border: 0; text-align: left; cursor: pointer; }
     .box { flex: none; width: 26px; height: 26px; border-radius: 8px; border: 2px solid var(--ink); display: grid; place-items: center; }
     .row.done > .tick .box { background: var(--ink); color: #fff; }
@@ -395,17 +396,33 @@
     if (all.some(function (l) { return l.t === s.t; })) go(s.v, s.t, true);
   });
   function owners() { var o = []; all.forEach(function (l) { var n = l.from || 'Someone'; if (o.indexOf(n) < 0) o.push(n); }); return o; }
+  /* ---------- New: things they added since you last opened that list. It stays marked while you're in there ---------- */
+  var freshTok = '', freshAt = '', hidAt = 0;
+  var seenAt = function (t) { return store.get('du_seen:' + t) || ''; };
+  function added(l, at) { return !at ? [] : (l.items || []).filter(function (i) { return !i.done && i.by === 'me' && i.at && i.at > at; }); }
+  function markSeen(l) {
+    if (document.visibilityState !== 'visible') return;
+    if (freshTok !== l.t) { freshTok = l.t; freshAt = seenAt(l.t); }
+    store.set('du_seen:' + l.t, (l.items || []).reduce(function (m, i) { return i.at && i.at > m ? i.at : m; }, seenAt(l.t) || '0'));
+  }
+  var isFresh = function (i, l) { return freshTok === l.t && added({ items: [i] }, freshAt).length > 0; };
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState !== 'visible') hidAt = Date.now();
+    else if (hidAt && Date.now() - hidAt > 300000) freshTok = '';
+  });
   function renderHome(first) {
+    freshTok = '';
     bar.classList.add('hidden');
     document.title = 'Shared with you';
     var ls = kindOf('list'), ps = kindOf('project'), me = (all.find(function (l) { return l.me; }) || {}).me || '';
     var lsOpen = ls.reduce(function (n, l) { return n + openOf(l).length; }, 0);
     var psMine = ps.reduce(function (n, l) { return n + openOf(l).filter(function (i) { return i.who === 'them'; }).length; }, 0);
+    var newIn = function (xs) { var n = xs.reduce(function (a, l) { return a + added(l, seenAt(l.t)).length; }, 0); return n ? ', ' + n + ' new' : ''; };
     var o = owners();
     var html = BRAND + '<div class="hero">' + EARS + '<h1>' + (me ? 'Hi ' + esc(me) : 'Hello') + '</h1><p>Here’s what ' + (o.length === 1 ? esc(o[0]) + ' has' : 'people have') + ' shared with you.</p></div>';
     kindOf('person').forEach(function (l) { html += big('data-open="' + esc(l.t) + '"', I_TODO, 'Your actions', plural(openOf(l).length, 'thing', 'things') + ' to do' + (o.length > 1 ? ' for ' + (l.from || 'someone') : '')); });
-    if (ls.length) html += big('data-cat="lists"', I_LIST, 'Lists', plural(ls.length, 'list', 'lists') + ', ' + plural(lsOpen, 'thing', 'things') + ' to do');
-    if (ps.length) html += big('data-cat="projects"', I_PROJ, 'Projects', plural(ps.length, 'project', 'projects') + (psMine ? ', ' + (psMine === 1 ? '1 step is' : psMine + ' steps are') + ' yours' : ''));
+    if (ls.length) html += big('data-cat="lists"', I_LIST, 'Lists', plural(ls.length, 'list', 'lists') + ', ' + plural(lsOpen, 'thing', 'things') + ' to do' + newIn(ls));
+    if (ps.length) html += big('data-cat="projects"', I_PROJ, 'Projects', plural(ps.length, 'project', 'projects') + (psMine ? ', ' + (psMine === 1 ? '1 step is' : psMine + ' steps are') + ' yours' : '') + newIn(ps));
     var mine = [];
     all.forEach(function (l) { openOf(l).forEach(function (i) { if (i.who === 'them') mine.push({ l: l, i: i, flag: i.flag, due: i.due }); }); });
     mine.sort(bySoon);
@@ -415,6 +432,7 @@
     if (first) window.scrollTo(0, 0);
   }
   function renderCat(first) {
+    freshTok = '';
     bar.classList.add('hidden');
     var proj = view === 'projects', xs = kindOf(proj ? 'project' : 'list'), o = owners(), title = proj ? 'Projects' : 'Lists';
     document.title = title;
@@ -422,6 +440,7 @@
       xs.map(function (l) {
         var n = (l.items || []).length, op = openOf(l), next = op.map(function (i) { return i.due; }).filter(Boolean).sort()[0];
         var sub = (proj ? (n ? (n - op.length) + ' of ' + n + ' steps done' : 'No steps yet') : op.length + ' to do') + (next ? (next < day(0) ? ' · overdue' : ' · next due ' + dueText(next).replace(/^\w{3} (?=\d)/, '')) : '') + (o.length > 1 ? ' · from ' + (l.from || 'someone') : '');
+        var nw = added(l, seenAt(l.t)).length; if (nw) sub = nw + ' new · ' + sub;
         return big('data-open="' + esc(l.t) + '"', proj ? l.emoji || '✨' : I_LIST, l.name, sub, proj ? (n ? Math.round((n - op.length) / n * 100) : 0) : null);
       }).join('');
     if (first) window.scrollTo(0, 0);
@@ -432,7 +451,7 @@
     var who = solo ? '' : /^p_/.test(i.who) ? '<span class="who other">' + esc(nameOf(l, i.who)) + '</span>' : i.who === 'them' ? '<span class="who me">Me</span>' : i.who === 'me' ? '<span class="who them">' + fromN + '</span>' : (i.done ? '<span class="who">Anyone</span>' : '<button class="who" data-accept="' + esc(i.id) + '" aria-label="I’ll do ' + esc(i.text) + '">I’ll do it</button>');
     var late = !!i.due && !i.done && i.due < day(0);
     var sub = home ? (solo ? 'From ' + fromN : esc(l.name)) : i.done && i.doneBy ? 'Ticked by ' + esc(nameOf(l, i.doneBy)) : i.by === 'them' ? 'Added by you' : '';
-    return '<div class="row' + (i.done ? ' done' : '') + (inDay === 'last' ? ' last' : '') + '" data-l="' + esc(l.t) + '"><button class="tick" data-tick="' + esc(i.id) + '" aria-pressed="' + !!i.done + '"><span class="box">' + (i.done ? TICK : '') + '</span><span class="t">' + (i.flag ? FLAG : '') + esc(i.text) + (i.due && (!inDay || i.done || i.doing || late) ? '<small class="due' + (late ? ' late' : '') + '">' + (late ? 'Was due ' : 'Due ') + esc(late ? dueText(i.due).replace(/^\w{3} /, '') : dueText(i.due)) + '</small>' : '') + (i.doing && !i.done ? '<small class="doing"><i class="dico" aria-hidden="true"></i>In progress · ' + (i.doing === 'them' ? 'You' : esc(nameOf(l, i.doing))) + '</small>' : '') + (i.talk && !i.done ? '<small class="talk">' + CHAT + 'To discuss' + (i.talk !== 'them' ? ' · ' + esc(nameOf(l, i.talk)) : '') + '</small>' : '') + (sub ? '<small>' + sub + '</small>' : '') + '</span></button>' + who +
+    return '<div class="row' + (i.done ? ' done' : '') + (inDay === 'last' ? ' last' : '') + '" data-l="' + esc(l.t) + '"><button class="tick" data-tick="' + esc(i.id) + '" aria-pressed="' + !!i.done + '"><span class="box">' + (i.done ? TICK : '') + '</span><span class="t">' + (i.flag ? FLAG : '') + esc(i.text) + (i.due && (!inDay || sort !== 'date' || isFresh(i, l) || i.done || i.doing || late) ? '<small class="due' + (late ? ' late' : '') + '">' + (late ? 'Was due ' : 'Due ') + esc(late ? dueText(i.due).replace(/^\w{3} /, '') : dueText(i.due)) + '</small>' : '') + (i.doing && !i.done ? '<small class="doing"><i class="dico" aria-hidden="true"></i>In progress · ' + (i.doing === 'them' ? 'You' : esc(nameOf(l, i.doing))) + '</small>' : '') + (i.talk && !i.done ? '<small class="talk">' + CHAT + 'To discuss' + (i.talk !== 'them' ? ' · ' + esc(nameOf(l, i.talk)) : '') + '</small>' : '') + (sub ? '<small>' + sub + '</small>' : '') + '</span></button>' + who +
       '<button class="msgbtn" data-msg="' + esc(i.id) + '" aria-label="' + (solo ? 'More for ' : 'Edit ') + esc(i.text) + '">' + PEN + '</button>' + (home || l.kind === 'project' || i.nosteps ? '' : stepsHtml(i)) + '</div>';
   }
   function saveBind() {
@@ -456,9 +475,11 @@
     var meN = items.filter(function (i) { return i.who === 'them' && !i.done; }).length;
     var shown = items.filter(function (i) { return filter === 'all' || (filter === 'mine' ? i.who === 'them' : i.who !== 'them'); });
     var keepSort = sort; if (solo) sort = 'date';
-    shown.sort(order);
+    markSeen(list);
+    var anyNew = shown.some(function (i) { return isFresh(i, list); });
+    shown.sort(function (a, b) { return (isFresh(b, list) ? 1 : 0) - (isFresh(a, list) ? 1 : 0) || order(a, b); });
     // Day headings, unless everything would sit under the same one
-    var days = sort === 'date' ? shown.map(dayOf) : [];
+    var days = sort === 'date' || anyNew ? shown.map(function (i) { return isFresh(i, list) ? 'New' : sort === 'date' ? dayOf(i) : i.done ? 'Done' : 'Everything else'; }) : [];
     var byDay = days.some(function (d) { return d !== days[0]; }) || (!!days[0] && days[0] !== 'No date' && days[0] !== 'Done');
     sort = keepSort;
     var last = (list.notes || []).slice(-1)[0];
@@ -474,7 +495,7 @@
       [['all', 'All ' + items.length], ['mine', 'Mine'], ['rest', 'Others']].map(function (f) { return '<button data-f="' + f[0] + '" aria-pressed="' + (filter === f[0]) + '">' + f[1] + '</button>'; }).join('') +
       '<button class="sort" data-sort aria-label="Sorted ' + (sort === 'date' ? 'by date' : 'as added') + '. Tap to change">↕ ' + (sort === 'date' ? 'Date' : 'Added') + '</button></div>';
     html += '<div class="list">' + (shown.length ? shown.map(function (i, n) {
-      return (byDay && days[n] !== days[n - 1] ? '<div class="dayh' + (days[n] === 'Overdue' ? ' late' : '') + '" role="heading" aria-level="2">' + esc(days[n]) + '<span>' + days.filter(function (d) { return d === days[n]; }).length + '</span></div>' : '') + rowHtml(i, list, false, byDay ? (days[n + 1] !== days[n] ? 'last' : 'mid') : '');
+      return (byDay && days[n] !== days[n - 1] ? '<div class="dayh' + (days[n] === 'Overdue' ? ' late' : days[n] === 'New' ? ' fresh' : '') + '" role="heading" aria-level="2">' + esc(days[n]) + '<span>' + days.filter(function (d) { return d === days[n]; }).length + '</span></div>' : '') + rowHtml(i, list, false, byDay ? (days[n + 1] !== days[n] ? 'last' : 'mid') : '');
     }).join('') : '<p class="empty">' + (solo ? 'Nothing to do right now.' : filter === 'mine' ? 'Nothing is yours yet. Tap “I’ll do it” on anything.' : proj ? 'No steps yet. Add the first one below.' : 'Nothing here yet. Add something below.') + '</p>') + '</div>';
     if (solo && (list.asks || []).length) html += '<div class="card"><h2>You asked for</h2>' + list.asks.map(function (a) {
       return '<div class="ask"><span>' + esc(a.text) + '<small>' + (a.st === 'no' ? 'Not this time' : 'Waiting for ' + fromN) + '</small></span><button type="button" class="linkbtn" data-ask-x="' + esc(a.id) + '">' + (a.st === 'no' ? 'Clear' : 'Cancel') + '</button></div>';
@@ -692,7 +713,7 @@
   load();
   /* ---------- New version of this page? Pick it up by itself ----------
      Change BUILD every time this page is published. */
-  var BUILD = '2026-12-21-6';
+  var BUILD = '2026-12-22-1';
   var lastLook = 0, newBuild = '';
   function busy() {
     return rec || document.querySelector('.sheet-bd') || /^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '') ||
