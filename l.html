@@ -303,6 +303,14 @@
       else msg.textContent = 'That code has run out. Tap Send a new code.';
     }).catch(function () { msg.textContent = 'No connection. Try again.'; });
   }
+  // Came here from the app or the website, and this phone hasn't opened a shared list before
+  function showFind() {
+    bar.classList.add('hidden');
+    document.title = 'Find your shared list';
+    app.innerHTML = '<div class="gate">' + BRAND + '<div class="hero">' + EARS + '<h1>Find your shared list</h1><p>This ' + (isIPad || isMac || !(isIOS || isAndroid) ? 'device' : 'phone') + ' hasn’t opened one yet. You only need to do this once.</p></div>' +
+      '<div class="card"><h2>1. Find the email</h2><p style="margin:0">Search your email for <b>Diverse Universe</b>. Check your junk folder too.</p><h2>2. Tap the link in it</h2><p style="margin:0">We’ll email you a short code to check it’s you, then your list opens. After that, this page takes you straight to it.</p></div>' +
+      '<div class="card"><h2>Can’t find the email?</h2><p style="margin:0">Ask the person who shared it to open the list, tap the faces at the top, then <b>Send the invite again</b>.</p></div></div>' + TRY;
+  }
   function showGone() {
     bar.classList.add('hidden');
     app.innerHTML = '<div class="gate"><div class="hero">' + EARS + '<h1>This list isn’t available</h1><p>It may have been stopped or moved. Ask the person who shared it to send it again.</p></div></div>';
@@ -743,7 +751,7 @@
 
   // One key opens everything the same person shares with this email. Lists from other people have their own keys
   function load() {
-    if (!token) { showGone(); return; }
+    if (!token) { showFind(); return; }
     if (!key) {
       call({ action: 'list_hello' }).then(function (d) { if (d.status === 404) return dropAndNext(token); from = d.from || ''; hint = d.email_hint || ''; showGate('send'); }).catch(offline);
       return;
@@ -792,7 +800,7 @@
   load();
   /* ---------- New version of this page? Pick it up by itself ----------
      Change BUILD every time this page is published. */
-  var BUILD = '2026-12-23-1';
+  var BUILD = '2026-12-23-2';
   var lastLook = 0, newBuild = '';
   function busy() {
     return rec || document.querySelector('.sheet-bd') || /^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '') ||
