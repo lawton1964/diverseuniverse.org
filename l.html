@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://rhozzzyfucjcswpienpb.supabase.co; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://rhozzzyfucjcswpienpb.supabase.co; connect-src 'self' https://rhozzzyfucjcswpienpb.supabase.co; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
   <meta name="referrer" content="no-referrer" />
   <meta name="robots" content="noindex, nofollow" />
   <meta name="theme-color" content="#FFA898" />
@@ -123,6 +123,18 @@
     .row { flex-wrap: wrap; }
     .steps { flex-basis: 100%; min-width: 0; padding: 0 0 10px 38px; }
     .steps-t { min-height: 40px; padding: 0 12px; border: 0; border-radius: 99px; background: var(--soft); font-size: 0.86rem; font-weight: 700; cursor: pointer; }
+    .extra { flex-basis: 100%; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 0 0 12px 38px; }
+    .memo { max-width: 100%; min-height: 44px; padding: 9px 13px; border: 0; border-radius: 14px; background: var(--soft); color: var(--ink); font-size: 0.95rem; line-height: 1.4; text-align: left; cursor: pointer; }
+    .memo > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .memo b { display: block; font-size: 0.82rem; }
+    .pics { display: flex; flex-wrap: wrap; gap: 8px; } .pics:empty { display: none; }
+    .pic { width: 64px; height: 64px; padding: 0; border: 0; border-radius: 14px; overflow: hidden; background: var(--soft); cursor: pointer; }
+    .pic img { width: 100%; height: 100%; object-fit: cover; display: block; } .pic img:not([src]) { visibility: hidden; }
+    .sheet textarea { width: 100%; min-width: 0; min-height: 88px; padding: 12px 16px; border-radius: 16px; border: 1.5px solid var(--line); background: #fff; color: var(--ink); font: inherit; font-size: 1rem; font-weight: 400; line-height: 1.4; resize: vertical; }
+    .saidnote { margin: 0; padding: 12px 16px; border-radius: 16px; background: var(--soft); white-space: pre-wrap; overflow-wrap: anywhere; }
+    .pv { position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; background: #14101A; padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
+    .pv img { flex: 1; min-height: 0; width: 100%; object-fit: contain; } .pv div { display: flex; justify-content: space-between; gap: 12px; padding: 12px 16px; }
+    .pv button { min-height: 48px; padding: 0 20px; border-radius: 14px; border: 1.5px solid #fff; background: #14101A; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
     .step { display: flex; align-items: center; }
     .step .tick { min-height: 46px; font-size: 0.96rem; }
     .step .box { width: 22px; height: 22px; border-radius: 7px; }
@@ -528,7 +540,7 @@
     clearTimeout(lagT);
     lagT = setTimeout(function () {
       if (!Object.keys(lag).length) return;
-      if (document.querySelector('.sheet-bd') || (document.activeElement && document.activeElement.tagName === 'INPUT')) { tidySoon(2000); return; }
+      if (document.querySelector('.sheet-bd,.pv') || (document.activeElement && document.activeElement.tagName === 'INPUT')) { tidySoon(2000); return; }
       lag = {}; if (list) holdStill();
     }, ms || 5000);
   }
@@ -559,6 +571,57 @@
       sent.then(function () { setDone(tok, id, false); if (had === 'them') op({ type: 'edit', id: id, doing: true }); });
     });
   }
+  /* ---------- Notes and photos on a task ----------
+     Photos are shrunk here first, which also drops the place they were taken. Links to them last an hour. */
+  var MAX_PICS = 4, picUrl = {}, picAsk = false;
+  function picsHtml(i) {
+    return (i.photos || []).map(function (x, n) { var u = picUrl[x.p]; return '<button type="button" class="pic" data-pic="' + esc(x.p) + '" data-of="' + esc(i.id) + '" aria-label="Open photo ' + (n + 1) + ' of ' + i.photos.length + ' for ' + esc(i.text) + '"><img alt="" data-p="' + esc(x.p) + '"' + (u && u.exp > Date.now() ? ' src="' + esc(u.url) + '"' : '') + ' /></button>'; }).join('');
+  }
+  function extraHtml(i, l) {
+    if (i.done) return '';
+    var m = (l.notes || []).filter(function (n) { return n.item_id && n.item_id === i.id; }).slice(-1)[0], has = (i.photos || []).length;
+    if (!i.note && !m && !has) return '';
+    var open = function (t, inner) { return '<button type="button" class="memo" data-msg="' + esc(i.id) + '" aria-label="' + t + '. Tap to open">' + inner + '</button>'; };
+    return '<div class="extra">' + (i.note ? open('Note: ' + esc(i.note), '<span>' + esc(i.note) + '</span>') : '') + (m ? open('Message about this', '<b>' + (m.by === 'them' ? 'You' : esc(l.from || 'They')) + ' said</b><span>' + esc(m.text) + '</span>') : '') + (has ? '<div class="pics">' + picsHtml(i) + '</div>' : '') + '</div>';
+  }
+  function loadPics() {
+    var imgs = function () { return Array.prototype.slice.call(document.querySelectorAll('img[data-p]')); };
+    var need = imgs().some(function (n) { var u = picUrl[n.dataset.p]; return !(u && u.exp > Date.now()); });
+    if (!need || picAsk) return;
+    picAsk = true;
+    call({ action: 'list_guest_photos' }).then(function (d) {
+      Object.keys(d.urls || {}).forEach(function (p) { picUrl[p] = { url: d.urls[p], exp: Date.now() + 50 * 60000 }; });
+      imgs().forEach(function (n) { var u = picUrl[n.dataset.p]; if (u && n.getAttribute('src') !== u.url) n.src = u.url; });
+    }).catch(function () {}).then(function () { picAsk = false; });
+  }
+  function shrink(file) {
+    return new Promise(function (yes, no) {
+      var url = URL.createObjectURL(file), img = new Image();
+      img.onload = function () {
+        var k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
+        c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+        var g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url); yes(c.toDataURL('image/jpeg', 0.8));
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); no(new Error('bad')); };
+      img.src = url;
+    });
+  }
+  function openPic(p, id, after) {
+    var u = picUrl[p]; if (!u) { loadPics(); return; }
+    var it = (list.items || []).find(function (x) { return x.id === id; }), ph = it && (it.photos || []).find(function (x) { return x.p === p; }), armed = false, from = document.activeElement;
+    var v = document.createElement('div'); v.className = 'pv'; v.setAttribute('role', 'dialog'); v.setAttribute('aria-modal', 'true'); v.setAttribute('aria-label', 'Photo');
+    v.innerHTML = '<div><button type="button" data-x>Close</button>' + (ph && ph.by === 'them' ? '<button type="button" data-rm>Remove photo</button>' : '') + '</div><img alt="Photo on this task" src="' + esc(u.url) + '" />';
+    var close = function () { v.remove(); if (from && from.isConnected) from.focus(); };
+    v.addEventListener('click', function (e) {
+      if (e.target.closest('[data-x]')) close();
+      var rm = e.target.closest('[data-rm]'); if (!rm) return;
+      if (!armed) { armed = true; rm.textContent = 'Tap again to remove'; return; }
+      close(); op({ type: 'photo_remove', id: id, path: p }).then(function (ok) { if (ok && after) after(); });
+    });
+    v.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.stopPropagation(); close(); } });
+    document.body.appendChild(v); v.querySelector('[data-x]').focus();
+  }
   function rowHtml(i, l, home, inDay) {
     var tk = ticked(i);
     var fromN = esc(l.from || 'Them');
@@ -567,7 +630,7 @@
     var late = !!i.due && !i.done && i.due < day(0);
     var sub = home ? (solo ? 'From ' + fromN : esc(l.name)) : i.done && i.doneBy ? 'Ticked by ' + esc(nameOf(l, i.doneBy)) : i.by === 'them' ? 'Added by you' : '';
     return '<div class="row' + (tk ? ' done' : '') + (inDay === 'last' ? ' last' : '') + '" data-l="' + esc(l.t) + '"><button class="tick" data-tick="' + esc(i.id) + '" aria-pressed="' + tk + '"><span class="box">' + (tk ? TICK : '') + '</span><span class="t">' + (i.flag ? FLAG : '') + esc(i.text) + (i.due && !i.done && (!inDay || i.doing || late) ? '<small class="due' + (late ? ' late' : '') + '">' + (late ? 'Was due ' : 'Due ') + esc(late ? dueText(i.due).replace(/^\w{3} /, '') : dueText(i.due)) + '</small>' : '') + (i.doing && !i.done ? '<small class="doing"><i class="dico" aria-hidden="true"></i>In progress · ' + (i.doing === 'them' ? 'You' : esc(nameOf(l, i.doing))) + '</small>' : '') + (i.talk && !i.done ? '<small class="talk">' + CHAT + 'To discuss' + (i.talk !== 'them' ? ' · ' + esc(nameOf(l, i.talk)) : '') + '</small>' : '') + (sub ? '<small>' + sub + '</small>' : '') + '</span></button>' + who +
-      '<button class="msgbtn" data-msg="' + esc(i.id) + '" aria-label="' + (solo ? 'More for ' : 'Edit ') + esc(i.text) + '">' + PEN + '</button>' + (home || l.kind === 'project' || i.nosteps ? '' : stepsHtml(i)) + '</div>';
+      '<button class="msgbtn" data-msg="' + esc(i.id) + '" aria-label="' + (solo ? 'More for ' : 'Edit ') + esc(i.text) + '">' + PEN + '</button>' + (home ? '' : extraHtml(i, l)) + (home || l.kind === 'project' || i.nosteps ? '' : stepsHtml(i)) + '</div>';
   }
   function saveBind() {
     var sx = document.getElementById('save-x');
@@ -627,7 +690,7 @@
     app.innerHTML = html + TRY;
     if (noteVal) document.getElementById('note-in').value = noteVal;
     if (keepFocus === 'note-in') document.getElementById('note-in').focus();
-    saveBind(); alLoad();
+    saveBind(); alLoad(); loadPics();
     document.getElementById('note-form').onsubmit = function (e) {
       e.preventDefault(); var inp = document.getElementById('note-in'); var t = inp.value.trim(); if (!t) return;
       inp.value = ''; op({ type: 'note', text: t });
@@ -657,12 +720,15 @@
   function flash(t) { var p = document.createElement('p'); p.className = 'msg-line'; p.textContent = t; app.prepend(p); setTimeout(function () { p.remove(); }, 4000); }
   function editItem(id) {
     var it = list.items.find(function (x) { return x.id === id; }); if (!it) return;
-    var was = { text: it.text, due: it.due || '', flag: !!it.flag, who: it.who || '', talk: !!it.talk }, flag = was.flag, talk = was.talk, who = was.who, armed = false;
+    var noPics = list.kind === 'project' || it.nosteps, picBlock = noPics ? '' : '<div class="pics" id="ed-pics"></div><div class="two" id="ed-ph"><button type="button" class="btn alt" id="ed-cam">Take photo</button><button type="button" class="btn alt" id="ed-lib">Choose photo</button></div><p class="lab hidden" id="ed-pmsg" role="status"></p><input type="file" id="ed-fcam" accept="image/*" capture="environment" hidden /><input type="file" id="ed-flib" accept="image/*" multiple hidden />';
+    var was = { note: it.note || '', text: it.text, due: it.due || '', flag: !!it.flag, who: it.who || '', talk: !!it.talk }, flag = was.flag, talk = was.talk, who = was.who, armed = false;
     var solo = list.kind === 'person'; // single tasks: they can discuss, add steps and message, not change it
     var bd = document.createElement('div'); bd.className = 'sheet-bd';
     bd.innerHTML = '<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ed-t"><h2 id="ed-t">' + (solo ? esc(it.text) : 'Edit ' + (list.kind === 'project' ? 'step' : 'task')) + '</h2>' +
       (it.done || list.kind === 'project' || it.nosteps ? '' : (it.doing && it.doing !== 'them' ? '<p class="lab">' + esc(nameOf(list, it.doing)) + ' is working on this.</p>' : '') + '<button type="button" class="on-it" id="ed-doing" aria-pressed="' + (it.doing === 'them') + '"><i class="dico" aria-hidden="true"></i>' + (it.doing === 'them' ? 'In progress. Tap to pause' : it.doing ? 'I’m on it now' : 'Mark in progress') + '</button>') +
+      (solo && it.note ? '<p class="saidnote">' + esc(it.note) + '</p>' : '') + (solo ? picBlock : '') +
       '<div' + (solo ? ' class="hidden"' : ' style="display:contents"') + '><label>Name<input id="ed-text" type="text" maxlength="160" autocomplete="off" value="' + esc(was.text) + '" /></label>' +
+      (noPics || solo ? '' : '<label>Note<textarea id="ed-note" maxlength="1000" placeholder="Anything ' + esc(list.from || 'they') + ' should know">' + esc(was.note) + '</textarea></label>') + (solo ? '' : picBlock) +
       '<label>Due date<input id="ed-due" type="date" value="' + esc(was.due) + '" /></label>' +
       '<div class="filters" role="group" aria-label="Quick dates">' + [[day(0), 'Today'], [day(1), 'Tomorrow'], ['', 'No date']].map(function (c) { return '<button type="button" data-d="' + c[0] + '">' + c[1] + '</button>'; }).join('') + '</div>' +
       '</div><div class="marks"><button type="button" class="prio' + (solo ? ' hidden' : '') + '" id="ed-prio">' + FLAG.replace('role="img" aria-label="Priority"', 'aria-hidden="true"') + 'Priority</button><button type="button" class="prio" id="ed-talk">' + CHAT + 'To discuss</button></div>' +
@@ -680,12 +746,40 @@
       $('#ed-talk').setAttribute('aria-pressed', String(talk));
       $('#ed-why-l').classList.toggle('hidden', !talk || was.talk);
     };
+    var tokAt = token, adding = false;
+    var drawPics = function () {
+      if (noPics || !bd.isConnected) return;
+      var now = (list && token === tokAt && list.items.find(function (x) { return x.id === id; })) || it, n = (now.photos || []).length;
+      $('#ed-pics').innerHTML = picsHtml(now); $('#ed-ph').classList.toggle('hidden', n >= MAX_PICS); loadPics();
+      $('#ed-cam').disabled = $('#ed-lib').disabled = adding; $('#ed-cam').textContent = adding ? 'Adding…' : 'Take photo';
+      return n;
+    };
+    var say = function (t) { if (!noPics) { $('#ed-pmsg').textContent = t; $('#ed-pmsg').classList.toggle('hidden', !t); } };
+    var addPics = function (files) {
+      if (adding || !files.length) return;
+      var room = MAX_PICS - (drawPics() || 0), go = files.slice(0, room), why = files.length > room ? 'A task can hold ' + MAX_PICS + ' photos.' : '';
+      adding = true; say(''); drawPics();
+      go.reduce(function (p, f) {
+        return p.then(function () { return shrink(f); }).then(function (data) {
+          if (token !== tokAt) return;
+          return call({ action: 'list_guest_photo', id: id, data: data }).then(function (d) {
+            if (!d.list) { why = d.error === 'full' ? 'No room for more photos here.' : 'That photo didn’t save. Try again.'; return; }
+            d.list.t = tokAt; all = all.map(function (l) { return l.t === tokAt ? d.list : l; }); if (token === tokAt) { list = d.list; render(); drawPics(); }
+          });
+        }).catch(function (e) { why = e && e.message === 'bad' ? 'Couldn’t open that photo. Try another.' : 'That photo didn’t save. Try again.'; });
+      }, Promise.resolve()).then(function () { adding = false; drawPics(); if (bd.isConnected) say(why); });
+    };
+    if (!noPics) {
+      ['cam', 'lib'].forEach(function (k) { $('#ed-' + k).onclick = function () { $('#ed-f' + k).click(); }; $('#ed-f' + k).onchange = function (e) { var f = Array.prototype.slice.call(e.target.files); e.target.value = ''; addPics(f); }; });
+      drawPics();
+    }
     var close = function () { bd.remove(); };
     var save = function () {
       var t = text.value.trim(); if (!t) { text.focus(); return false; }
       // Send only what changed, so it never undoes something the other person just did
       var o = { type: 'edit', id: id };
       if (t !== was.text) o.text = t;
+      var nt = $('#ed-note'); if (nt && nt.value.trim() !== was.note) o.note = nt.value.trim();
       if (due.value !== was.due) o.due = due.value;
       if (flag !== was.flag) o.flag = flag;
       if (who !== was.who) o.who = who;
@@ -698,6 +792,7 @@
     paint();
     due.addEventListener('input', paint);
     bd.addEventListener('click', function (e) {
+      var pc = e.target.closest('[data-pic]'); if (pc) { openPic(pc.dataset.pic, id, drawPics); return; }
       var d = e.target.closest('[data-d]'), w = e.target.closest('[data-w]'), rm = e.target.closest('#ed-del');
       if (d) { due.value = d.getAttribute('data-d'); paint(); }
       else if (w) { who = w.getAttribute('data-w'); paint(); }
@@ -734,6 +829,7 @@
     if (one) { go('item', one.dataset.open); return; }
     if (e.target.closest('[data-find]')) { showFind(); return; }
     if (row) use(row.dataset.l);
+    var pc = e.target.closest('[data-pic]'); if (pc) { openPic(pc.dataset.pic, pc.dataset.of); return; }
     var t = e.target.closest('[data-tick]'), a = e.target.closest('[data-accept]'), f = e.target.closest('[data-f]'), mg = e.target.closest('[data-msg]');
     var sp = e.target.closest('[data-step]'), sd = e.target.closest('[data-step-del]'), so = e.target.closest('[data-steps]');
     if (sp || sd) {
@@ -832,10 +928,10 @@
   load();
   /* ---------- New version of this page? Pick it up by itself ----------
      Change BUILD every time this page is published. */
-  var BUILD = '2026-12-23-3';
+  var BUILD = '2026-12-23-4';
   var lastLook = 0, newBuild = '';
   function busy() {
-    return rec || document.querySelector('.sheet-bd') || /^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '') ||
+    return rec || document.querySelector('.sheet-bd,.pv') || /^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '') ||
       Array.prototype.some.call(document.querySelectorAll('input'), function (i) { return i.value.trim(); });
   }
   function swap() {
@@ -857,7 +953,7 @@
   setInterval(function () { if (document.visibilityState === 'visible') lookForNew(); }, 20000);
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') lookForNew(); });
   // Stay up to date while it's open
-  setInterval(function () { if (key && all.length && document.visibilityState === 'visible' && !document.querySelector('.sheet-bd') && !rec && document.activeElement.tagName !== 'INPUT') load(); }, 15000);
+  setInterval(function () { if (key && all.length && document.visibilityState === 'visible' && !document.querySelector('.sheet-bd,.pv') && !rec && document.activeElement.tagName !== 'INPUT') load(); }, 15000);
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && key && !busy()) load(); });
 })();
 </script>
