@@ -86,6 +86,7 @@
     .save .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
     .x { flex: none; width: 40px; height: 40px; border: 0; background: none; font-size: 1.5rem; line-height: 1; cursor: pointer; color: var(--ink2); }
     .gate { min-height: 80vh; display: flex; flex-direction: column; justify-content: center; gap: 16px; }
+    .gate-f { display: flex; flex-direction: column; gap: 16px; }
     .gate .hero { text-align: center; padding: 30px 22px; }
     .code { letter-spacing: 0.4em; text-align: center; font-size: 1.6rem !important; font-weight: 800; }
     .msg-line { margin: 0; text-align: center; font-size: 0.92rem; color: var(--ink2); min-height: 1.4em; }
@@ -300,20 +301,58 @@
     call({ action: 'list_verify', code: inp.value }).then(function (d) {
       if (d.key) { key = d.key; store.set('du_list_key:' + token, key); list = d.list; list.t = token; all = [list]; view = 'item'; rememberList(token, list.name); render(true); load(); }
       else if (d.error === 'wrong') { inp.value = ''; msg.textContent = d.left ? 'That code isn’t right. Try again.' : 'That code isn’t right. Send a new one.'; }
+      else if (d.error === 'wait') msg.textContent = 'One moment, then try again.';
       else msg.textContent = 'That code has run out. Tap Send a new code.';
     }).catch(function () { msg.textContent = 'No connection. Try again.'; });
   }
-  // Came here from the app or the website, and this phone hasn't opened a shared list before
-  function showFind() {
-    bar.classList.add('hidden');
-    document.title = 'Find your shared list';
-    app.innerHTML = '<div class="gate">' + BRAND + '<div class="hero">' + EARS + '<h1>Find your shared list</h1><p>This ' + (isIPad || isMac || !(isIOS || isAndroid) ? 'device' : 'phone') + ' hasn’t opened one yet. You only need to do this once.</p></div>' +
-      '<div class="card"><h2>1. Find the email</h2><p style="margin:0">Search your email for <b>Diverse Universe</b>. Check your junk folder too.</p><h2>2. Tap the link in it</h2><p style="margin:0">We’ll email you a short code to check it’s you, then your list opens. After that, this page takes you straight to it.</p></div>' +
-      '<div class="card"><h2>Can’t find the email?</h2><p style="margin:0">Ask the person who shared it to open the list, tap the faces at the top, then <b>Send the invite again</b>.</p></div></div>' + TRY;
+  // Came here without a link, or looking for more. Your email and a code opens everything shared with it
+  var finding = false, findEmail = '';
+  function showFind(step, note) {
+    finding = true; bar.classList.add('hidden');
+    document.title = 'Find your shared lists';
+    var code = step === 'code';
+    app.innerHTML = '<div class="gate">' + (all.length ? '<button type="button" class="bk" id="fd-back" style="align-self:flex-start">‹ Back</button>' : '') + BRAND + '<div class="hero">' + EARS + '<h1>' + (code ? 'Check your email' : 'Find your shared lists') + '</h1><p>' + (code ? 'If anything is shared with <b>' + esc(findEmail) + '</b>, a 6‑digit code is on its way.' : 'Type the email they shared it with. We’ll send a code, then show everything shared with you.') + '</p></div>' +
+      (code ? '<label for="fd-code" style="font-weight:700">Your code</label><div class="field"><input id="fd-code" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" /></div><button class="btn wide" id="fd-go">Show my lists</button><button class="linkbtn" id="fd-again">Use another email or send a new code</button>'
+        : '<form id="fd-form" class="gate-f" novalidate><label for="fd-email" style="font-weight:700">Your email</label><div class="field"><input id="fd-email" type="email" inputmode="email" autocomplete="email" maxlength="254" placeholder="name@example.com" value="' + esc(findEmail) + '" /></div><button class="btn wide" type="submit" id="fd-go">Email me a code</button></form>') +
+      '<p class="msg-line" id="fd-msg" role="status">' + esc(note || '') + '</p>' + (code ? '<p class="msg-line" style="font-size:0.85rem">Nothing after a few minutes? Check your junk folder, then check they used this email.</p>' : '') + '</div>';
+    var say = function (t) { document.getElementById('fd-msg').textContent = t; }, go1 = document.getElementById('fd-go');
+    var bk = document.getElementById('fd-back'); if (bk) bk.onclick = function () { finding = false; render(true); };
+    if (!code) {
+      document.getElementById('fd-form').onsubmit = function (e) {
+        e.preventDefault(); findEmail = document.getElementById('fd-email').value.trim().toLowerCase();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(findEmail)) { say('That email doesn’t look right.'); return; }
+        go1.disabled = true; say('Sending…');
+        call({ action: 'list_find', email: findEmail }).then(function (d) {
+          if (d.ok) showFind('code'); else if (d.error === 'wait') showFind('code', 'A code was sent a moment ago. Use that one, or try again in a minute.');
+          else { go1.disabled = false; say(d.error === 'too_many' ? 'Too many codes for now. Try again in an hour.' : d.error === 'bad_email' ? 'That email doesn’t look right.' : 'Couldn’t send a code. Try again in a moment.'); }
+        }).catch(function () { go1.disabled = false; say('No connection. Try again.'); });
+      };
+      return;
+    }
+    var inp = document.getElementById('fd-code'), busyNow = false;
+    var check = function () {
+      if (busyNow) return; if (inp.value.length !== 6) { say('Type the 6 numbers from the email.'); return; }
+      busyNow = true; say('Checking…');
+      call({ action: 'list_find_verify', email: findEmail, code: inp.value }).then(function (d) {
+        busyNow = false;
+        if (d.groups) {
+          if (!d.groups.length) { showFind('', 'Nothing is shared with that email right now.'); return; }
+          var n = 0; d.groups.forEach(function (g) { g.lists.slice().reverse().forEach(function (l) { n++; store.set('du_list_key:' + l.t, g.key); rememberList(l.t, l.name); }); });
+          finding = false; token = d.groups[0].lists[0].t; key = d.groups[0].key; view = n > 1 ? 'home' : 'item'; hashTok = '';
+          try { history.replaceState({ v: view, t: token }, '', '/l?list=' + token); } catch (e) {}
+          all = []; list = null; app.innerHTML = '<p class="msg-line">Opening…</p>'; load();
+        } else if (d.error === 'wrong') { inp.value = ''; say(d.left ? 'That code isn’t right. Try again.' : 'That code isn’t right. Send a new one.'); }
+        else if (d.error === 'wait') say('One moment, then try again.');
+        else say('That code has run out. Send a new one.');
+      }).catch(function () { busyNow = false; say('No connection. Try again.'); });
+    };
+    go1.onclick = check; document.getElementById('fd-again').onclick = function () { showFind(); };
+    inp.addEventListener('input', function () { inp.value = inp.value.replace(/\D/g, '').slice(0, 6); if (inp.value.length === 6) check(); });
+    inp.focus();
   }
   function showGone() {
     bar.classList.add('hidden');
-    app.innerHTML = '<div class="gate"><div class="hero">' + EARS + '<h1>This list isn’t available</h1><p>It may have been stopped or moved. Ask the person who shared it to send it again.</p></div></div>';
+    app.innerHTML = '<div class="gate"><div class="hero">' + EARS + '<h1>This list isn’t available</h1><p>It may have been stopped or moved. Ask the person who shared it to send it again.</p></div><button type="button" class="btn wide" data-find>Find my other lists</button></div>';
   }
 
   /* ---------- The list ---------- */
@@ -459,32 +498,24 @@
     bar.classList.add('hidden');
     document.title = 'Shared with you';
     var ls = kindOf('list'), ps = kindOf('project'), me = (all.find(function (l) { return l.me; }) || {}).me || '';
-    var lsOpen = ls.reduce(function (n, l) { return n + openOf(l).length; }, 0);
-    var psMine = ps.reduce(function (n, l) { return n + openOf(l).filter(function (i) { return i.who === 'them'; }).length; }, 0);
     var o = owners();
     var html = BRAND + '<div class="hero">' + EARS + '<h1>' + (me ? 'Hi ' + esc(me) : 'Hello') + '</h1><p>Here’s what ' + (o.length === 1 ? esc(o[0]) + ' has' : 'people have') + ' shared with you.</p></div>';
     kindOf('person').forEach(function (l) { html += big('data-open="' + esc(l.t) + '"', I_TODO, 'Your actions', plural(openOf(l).length, 'thing', 'things') + ' to do' + (o.length > 1 ? ' for ' + (l.from || 'someone') : '')); });
-    if (ls.length) html += big('data-cat="lists"', I_LIST, 'Lists', plural(ls.length, 'list', 'lists') + ', ' + plural(lsOpen, 'thing', 'things') + ' to do');
-    if (ps.length) html += big('data-cat="projects"', I_PROJ, 'Projects', plural(ps.length, 'project', 'projects') + (psMine ? ', ' + (psMine === 1 ? '1 step is' : psMine + ' steps are') + ' yours' : ''));
+    if (ls.length) html += (ps.length ? '<h2 class="h">Lists</h2>' : '') + ls.map(cardFor).join('');
+    if (ps.length) html += (ls.length ? '<h2 class="h">Projects</h2>' : '') + ps.map(cardFor).join('');
     var mine = [];
     all.forEach(function (l) { openOf(l).forEach(function (i) { if (i.who === 'them') mine.push({ l: l, i: i, flag: i.flag, due: i.due }); }); });
     mine.sort(bySoon);
     if (mine.length) html += '<h2 class="h">Yours, coming up</h2><div class="list">' + mine.slice(0, 5).map(function (m) { return rowHtml(m.i, m.l, true); }).join('') + '</div>';
-    app.innerHTML = html + saveCardHtml() + TRY;
+    app.innerHTML = html + '<button type="button" class="linkbtn" data-find>Something missing? Find more lists</button>' + saveCardHtml() + TRY;
     saveBind();
     if (first) window.scrollTo(0, 0);
   }
-  function renderCat(first) {
-    bar.classList.add('hidden');
-    var proj = view === 'projects', xs = kindOf(proj ? 'project' : 'list'), o = owners(), title = proj ? 'Projects' : 'Lists';
-    document.title = title;
-    app.innerHTML = BRAND + '<button type="button" class="bk" data-go="home">‹ Home</button><div class="hero">' + EARS + '<h1>' + title + '</h1><p>' + (o.length === 1 ? 'Shared by ' + esc(o[0]) + '.' : 'Shared with you.') + '</p></div>' +
-      xs.map(function (l) {
-        var n = (l.items || []).length, op = openOf(l), next = op.map(function (i) { return i.due; }).filter(Boolean).sort()[0];
-        var sub = (proj ? (n ? (n - op.length) + ' of ' + n + ' steps done' : 'No steps yet') : op.length + ' to do') + (next ? (next < day(0) ? ' · overdue' : ' · next due ' + dueText(next).replace(/^\w{3} (?=\d)/, '')) : '') + (o.length > 1 ? ' · from ' + (l.from || 'someone') : '');
-        return big('data-open="' + esc(l.t) + '"', proj ? l.emoji || '✨' : I_LIST, l.name, sub, proj ? (n ? Math.round((n - op.length) / n * 100) : 0) : null);
-      }).join('');
-    if (first) window.scrollTo(0, 0);
+  // One card per list or project: who it's from and how much is left
+  function cardFor(l) {
+    var proj = l.kind === 'project', n = (l.items || []).length, op = openOf(l), next = op.map(function (i) { return i.due; }).filter(Boolean).sort()[0];
+    var sub = 'From ' + (l.from || 'someone') + ' · ' + (n && !op.length ? 'all done' : proj ? (n ? op.length + ' of ' + n + ' steps to go' : 'no steps yet') : op.length + ' to do') + (next ? (next < day(0) ? ' · overdue' : ' · next due ' + dueText(next).replace(/^\w{3} (?=\d)/, '')) : '');
+    return big('data-open="' + esc(l.t) + '"', proj ? l.emoji || '✨' : I_LIST, l.name, sub, proj ? (n ? Math.round((n - op.length) / n * 100) : 0) : null);
   }
   /* ---------- Finished things ----------
      They live in a Done row that stays shut. One you've just ticked keeps its place, crossed out, until you've stopped
@@ -545,8 +576,9 @@
     var sd = document.getElementById('save-done'); if (sd) sd.onclick = function () { store.set('du_list_saved', '1'); saveOpen = false; render(); };
   }
   function render(first) {
+    if (finding) return;
     if (view === 'home') return renderHome(first);
-    if (view === 'lists' || view === 'projects') return renderCat(first);
+    if (view === 'lists' || view === 'projects') { view = 'home'; return renderHome(first); }
     if (!list) return;
     var proj = list.kind === 'project', solo = list.kind === 'person';
     if (solo) filter = 'all';
@@ -569,8 +601,7 @@
     var last = (list.notes || []).slice(-1)[0];
     var fromN = esc(list.from || 'Them');
     var doneN = items.length - open;
-    var cat = list.kind || 'list';
-    var html = BRAND + (all.length > 1 ? (!solo && kindOf(cat).length > 1 ? '<button type="button" class="bk" data-go="' + cat + 's">‹ ' + (proj ? 'Projects' : 'Lists') + '</button>' : '<button type="button" class="bk" data-go="home">‹ Home</button>') : '') +
+    var html = BRAND + (all.length > 1 ? '<button type="button" class="bk" data-go="home">‹ All shared with you</button>' : '') +
       '<div class="hero">' + EARS + '<h1>' + esc(list.name) + '</h1><p>' + (solo ? 'From ' + fromN + '. ' + open + ' to do' : proj ? 'Shared by ' + fromN + '. ' + (items.length ? doneN + ' of ' + items.length + ' steps done' : 'No steps yet') : 'Shared by ' + fromN + '. ' + open + ' to do') + (meN && !solo ? ', ' + meN + ' yours' : '') + '.</p>' +
       (proj ? '<div class="pb"><i style="width:' + (items.length ? Math.round(doneN / items.length * 100) : 0) + '%"></i></div>' : '') +
       '<span class="live"><i aria-hidden="true"></i>Updated ' + esc(ago(list.updated_at)) + '</span></div>';
@@ -695,13 +726,13 @@
     inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') bd.querySelector('#sh-send').click(); if (e.key === 'Escape') close(); });
   }
   app.addEventListener('click', function (e) {
-    var row = e.target.closest('[data-l]'), gv = e.target.closest('[data-go]'), cat = e.target.closest('[data-cat]'), one = e.target.closest('[data-open]');
+    var row = e.target.closest('[data-l]'), gv = e.target.closest('[data-go]'), one = e.target.closest('[data-open]');
     var ax = e.target.closest('[data-ask-x]');
     if (ax) { op({ type: 'ask_remove', id: ax.dataset.askX }); return; }
     if (e.target.closest('[data-fin]')) { doneOpen = !doneOpen; render(); var fb = app.querySelector('[data-fin]'); if (fb) fb.focus({ preventScroll: true }); return; }
     if (gv) { go(gv.dataset.go); return; }
     if (one) { go('item', one.dataset.open); return; }
-    if (cat) { var xs = kindOf(cat.dataset.cat === 'projects' ? 'project' : 'list'); if (xs.length === 1) go('item', xs[0].t); else go(cat.dataset.cat); return; }
+    if (e.target.closest('[data-find]')) { showFind(); return; }
     if (row) use(row.dataset.l);
     var t = e.target.closest('[data-tick]'), a = e.target.closest('[data-accept]'), f = e.target.closest('[data-f]'), mg = e.target.closest('[data-msg]');
     var sp = e.target.closest('[data-step]'), sd = e.target.closest('[data-step-del]'), so = e.target.closest('[data-steps]');
@@ -751,6 +782,7 @@
 
   // One key opens everything the same person shares with this email. Lists from other people have their own keys
   function load() {
+    if (finding) return;
     if (!token) { showFind(); return; }
     if (!key) {
       call({ action: 'list_hello' }).then(function (d) { if (d.status === 404) return dropAndNext(token); from = d.from || ''; hint = d.email_hint || ''; showGate('send'); }).catch(offline);
@@ -790,7 +822,7 @@
         try { if (view !== 'home' && all.length > 1) { history.replaceState({ v: 'home', t: token }, '', '/l?list=' + token); history.pushState({ v: view, t: token }, '', '/l?list=' + token); } else history.replaceState({ v: view, t: token }, '', '/l?list=' + token); } catch (e) {}
       }
       if (all.length < 2) view = 'item';
-      else if (view !== 'item' && view !== 'home' && !kindOf(view === 'projects' ? 'project' : 'list').length) view = 'home';
+      else if (view !== 'item') view = 'home';
       render(firstTime || !was);
     };
     step().catch(offline);
@@ -800,7 +832,7 @@
   load();
   /* ---------- New version of this page? Pick it up by itself ----------
      Change BUILD every time this page is published. */
-  var BUILD = '2026-12-23-2';
+  var BUILD = '2026-12-23-3';
   var lastLook = 0, newBuild = '';
   function busy() {
     return rec || document.querySelector('.sheet-bd') || /^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '') ||
