@@ -46,6 +46,13 @@
     .row.done > .tick .box { background: var(--ink); color: #fff; }
     .row.done > .tick .t { text-decoration: line-through; color: var(--muted); }
     .t { overflow-wrap: anywhere; }
+    .row.done > .tick .t small { display: inline-block; width: 100%; } /* so the line through the name stops at the name */
+    .dayh.fin { padding: 0; }
+    .dayh.fin button { flex: 1; display: flex; justify-content: space-between; align-items: center; min-height: 48px; padding: 0 12px; border: 0; border-radius: 12px; background: none; font-weight: inherit; text-align: left; cursor: pointer; }
+    .dayh.fin span b { font-weight: 600; margin-right: 8px; }
+    .undo { position: fixed; left: 50%; bottom: calc(92px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 5; width: max-content; max-width: calc(100vw - 32px); display: flex; align-items: center; gap: 16px; padding: 8px 8px 8px 18px; border-radius: 16px; background: var(--ink); color: #fff; font-size: 0.95rem; font-weight: 600; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+    .undo.hidden { display: none; }
+    .undo button { flex: none; min-height: 44px; padding: 0 16px; border: 0; border-radius: 12px; background: rgba(255,255,255,0.18); font-weight: 700; cursor: pointer; }
     .t small { display: block; font-size: 0.78rem; color: var(--muted); text-decoration: none; }
     .who { flex: none; font-size: 0.78rem; font-weight: 700; padding: 4px 10px; border-radius: 99px; border: 1.5px solid var(--line); color: var(--ink2); background: #fff; }
     .who.me { background: var(--them); border-color: var(--them); color: var(--ink); }
@@ -152,6 +159,7 @@
 <main id="app" aria-live="polite">
   <p class="msg-line">Opening…</p>
 </main>
+<div id="undo" class="undo hidden" role="status" aria-live="polite"><span id="undo-t"></span><button id="undo-b" type="button">Undo</button></div>
 <div id="bar" class="bar hidden">
   <form class="field" id="add-form">
     <label for="add-in" class="hidden">Add to the list</label>
@@ -234,7 +242,7 @@
   }
   // Which heading a task sits under
   function dayOf(i) {
-    if (i.done) return 'Done'; if (i.doing) return 'In progress'; if (!i.due) return 'No date'; if (i.due < day(0)) return 'Overdue'; if (i.due === day(0)) return 'Today'; if (i.due === day(1)) return 'Tomorrow';
+    if (i.doing) return 'In progress'; if (!i.due) return 'No date'; if (i.due < day(0)) return 'Overdue'; if (i.due === day(0)) return 'Today'; if (i.due === day(1)) return 'Tomorrow';
     var d = new Date(i.due + 'T12:00:00');
     return ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][d.getDay()] + ' ' + dueText(i.due).replace(/^\w+ /, '') + (i.due > day(180) && i.due.slice(0, 4) !== day(0).slice(0, 4) ? ' ' + i.due.slice(0, 4) : '');
   }
@@ -423,6 +431,7 @@
   function use(t) { if (t === token) return; token = t; key = store.get('du_list_key:' + t) || ''; list = all.find(function (l) { return l.t === t; }) || null; stepsOpen = ''; stepText = ''; }
   function go(v, t, back) {
     if (rec) micStop();
+    forgetLag(); hideUndo();
     if (t) { use(t); store.set('du_list_last', t); filter = 'all'; }
     view = v;
     try {
@@ -469,13 +478,56 @@
       }).join('');
     if (first) window.scrollTo(0, 0);
   }
+  /* ---------- Finished things ----------
+     They live in a Done row that stays shut. One you've just ticked keeps its place, crossed out, until you've stopped
+     ticking for five seconds, so nothing moves under your thumb and a wrong tap is easy to undo. */
+  var doneOpen = false, lag = {}, lagT = 0, undoT = 0, undoFn = null;
+  var ticked = function (i) { return i.done || !!lag[i.id]; };
+  var asOpen = function (i) { return i.done && lag[i.id] ? Object.assign({}, i, { done: false, doing: lag[i.id].doing }) : i; };
+  function forgetLag() { lag = {}; clearTimeout(lagT); doneOpen = false; }
+  function tidySoon(ms) {
+    clearTimeout(lagT);
+    lagT = setTimeout(function () {
+      if (!Object.keys(lag).length) return;
+      if (document.querySelector('.sheet-bd') || (document.activeElement && document.activeElement.tagName === 'INPUT')) { tidySoon(2000); return; }
+      lag = {}; if (list) holdStill();
+    }, ms || 5000);
+  }
+  // Redraw without what you're looking at jumping up or down
+  function holdStill() {
+    var at = function (id) { var n = Array.prototype.find.call(app.querySelectorAll('[data-tick]'), function (x) { return x.dataset.tick === id; }); return n ? n.getBoundingClientRect().top : null; };
+    var see = Array.prototype.find.call(app.querySelectorAll('[data-tick]'), function (n) { var y = n.getBoundingClientRect().top; return y > 10 && y < innerHeight && n.getAttribute('aria-pressed') === 'false'; });
+    var id = see && see.dataset.tick, was = id ? at(id) : null;
+    render();
+    var now = id ? at(id) : null;
+    if (now !== null && Math.abs(now - was) > 1) window.scrollBy(0, now - was);
+  }
+  function hideUndo() { clearTimeout(undoT); undoFn = null; document.getElementById('undo').classList.add('hidden'); }
+  function showUndo(text, fn) {
+    undoFn = fn; document.getElementById('undo-t').textContent = text; document.getElementById('undo').classList.remove('hidden');
+    clearTimeout(undoT); undoT = setTimeout(hideUndo, 5000);
+  }
+  document.getElementById('undo-b').onclick = function () { var f = undoFn; hideUndo(); if (f) f(); };
+  function setDone(tok, id, done) {
+    if (tok !== token) use(tok);
+    var it = list && (list.items || []).find(function (x) { return x.id === id; }); if (!it || !!it.done === done) return;
+    var had = done ? it.doing || '' : (lag[id] || {}).doing || '';
+    it.done = done; it.doneBy = done ? 'them' : ''; it.doing = '';
+    if (done) lag[id] = { doing: had }; else delete lag[id];
+    tidySoon(); holdStill();
+    var sent = op({ type: 'tick', id: id, done: done });
+    if (done) showUndo('Done: ' + (it.text.length > 26 ? it.text.slice(0, 25).trim() + '…' : it.text), function () {
+      sent.then(function () { setDone(tok, id, false); if (had === 'them') op({ type: 'edit', id: id, doing: true }); });
+    });
+  }
   function rowHtml(i, l, home, inDay) {
+    var tk = ticked(i);
     var fromN = esc(l.from || 'Them');
     var solo = l.kind === 'person';
-    var who = solo ? '' : /^p_/.test(i.who) ? '<span class="who other">' + esc(nameOf(l, i.who)) + '</span>' : i.who === 'them' ? '<span class="who me">Me</span>' : i.who === 'me' ? '<span class="who them">' + fromN + '</span>' : (i.done ? '<span class="who">Anyone</span>' : '<button class="who" data-accept="' + esc(i.id) + '" aria-label="I’ll do ' + esc(i.text) + '">I’ll do it</button>');
+    var who = solo || i.done ? '' : /^p_/.test(i.who) ? '<span class="who other">' + esc(nameOf(l, i.who)) + '</span>' : i.who === 'them' ? '<span class="who me">Me</span>' : i.who === 'me' ? '<span class="who them">' + fromN + '</span>' : ('<button class="who" data-accept="' + esc(i.id) + '" aria-label="I’ll do ' + esc(i.text) + '">I’ll do it</button>');
     var late = !!i.due && !i.done && i.due < day(0);
     var sub = home ? (solo ? 'From ' + fromN : esc(l.name)) : i.done && i.doneBy ? 'Ticked by ' + esc(nameOf(l, i.doneBy)) : i.by === 'them' ? 'Added by you' : '';
-    return '<div class="row' + (i.done ? ' done' : '') + (inDay === 'last' ? ' last' : '') + '" data-l="' + esc(l.t) + '"><button class="tick" data-tick="' + esc(i.id) + '" aria-pressed="' + !!i.done + '"><span class="box">' + (i.done ? TICK : '') + '</span><span class="t">' + (i.flag ? FLAG : '') + esc(i.text) + (i.due && (!inDay || i.done || i.doing || late) ? '<small class="due' + (late ? ' late' : '') + '">' + (late ? 'Was due ' : 'Due ') + esc(late ? dueText(i.due).replace(/^\w{3} /, '') : dueText(i.due)) + '</small>' : '') + (i.doing && !i.done ? '<small class="doing"><i class="dico" aria-hidden="true"></i>In progress · ' + (i.doing === 'them' ? 'You' : esc(nameOf(l, i.doing))) + '</small>' : '') + (i.talk && !i.done ? '<small class="talk">' + CHAT + 'To discuss' + (i.talk !== 'them' ? ' · ' + esc(nameOf(l, i.talk)) : '') + '</small>' : '') + (sub ? '<small>' + sub + '</small>' : '') + '</span></button>' + who +
+    return '<div class="row' + (tk ? ' done' : '') + (inDay === 'last' ? ' last' : '') + '" data-l="' + esc(l.t) + '"><button class="tick" data-tick="' + esc(i.id) + '" aria-pressed="' + tk + '"><span class="box">' + (tk ? TICK : '') + '</span><span class="t">' + (i.flag ? FLAG : '') + esc(i.text) + (i.due && !i.done && (!inDay || i.doing || late) ? '<small class="due' + (late ? ' late' : '') + '">' + (late ? 'Was due ' : 'Due ') + esc(late ? dueText(i.due).replace(/^\w{3} /, '') : dueText(i.due)) + '</small>' : '') + (i.doing && !i.done ? '<small class="doing"><i class="dico" aria-hidden="true"></i>In progress · ' + (i.doing === 'them' ? 'You' : esc(nameOf(l, i.doing))) + '</small>' : '') + (i.talk && !i.done ? '<small class="talk">' + CHAT + 'To discuss' + (i.talk !== 'them' ? ' · ' + esc(nameOf(l, i.talk)) : '') + '</small>' : '') + (sub ? '<small>' + sub + '</small>' : '') + '</span></button>' + who +
       '<button class="msgbtn" data-msg="' + esc(i.id) + '" aria-label="' + (solo ? 'More for ' : 'Edit ') + esc(i.text) + '">' + PEN + '</button>' + (home || l.kind === 'project' || i.nosteps ? '' : stepsHtml(i)) + '</div>';
   }
   function saveBind() {
@@ -499,10 +551,12 @@
     var meN = items.filter(function (i) { return i.who === 'them' && !i.done; }).length;
     var shown = items.filter(function (i) { return filter === 'all' || (filter === 'mine' ? i.who === 'them' : i.who !== 'them'); });
     var keepSort = sort; if (solo) sort = 'date';
-    shown.sort(order);
+    shown = shown.map(asOpen);
+    var fin = shown.filter(function (i) { return i.done; });
+    shown = shown.filter(function (i) { return !i.done; }).sort(order);
     // Day headings, unless everything would sit under the same one
     var days = sort === 'date' ? shown.map(dayOf) : [];
-    var byDay = days.some(function (d) { return d !== days[0]; }) || (!!days[0] && days[0] !== 'No date' && days[0] !== 'Done');
+    var byDay = days.some(function (d) { return d !== days[0]; }) || (!!days[0] && days[0] !== 'No date');
     sort = keepSort;
     var last = (list.notes || []).slice(-1)[0];
     var fromN = esc(list.from || 'Them');
@@ -514,11 +568,12 @@
       '<span class="live"><i aria-hidden="true"></i>Updated ' + esc(ago(list.updated_at)) + '</span></div>';
     html += saveCardHtml();
     if (!solo) html += '<div class="filters" role="group" aria-label="Show">' +
-      [['all', 'All ' + items.length], ['mine', 'Mine'], ['rest', 'Others']].map(function (f) { return '<button data-f="' + f[0] + '" aria-pressed="' + (filter === f[0]) + '">' + f[1] + '</button>'; }).join('') +
+      [['all', (proj ? 'To go ' : 'To do ') + open], ['mine', 'Mine ' + meN], ['rest', 'Others']].map(function (f) { return '<button data-f="' + f[0] + '" aria-pressed="' + (filter === f[0]) + '">' + f[1] + '</button>'; }).join('') +
       '<button class="sort" data-sort aria-label="Sorted ' + (sort === 'date' ? 'by date' : 'as added') + '. Tap to change">↕ ' + (sort === 'date' ? 'Date' : 'Added') + '</button></div>';
     html += '<div class="list">' + (shown.length ? shown.map(function (i, n) {
       return (byDay && days[n] !== days[n - 1] ? '<div class="dayh' + (days[n] === 'Overdue' ? ' late' : '') + '" role="heading" aria-level="2">' + esc(days[n]) + '<span>' + days.filter(function (d) { return d === days[n]; }).length + '</span></div>' : '') + rowHtml(i, list, false, byDay ? (days[n + 1] !== days[n] ? 'last' : 'mid') : '');
-    }).join('') : '<p class="empty">' + (solo ? 'Nothing to do right now.' : filter === 'mine' ? 'Nothing is yours yet. Tap “I’ll do it” on anything.' : proj ? 'No steps yet. Add the first one below.' : 'Nothing here yet. Add something below.') + '</p>') + '</div>';
+    }).join('') : '<p class="empty">' + (fin.length ? 'All done. Nice work.' : solo ? 'Nothing to do right now.' : filter === 'mine' ? 'Nothing is yours yet. Tap “I’ll do it” on anything.' : proj ? 'No steps yet. Add the first one below.' : 'Nothing here yet. Add something below.') + '</p>') +
+      (fin.length ? '<div class="dayh fin"><button type="button" data-fin aria-expanded="' + doneOpen + '">Done<span><b>' + fin.length + '</b><i aria-hidden="true" style="font-style:normal">' + (doneOpen ? '▴' : '▾') + '</i></span></button></div>' + (doneOpen ? fin.map(function (i) { return rowHtml(i, list, false, ''); }).join('') : '') : '') + '</div>';
     if (solo && (list.asks || []).length) html += '<div class="card"><h2>You asked for</h2>' + list.asks.map(function (a) {
       return '<div class="ask"><span>' + esc(a.text) + '<small>' + (a.st === 'no' ? 'Not this time' : 'Waiting for ' + fromN) + '</small></span><button type="button" class="linkbtn" data-ask-x="' + esc(a.id) + '">' + (a.st === 'no' ? 'Clear' : 'Cancel') + '</button></div>';
     }).join('') + '</div>';
@@ -554,7 +609,7 @@
   function op(o) {
     var tok = token;
     return call({ action: 'list_guest_op', op: o }).then(function (d) {
-      if (d.list) { d.list.t = tok; all = all.map(function (l) { return l.t === tok ? d.list : l; }); if (token === tok) list = d.list; render(); }
+      if (d.list) { d.list.t = tok; all = all.map(function (l) { return l.t === tok ? d.list : l; }); if (token === tok) list = d.list; render(); return true; }
       else if (d.status === 401) { key = ''; hint = d.email_hint || hint; showGate('send', 'Please check it’s you again.'); }
       else if (d.status === 404) load();
       else flash('That didn’t save. Try again.');
@@ -635,6 +690,7 @@
     var row = e.target.closest('[data-l]'), gv = e.target.closest('[data-go]'), cat = e.target.closest('[data-cat]'), one = e.target.closest('[data-open]');
     var ax = e.target.closest('[data-ask-x]');
     if (ax) { op({ type: 'ask_remove', id: ax.dataset.askX }); return; }
+    if (e.target.closest('[data-fin]')) { doneOpen = !doneOpen; render(); var fb = app.querySelector('[data-fin]'); if (fb) fb.focus({ preventScroll: true }); return; }
     if (gv) { go(gv.dataset.go); return; }
     if (one) { go('item', one.dataset.open); return; }
     if (cat) { var xs = kindOf(cat.dataset.cat === 'projects' ? 'project' : 'list'); if (xs.length === 1) go('item', xs[0].t); else go(cat.dataset.cat); return; }
@@ -648,7 +704,7 @@
       else { s.done = !s.done; render(); op({ type: 'step_tick', id: own.id, step: s.id, done: s.done }); }
     }
     else if (so) { stepsOpen = stepsOpen === so.dataset.steps ? '' : so.dataset.steps; stepText = ''; render(); }
-    else if (t) { var it = list.items.find(function (x) { return x.id === t.dataset.tick; }); if (it) { it.done = !it.done; it.doneBy = it.done ? 'them' : ''; render(); op({ type: 'tick', id: it.id, done: it.done }); } }
+    else if (t) { var it = list.items.find(function (x) { return x.id === t.dataset.tick; }); if (it) setDone(token, it.id, !it.done); }
     else if (a) { var it2 = list.items.find(function (x) { return x.id === a.dataset.accept; }); if (it2) { it2.who = 'them'; render(); op({ type: 'accept', id: it2.id }); } }
     else if (f) { filter = f.dataset.f; render(); }
     else if (mg) editItem(mg.dataset.msg);
@@ -681,7 +737,8 @@
   document.getElementById('add-form').onsubmit = function (e) {
     if (rec) micStop();
     e.preventDefault(); var inp = document.getElementById('add-in'); var t = inp.value.trim(); if (!t) return;
-    inp.value = ''; if (list && list.kind === 'person') op({ type: 'ask', text: t }).then(function () { flash('Sent to ' + (list.from || 'them') + '. It shows here until they answer.'); }); else op({ type: 'add', text: t, who: '' });
+    inp.value = ''; var back = function (ok) { if (!ok && !inp.value) inp.value = t; return ok; };
+    if (list && list.kind === 'person') op({ type: 'ask', text: t }).then(back).then(function (ok) { if (ok) flash('Sent to ' + (list.from || 'them') + '. It shows here until they answer.'); }); else op({ type: 'add', text: t, who: '' }).then(back);
   };
 
   // One key opens everything the same person shares with this email. Lists from other people have their own keys
@@ -735,7 +792,7 @@
   load();
   /* ---------- New version of this page? Pick it up by itself ----------
      Change BUILD every time this page is published. */
-  var BUILD = '2026-12-22-2';
+  var BUILD = '2026-12-23-1';
   var lastLook = 0, newBuild = '';
   function busy() {
     return rec || document.querySelector('.sheet-bd') || /^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '') ||
