@@ -62,6 +62,11 @@
     .empty { text-align: center; color: var(--muted); padding: 24px 8px; margin: 0; }
     .card { background: #fff; border: 1.5px solid var(--line); border-radius: 22px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; }
     .card h2 { margin: 0; font-size: 1.05rem; }
+    .nbtn { flex-basis: 100%; display: inline-flex; align-items: center; gap: 6px; width: fit-content; max-width: 100%; min-height: 36px; margin: -4px 0 10px 38px; padding: 4px 12px; border: 0; border-radius: 99px; background: var(--soft); color: var(--ink); font: inherit; font-size: 0.84rem; font-weight: 700; cursor: pointer; text-align: left; }
+    .nbtn b { white-space: nowrap; }
+    .nbtn span { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 190px; }
+    .inotes { display: flex; flex-direction: column; gap: 8px; }
+    .inotes .note { max-width: 100%; }
     .notes { display: flex; flex-direction: column; gap: 8px; }
     .note { padding: 10px 14px; border-radius: 16px; background: var(--soft); max-width: 88%; }
     .note.mine { align-self: flex-end; background: var(--ink); color: #fff; }
@@ -567,7 +572,7 @@
     var late = !!i.due && !i.done && i.due < day(0);
     var sub = home ? (solo ? 'From ' + fromN : esc(l.name)) : i.done && i.doneBy ? 'Ticked by ' + esc(nameOf(l, i.doneBy)) : i.by === 'them' ? 'Added by you' : '';
     return '<div class="row' + (tk ? ' done' : '') + (inDay === 'last' ? ' last' : '') + '" data-l="' + esc(l.t) + '"><button class="tick" data-tick="' + esc(i.id) + '" aria-pressed="' + tk + '"><span class="box">' + (tk ? TICK : '') + '</span><span class="t">' + (i.flag ? FLAG : '') + esc(i.text) + (i.due && !i.done && (!inDay || i.doing || late) ? '<small class="due' + (late ? ' late' : '') + '">' + (late ? 'Was due ' : 'Due ') + esc(late ? dueText(i.due).replace(/^\w{3} /, '') : dueText(i.due)) + '</small>' : '') + (i.doing && !i.done ? '<small class="doing"><i class="dico" aria-hidden="true"></i>In progress · ' + (i.doing === 'them' ? 'You' : esc(nameOf(l, i.doing))) + '</small>' : '') + (i.talk && !i.done ? '<small class="talk">' + CHAT + 'To discuss' + (i.talk !== 'them' ? ' · ' + esc(nameOf(l, i.talk)) : '') + '</small>' : '') + (sub ? '<small>' + sub + '</small>' : '') + '</span></button>' + who +
-      '<button class="msgbtn" data-msg="' + esc(i.id) + '" aria-label="' + (solo ? 'More for ' : 'Edit ') + esc(i.text) + '">' + PEN + '</button>' + (home || l.kind === 'project' || i.nosteps ? '' : stepsHtml(i)) + '</div>';
+      '<button class="msgbtn" data-msg="' + esc(i.id) + '" aria-label="' + (solo ? 'More for ' : 'Edit ') + esc(i.text) + '">' + PEN + '</button>' + (home ? '' : noteChip(l, i)) + (home || l.kind === 'project' || i.nosteps ? '' : stepsHtml(i)) + '</div>';
   }
   function saveBind() {
     var sx = document.getElementById('save-x');
@@ -655,6 +660,16 @@
     }).catch(function () { flash('No connection. Try again.'); });
   }
   function flash(t) { var p = document.createElement('p'); p.className = 'msg-line'; p.textContent = t; app.prepend(p); setTimeout(function () { p.remove(); }, 4000); }
+  function itemNotes(l, id) { return (l.notes || []).filter(function (n) { return n.item_id === id; }); }
+  function noteChip(l, i) {
+    var ns = itemNotes(l, i.id); if (!ns.length) return '';
+    var w = ns.length + (ns.length === 1 ? ' note' : ' notes');
+    return '<button type="button" class="nbtn" data-msg="' + esc(i.id) + '" aria-label="' + w + ' on ' + esc(i.text) + '. Open">' + CHAT + '<b>' + w + '</b><span>· ' + esc(ns[ns.length - 1].text) + '</span></button>';
+  }
+  function notesHtml(id) {
+    var ns = itemNotes(list, id), fromN = esc(list.from || 'Them');
+    return ns.length ? ns.map(function (n) { return '<div class="note' + (n.by === 'them' ? ' mine' : '') + '"><b>' + (n.by === 'them' ? 'You' : n.by === 'me' ? fromN : esc(nameOf(list, n.by))) + ' · ' + esc(ago(n.at)) + '</b><p>' + esc(n.text) + '</p></div>'; }).join('') : '<p class="lab" style="font-weight:500">No notes yet. Add a detail, a question or an update.</p>';
+  }
   function editItem(id) {
     var it = list.items.find(function (x) { return x.id === id; }); if (!it) return;
     var was = { text: it.text, due: it.due || '', flag: !!it.flag, who: it.who || '', talk: !!it.talk }, flag = was.flag, talk = was.talk, who = was.who, armed = false;
@@ -662,6 +677,7 @@
     var bd = document.createElement('div'); bd.className = 'sheet-bd';
     bd.innerHTML = '<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ed-t"><h2 id="ed-t">' + (solo ? esc(it.text) : 'Edit ' + (list.kind === 'project' ? 'step' : 'task')) + '</h2>' +
       (it.done || list.kind === 'project' || it.nosteps ? '' : (it.doing && it.doing !== 'them' ? '<p class="lab">' + esc(nameOf(list, it.doing)) + ' is working on this.</p>' : '') + '<button type="button" class="on-it" id="ed-doing" aria-pressed="' + (it.doing === 'them') + '"><i class="dico" aria-hidden="true"></i>' + (it.doing === 'them' ? 'In progress. Tap to pause' : it.doing ? 'I’m on it now' : 'Mark in progress') + '</button>') +
+      '<p class="lab">Notes</p><div class="inotes" id="ed-notes">' + notesHtml(id) + '</div><div class="field" style="margin:0"><label for="ed-note" class="hidden">Add a note</label><input id="ed-note" type="text" maxlength="600" autocomplete="off" placeholder="Add a note" /><button type="button" class="btn alt" id="ed-nadd">Add</button></div>' +
       '<div' + (solo ? ' class="hidden"' : ' style="display:contents"') + '><label>Name<input id="ed-text" type="text" maxlength="160" autocomplete="off" value="' + esc(was.text) + '" /></label>' +
       '<label>Due date<input id="ed-due" type="date" value="' + esc(was.due) + '" /></label>' +
       '<div class="filters" role="group" aria-label="Quick dates">' + [[day(0), 'Today'], [day(1), 'Tomorrow'], ['', 'No date']].map(function (c) { return '<button type="button" data-d="' + c[0] + '">' + c[1] + '</button>'; }).join('') + '</div>' +
@@ -669,7 +685,7 @@
       '<label id="ed-why-l" class="hidden">What about it? (optional)<input id="ed-why" type="text" maxlength="600" autocomplete="off" placeholder="e.g. Is Saturday better?" /></label>' +
       (solo ? '' : '<p class="lab">Who’s doing it</p><div class="filters" role="group" aria-label="Who’s doing it">' + [['them', 'Me'], ['me', esc(list.from || 'Them')], ['', 'Anyone']].concat(Object.keys(list.people || {}).map(function (k) { return [k, esc(list.people[k])]; })).map(function (c) { return '<button type="button" data-w="' + c[0] + '">' + c[1] + '</button>'; }).join('') + '</div>') +
       '<button type="button" class="btn wide" id="ed-save">Save</button>' +
-      (list.kind === 'project' || view === 'home' || it.nosteps ? '<button type="button" class="btn alt wide" id="ed-msg">Send a message about this</button>' : '<div class="two"><button type="button" class="btn alt" id="ed-steps">' + ((it.steps || []).length ? 'See steps' : '+ Add steps') + '</button><button type="button" class="btn alt" id="ed-msg">Message</button></div>') +
+      (list.kind === 'project' || view === 'home' || it.nosteps ? '' : '<button type="button" class="btn alt wide" id="ed-steps">' + ((it.steps || []).length ? 'See steps' : '+ Add steps') + '</button>') +
       '<div class="two">' + (it.by === 'them' && !solo ? '<button type="button" class="linkbtn" id="ed-del">Remove</button>' : '') + '<button type="button" class="linkbtn" id="ed-x"' + (it.by === 'them' ? '' : ' style="grid-column:1/-1;justify-self:center"') + '>Cancel</button></div></div>';
     document.body.appendChild(bd);
     var $ = function (s) { return bd.querySelector(s); }, text = $('#ed-text'), due = $('#ed-due');
@@ -708,9 +724,14 @@
       else if (e.target.closest('#ed-prio')) { flag = !flag; paint(); }
       else if (e.target === bd || e.target.closest('#ed-x')) close();
       else if (e.target.closest('#ed-save')) save();
-      else if (e.target.closest('#ed-msg')) { if (save()) askMsg(id); }
+      else if (e.target.closest('#ed-nadd')) {
+        var ni = $('#ed-note'), nt = ni.value.trim(); if (!nt) { ni.focus(); return; }
+        ni.value = ''; list.notes = (list.notes || []).concat([{ id: 'tmp' + Date.now(), item_id: id, text: nt, by: 'them', at: new Date().toISOString() }]);
+        $('#ed-notes').innerHTML = notesHtml(id);
+        op({ type: 'note', item_id: id, text: nt }).then(function () { var box = bd.querySelector('#ed-notes'); if (box) box.innerHTML = notesHtml(id); });
+      }
     });
-    bd.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target === text) save(); if (e.key === 'Escape') close(); });
+    bd.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.id === 'ed-note') { e.preventDefault(); $('#ed-nadd').click(); return; } if (e.key === 'Enter' && e.target === text) save(); if (e.key === 'Escape') close(); });
     if (!('ontouchstart' in window)) text.focus();
   }
   function askMsg(id) {
