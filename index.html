@@ -4,12 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Diverse Universe: one thing at a time</title>
-  <meta name="description" content="A calm focus app for everyone. Built with ADHD and dyslexia in mind, by a dyslexic founder. One thing at a time, focus timer, shared lists and gentle nudges." />
+  <meta name="description" content="Life scattered across too many apps? One calm place to plan it, share it and start it. For everyone, built with ADHD and dyslexia in mind by a founder with both." />
   <link rel="canonical" href="https://diverseuniverse.org/" />
   <meta property="og:url" content="https://diverseuniverse.org/" />
   <meta name="theme-color" content="#FFA898" />
   <meta property="og:title" content="Diverse Universe" />
-  <meta property="og:description" content="A calm focus app for everyone. Built with ADHD and dyslexia in mind, by a dyslexic founder." />
+  <meta property="og:description" content="One calm place to plan it, share it and start it. For everyone, built with ADHD and dyslexia in mind by a founder with both." />
   <meta property="og:image" content="https://diverseuniverse.org/img/share.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" type="image/png" sizes="32x32" href="icons/rabbit-favicon-32.png" />
@@ -112,9 +112,13 @@
     .note { margin-top: 20px; color: var(--ink2); max-width: 44em; }
 
     .founder { background: var(--ink); color: #FFF2EF; }
-    .founder .in { max-width: 820px; }
     .founder h2 { color: var(--coral); }
-    .founder p { font-size: clamp(1.2rem, 2.8vw, 1.5rem); line-height: 1.5; margin-top: 22px; }
+    .founder .story { display: grid; gap: 34px; }
+    .founder .story img { display: block; width: 100%; max-width: 440px; height: auto; border-radius: 28px; }
+    .founder .story p { font-size: clamp(1.2rem, 2.4vw, 1.4rem); line-height: 1.5; margin-top: 20px; max-width: 30em; }
+    .founder .ways { display: grid; gap: 26px 40px; margin-top: 52px; padding-top: 40px; border-top: 2px solid rgba(255,242,239,0.2); }
+    .founder .ways h3 { font-size: 1.9rem; color: var(--coral); }
+    .founder .ways p { margin-top: 8px; }
 
     .final { background: var(--coral); text-align: center; padding-bottom: 96px; }
     .final .card { position: relative; display: inline-block; max-width: 620px; width: 100%; margin-top: 46px; padding: 48px 24px 50px; border-radius: 30px; background: #fff; }
@@ -130,7 +134,8 @@
 
     @media (min-width: 760px) {
       .three { grid-template-columns: repeat(3, 1fr); }
-      .more { grid-template-columns: repeat(3, 1fr); }
+      .more, .founder .ways { grid-template-columns: repeat(3, 1fr); }
+      .founder .story { grid-template-columns: 0.8fr 1fr; gap: 56px; align-items: center; }
       .plans { grid-template-columns: 1fr 1fr; }
       .devs { grid-template-columns: repeat(3, 1fr); }
       section { padding-block: 110px; }
@@ -155,7 +160,7 @@
     <div class="in hero">
       <div>
         <h1>One thing at a time.</h1>
-        <p class="lead">Can't get started? Pick one thing and do two minutes of it. A calm focus app for everyone, built with ADHD and dyslexia in mind by a dyslexic founder.</p>
+        <p class="lead">Life gets scattered across chats, school notices and to&#8209;do lists. Put it in one calm place, share the load, and start with one thing. For everyone, and built with ADHD and dyslexia in mind.</p>
         <div class="ctas"><a class="btn" href="https://app.diverseuniverse.org/?try=1&amp;source=site">Try it free</a></div>
         <p class="soon">No account or card needed to start. 7 days free, then from A$2.49 a month.</p>
         <p class="soon"><a href="l" style="display:inline-block;padding:10px 0;color:inherit;font-weight:700">Someone shared a list with you? Open it</a></p>
@@ -181,6 +186,25 @@
     </div>
   </header>
   <main>
+    <section class="founder" id="why">
+      <div class="in">
+        <div class="story">
+          <img src="img/chris.webp" alt="Chris, who made Diverse Universe, smiling in front of a bright floral mural" width="880" height="1000" />
+          <div>
+            <h2>Why I made it</h2>
+            <p>I'm Chris. My life was spread across Messenger, WhatsApp, the kids' school, team chats and too many to&#8209;do lists.</p>
+            <p>Things got missed. I kept thinking about what I had to do, instead of doing it. I've got ADHD and dyslexia, so some days just starting was the hardest part.</p>
+            <p>So I built one calm place for all of it. For my brain, and for anyone else juggling too much.</p>
+          </div>
+        </div>
+        <div class="ways">
+          <div><h3>Plan it.</h3><p>Get it out of your head. Then break it into small steps and goals you can reach.</p></div>
+          <div><h3>Share it.</h3><p>Put the list where your people can see it, add to it and tick things off.</p></div>
+          <div><h3>Start it.</h3><p>Pick one thing, set the timer and give it two minutes.</p></div>
+        </div>
+      </div>
+    </section>
+
     <section class="in">
       <h2>What it does</h2>
       <div class="three">
@@ -196,14 +220,6 @@
     </section>
 
     <!-- TESTER QUOTES GO HERE: real words from real people, with their OK. Leave out until there are at least two. -->
-    <section class="founder">
-      <div class="in">
-        <h2>Why it exists</h2>
-        <p>I'm Chris. I've often found productivity apps and task lists rigid and hard to get value from. Most felt busy and wordy to me. Diverse Universe is the calm, simple tool I wanted: fewer words, fewer taps, and kindness when the day goes sideways.</p>
-        <p>Not every mind works the same way. Diverse Universe gives you options to plan, focus and get things done your way.</p>
-      </div>
-    </section>
-
     <section class="together" id="together">
       <div class="in">
         <div>
