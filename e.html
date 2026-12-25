@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://rhozzzyfucjcswpienpb.supabase.co; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#FFA898" />
+  <meta name="color-scheme" content="light" />
+  <link rel="apple-touch-icon" href="/icons/rabbit-apple-touch-icon.png" />
+  <link rel="icon" href="/icons/rabbit-favicon-32.png" />
+  <title>You're invited</title>
+  <meta property="og:title" content="You're invited" />
+  <meta property="og:description" content="Say if you're coming and pick something to bring. No app needed." />
+  <meta property="og:image" content="https://diverseuniverse.org/icons/rabbit-icon-512.png" />
+  <style>
+    @font-face { font-family: 'DM Sans'; src: url('/DMSans.woff2') format('woff2'); font-weight: 400 800; font-display: swap; }
+    :root { --coral: #FFA898; --ink: #15223C; --ink2: #3E4A62; --muted: #586379; --line: #E9E3E6; --soft: #FFF2EF; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: #FFFFFF; color: var(--ink); font-family: 'DM Sans', system-ui, sans-serif; font-size: 17px; line-height: 1.5; -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%; }
+    main { max-width: 560px; margin: 0 auto; padding: 18px 18px 60px; display: flex; flex-direction: column; gap: 16px; }
+    button, input { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    .brand { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; font-weight: 700; color: var(--ink2); text-decoration: none; }
+    .brand img { width: 26px; height: 26px; border-radius: 8px; }
+    .hero { position: relative; margin-top: 46px; background: var(--coral); border-radius: 26px; padding: 22px 20px 20px; }
+    .ears { position: absolute; right: 34px; bottom: 100%; overflow: hidden; pointer-events: none; }
+    .ears-out { fill: #FFFFFF; stroke: var(--ink); stroke-width: 3; }
+    .ears-in { fill: #FFA898; }
+    .hero small { display: block; font-size: 0.8rem; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; opacity: 0.75; }
+    .hero h1 { margin: 4px 0 0; font-size: 1.9rem; line-height: 1.1; letter-spacing: -0.02em; font-weight: 800; }
+    .hero p { margin: 10px 0 0; font-weight: 600; }
+    .hero .row { display: flex; gap: 8px; align-items: center; margin-top: 6px; font-weight: 600; }
+    .stats { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+    .stats span { padding: 5px 11px; border-radius: 99px; background: rgba(255,255,255,0.6); font-size: 0.86rem; font-weight: 700; }
+    .card { border: 1.5px solid var(--line); border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .card h2 { margin: 0; font-size: 1.05rem; display: flex; align-items: center; gap: 10px; }
+    .num { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--ink); color: #FFFFFF; font-size: 0.82rem; display: grid; place-items: center; }
+    .num.done { background: #2E9E6B; }
+    .opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .opts button { min-height: 52px; border-radius: 14px; border: 1.5px solid var(--line); background: #FFFFFF; font-weight: 800; }
+    .opts button.on { background: var(--ink); border-color: var(--ink); color: #FFFFFF; }
+    input[type=text] { width: 100%; min-height: 50px; border-radius: 14px; border: 1.5px solid var(--line); padding: 0 14px; font-size: 1rem; outline: none; }
+    input[type=text]:focus { border-color: var(--ink); }
+    .go { min-height: 52px; border: 0; border-radius: 14px; background: var(--ink); color: #FFFFFF; font-weight: 800; font-size: 1rem; }
+    .go:disabled { opacity: 0.5; }
+    .bring { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; border: 1.5px solid var(--line); }
+    .bring div { flex: 1; min-width: 0; }
+    .bring b { display: block; }
+    .bring small { color: var(--muted); font-size: 0.82rem; }
+    .bring small.need { color: #B45A1E; font-weight: 700; }
+    .bring button { flex: none; min-height: 40px; padding: 0 14px; border-radius: 99px; border: 1.5px solid var(--ink); background: #FFFFFF; font-weight: 800; font-size: 0.88rem; }
+    .bring button.on { background: var(--ink); color: #FFFFFF; }
+    .bring.taken { background: var(--soft); border-color: transparent; }
+    .people { display: flex; flex-wrap: wrap; gap: 6px; }
+    .people span { padding: 6px 11px; border-radius: 99px; border: 1.5px solid var(--line); font-size: 0.88rem; font-weight: 600; }
+    .people span.maybe { border-style: dashed; color: var(--ink2); }
+    .msg { max-width: 85%; padding: 8px 12px; border-radius: 14px; border: 1.5px solid var(--line); font-size: 0.95rem; }
+    .msg small { display: block; font-size: 0.74rem; font-weight: 700; color: var(--muted); }
+    .msg.me { align-self: flex-end; background: var(--soft); border-color: transparent; }
+    .say { display: flex; gap: 8px; }
+    .say input { flex: 1; }
+    .say button { flex: none; padding: 0 16px; border-radius: 14px; border: 0; background: var(--ink); color: #FFFFFF; font-weight: 800; }
+    .note { font-size: 0.9rem; color: var(--muted); margin: 0; }
+    .off { background: var(--soft); border-radius: 16px; padding: 14px; font-weight: 700; }
+    .try { background: var(--soft); border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 8px; }
+    .try b { font-size: 1.05rem; }
+    .try a { align-self: flex-start; padding: 11px 18px; border-radius: 14px; background: var(--coral); color: var(--ink); font-weight: 800; text-decoration: none; }
+    .toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--ink); color: #FFFFFF; padding: 11px 18px; border-radius: 14px; font-weight: 700; font-size: 0.92rem; max-width: calc(100vw - 32px); }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+<main id="app"><a class="brand" href="https://diverseuniverse.org/" target="_blank" rel="noopener"><img src="/icons/rabbit-favicon-32.png" alt="" />Diverse Universe</a><p class="note">Loading the invite…</p></main>
+<div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+<script>
+(function () {
+  var API = 'https://rhozzzyfucjcswpienpb.supabase.co/functions/v1/events';
+  var KEY_PUB = 'sb_publishable_7dUKGv8MFs8Tc0PHEzz3YA_MGIvw10K';
+  var BRAND = '<a class="brand" href="https://diverseuniverse.org/" target="_blank" rel="noopener"><img src="/icons/rabbit-favicon-32.png" alt="" />Diverse Universe</a>';
+  var EARS = '<svg class="ears" width="74" height="50" viewBox="0 0 74 50" aria-hidden="true"><g class="ears-out"><ellipse cx="25" cy="36" rx="11" ry="32" transform="rotate(-9 25 60)"></ellipse><ellipse cx="49" cy="36" rx="11" ry="32" transform="rotate(16 49 60)"></ellipse></g><g class="ears-in"><ellipse cx="25" cy="39" rx="4.5" ry="21" transform="rotate(-9 25 60)"></ellipse><ellipse cx="49" cy="39" rx="4.5" ry="21" transform="rotate(16 49 60)"></ellipse></g></svg>';
+  var token = (location.hash || '').slice(1).split(/[?&]/)[0];
+  var app = document.getElementById('app');
+  var ev = null, pick = '', busy = false;
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k) || ''; localStorage.setItem(k, v); } catch (e) { return ''; } }
+  // Each phone gets its own private id for this event, so a reply can be changed later
+  var gid = store('du_ev_gid_' + token);
+  if (!/^[A-Za-z0-9_-]{12,40}$/.test(gid)) { var b = new Uint8Array(15); crypto.getRandomValues(b); gid = btoa(String.fromCharCode.apply(null, b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); store('du_ev_gid_' + token, gid); }
+  var myName = store('du_ev_name');
+  function toast(t) { var el = document.getElementById('toast'); el.textContent = t; el.classList.remove('hidden'); clearTimeout(toast.t); toast.t = setTimeout(function () { el.classList.add('hidden'); }, 2600); }
+  function call(body) {
+    return fetch(API, { method: 'POST', headers: { 'content-type': 'application/json', apikey: KEY_PUB }, body: JSON.stringify(Object.assign({ token: token, gid: gid }, body)) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (d && d.event) ev = d.event; if (!r.ok) { var e = new Error(d.error || r.status); e.status = r.status; throw e; } return d; }); });
+  }
+  function when() {
+    if (!ev.on_date) return '';
+    var d = new Date(ev.on_date + 'T12:00:00');
+    return d.toLocaleDateString('en-AU', { weekday: 'long', day: 'numeric', month: 'long' });
+  }
+  function render() {
+    if (!ev) return;
+    var keep = {}; Array.prototype.forEach.call(app.querySelectorAll('input[id]'), function (i) { keep[i.id] = i.value; });
+    var focusId = document.activeElement && app.contains(document.activeElement) ? document.activeElement.id : '';
+    var me = ev.me, c = ev.counts || {}, host = ev.host_name || 'Your host';
+    var status = me ? me.status : pick;
+    var h = BRAND + '<section class="hero">' + EARS + '<small>' + esc(host) + ' invited you</small><h1>' + esc(ev.name) + '</h1>' +
+      (when() || ev.at_time ? '<p>' + esc([when(), ev.at_time].filter(Boolean).join(' · ')) + '</p>' : '') +
+      (ev.place ? '<div class="row">' + esc(ev.place) + '</div>' : '') +
+      '<div class="stats"><span>' + (c.going || 0) + ' going</span>' + (c.maybe ? '<span>' + c.maybe + ' maybe</span>' : '') + (c.open ? '<span>' + c.open + ' still to bring</span>' : '') + '</div></section>';
+    if (ev.cancelled) { app.innerHTML = h + '<p class="off">' + esc(host) + ' has cancelled this one.</p>' + tryBox(); return; }
+    // Step 1 and 2: coming? and your name
+    h += '<section class="card"><h2><span class="num ' + (me ? 'done' : '') + '">1</span>Are you coming?</h2><div class="opts" role="radiogroup" aria-label="Are you coming?">' +
+      [['going', 'Yes'], ['maybe', 'Maybe'], ['no', 'Can’t']].map(function (o) { return '<button type="button" role="radio" aria-checked="' + (status === o[0]) + '" class="' + (status === o[0] ? 'on' : '') + '" data-st="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>' +
+      (!me || pick ? '<input type="text" id="nm" maxlength="40" autocomplete="given-name" placeholder="Your name, so ' + esc(host) + ' knows" value="' + esc(me ? me.name : myName) + '" /><button type="button" class="go" data-go>' + (me ? 'Update my reply' : 'Send my reply') + '</button>' : '<p class="note">Thanks, ' + esc(me.name) + '. ' + (me.status === 'going' ? 'See you there!' : me.status === 'maybe' ? 'Let ' + esc(host) + ' know when you’re sure.' : 'Sorry you can’t make it.') + ' Tap above to change it.</p>') +
+      '</section>';
+    // Step 3: something to bring
+    if ((ev.bring || []).length && (!me || me.status !== 'no')) {
+      h += '<section class="card"><h2><span class="num ' + ((ev.bring || []).some(function (x) { return x.mine; }) ? 'done' : '') + '">2</span>Pick something to bring</h2>' + (me ? '' : '<p class="note">Send your reply first, then pick one.</p>') +
+        ev.bring.map(function (x) {
+          return '<div class="bring ' + (x.taken ? 'taken' : '') + '"><div><b>' + esc(x.text) + '</b><small class="' + (x.taken || x.mine ? '' : 'need') + '">' + (x.mine ? 'You’re bringing it' : x.taken ? esc(x.who) + ' is bringing it' : 'Still needed') + '</small></div>' +
+            (x.taken || !me ? '' : '<button type="button" class="' + (x.mine ? 'on' : '') + '" data-claim="' + esc(x.id) + '">' + (x.mine ? 'Mine ✓' : 'I’ll bring it') + '</button>') + '</div>';
+        }).join('') + '</section>';
+    }
+    var ppl = ev.guests || [];
+    if (ppl.length) h += '<section class="card"><h2>Who’s coming</h2><div class="people">' + ppl.map(function (g) { return '<span class="' + g.status + '">' + esc(g.name) + (g.status === 'maybe' ? ' (maybe)' : '') + '</span>'; }).join('') + '</div></section>';
+    if (me) h += '<section class="card"><h2>Chat</h2>' + (ev.chat || []).map(function (m) { return '<div class="msg ' + (m.mine ? 'me' : '') + '"><small>' + (m.mine ? 'You' : esc(m.who)) + '</small>' + esc(m.text) + '</div>'; }).join('') +
+      '<div class="say"><input type="text" id="say" maxlength="400" placeholder="Message everyone" enterkeyhint="send" /><button type="button" data-say>Send</button></div></section>';
+    app.innerHTML = h + tryBox();
+    Object.keys(keep).forEach(function (id) { var i = document.getElementById(id); if (i && id !== 'nm') i.value = keep[id]; else if (i && keep[id]) i.value = keep[id]; });
+    if (focusId) { var f = document.getElementById(focusId); if (f) f.focus(); }
+  }
+  function tryBox() { return '<section class="try"><b>Planning your own get-together?</b><span>Diverse Universe keeps events, lists and who’s bringing what in one calm app.</span><a href="https://diverseuniverse.org/" target="_blank" rel="noopener">Try Diverse Universe free</a></section>'; }
+  function load(quiet) {
+    return call({ action: 'ev_get' }).then(render).catch(function (e) {
+      if (quiet) return;
+      app.innerHTML = BRAND + '<section class="card"><h2>' + (e.status === 404 ? 'This invite isn’t here any more' : 'Couldn’t load the invite') + '</h2><p class="note">' + (e.status === 404 ? 'The host may have deleted it. Ask them for a new link.' : 'Check your connection and try again.') + '</p>' + (e.status === 404 ? '' : '<button type="button" class="go" data-retry>Try again</button>') + '</section>';
+    });
+  }
+  function op(o, done) {
+    if (busy) return; busy = true;
+    call({ action: 'ev_guest_op', op: o }).then(function () { if (done) done(); render(); })
+      .catch(function (e) { render(); toast(e.status === 409 ? 'Someone just took that one. Pick another' : 'Couldn’t save that. Check your connection'); })
+      .then(function () { busy = false; });
+  }
+  app.addEventListener('click', function (e) {
+    var t = e.target;
+    if (t.closest('[data-retry]')) { load(); return; }
+    var st = t.closest('[data-st]');
+    if (st) {
+      pick = st.dataset.st;
+      if (ev.me) { op({ type: 'reply', status: pick, name: ev.me.name }, function () { pick = ''; toast('Reply updated'); }); return; }
+      render(); var n = document.getElementById('nm'); if (n && !n.value) n.focus(); return;
+    }
+    if (t.closest('[data-go]')) {
+      var nm = (document.getElementById('nm').value || '').trim();
+      if (!pick && !ev.me) { toast('Pick Yes, Maybe or Can’t first'); return; }
+      if (!nm) { toast('Add your name'); document.getElementById('nm').focus(); return; }
+      store('du_ev_name', nm); myName = nm;
+      op({ type: 'reply', status: pick || ev.me.status, name: nm }, function () { pick = ''; toast('Thanks, ' + nm + '. ' + ((ev.bring || []).some(function (x) { return !x.taken && !x.mine; }) && ev.me && ev.me.status !== 'no' ? 'Now pick something to bring' : 'Reply sent')); });
+      return;
+    }
+    var cl = t.closest('[data-claim]');
+    if (cl) { var x = ev.bring.filter(function (b) { return b.id === cl.dataset.claim; })[0]; op({ type: 'claim', id: cl.dataset.claim, on: !(x && x.mine) }); return; }
+    if (t.closest('[data-say]')) { var i = document.getElementById('say'), v = i.value.trim(); if (!v) { i.focus(); return; } i.value = ''; op({ type: 'chat', text: v }); }
+  });
+  app.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter') return;
+    if (e.target.id === 'say') { e.preventDefault(); app.querySelector('[data-say]').click(); }
+    if (e.target.id === 'nm') { e.preventDefault(); app.querySelector('[data-go]').click(); }
+  });
+  if (!/^[A-Za-z0-9_-]{20,64}$/.test(token)) { app.innerHTML = BRAND + '<section class="card"><h2>This link looks incomplete</h2><p class="note">Ask whoever sent it for the full link.</p></section>'; return; }
+  load();
+  setInterval(function () { if (document.visibilityState === 'visible' && !busy) load(true); }, 20000);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') load(true); });
+})();
+</script>
+</body>
+</html>
