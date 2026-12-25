@@ -53,6 +53,7 @@
     .bring button { flex: none; min-height: 40px; padding: 0 14px; border-radius: 99px; border: 1.5px solid var(--ink); background: #FFFFFF; font-weight: 800; font-size: 0.88rem; }
     .bring button.on { background: var(--ink); color: #FFFFFF; }
     .bring.taken { background: var(--soft); border-color: transparent; }
+    .bring button.x { min-height: 36px; width: 36px; padding: 0; border: 0; font-size: 1.3rem; color: var(--muted); background: none; }
     .people { display: flex; flex-wrap: wrap; gap: 6px; }
     .people span { padding: 6px 11px; border-radius: 99px; border: 1.5px solid var(--line); font-size: 0.88rem; font-weight: 600; }
     .people span.maybe { border-style: dashed; color: var(--ink2); }
@@ -116,12 +117,14 @@
       (!me || pick ? '<input type="text" id="nm" maxlength="40" autocomplete="given-name" placeholder="Your name, so ' + esc(host) + ' knows" value="' + esc(me ? me.name : myName) + '" /><button type="button" class="go" data-go>' + (me ? 'Update my reply' : 'Send my reply') + '</button>' : '<p class="note">Thanks, ' + esc(me.name) + '. ' + (me.status === 'going' ? 'See you there!' : me.status === 'maybe' ? 'Let ' + esc(host) + ' know when you’re sure.' : 'Sorry you can’t make it.') + ' Tap above to change it.</p>') +
       '</section>';
     // Step 3: something to bring
-    if ((ev.bring || []).length && (!me || me.status !== 'no')) {
-      h += '<section class="card"><h2><span class="num ' + ((ev.bring || []).some(function (x) { return x.mine; }) ? 'done' : '') + '">2</span>Pick something to bring</h2>' + (me ? '' : '<p class="note">Send your reply first, then pick one.</p>') +
+    var canAdd = me && me.status !== 'no';
+    if ((ev.bring || []).length || canAdd) {
+      h += '<section class="card"><h2><span class="num ' + ((ev.bring || []).some(function (x) { return x.mine; }) ? 'done' : '') + '">2</span>' + ((ev.bring || []).length ? 'Pick something to bring' : 'Bringing anything?') + '</h2>' + (me ? '' : '<p class="note">Send your reply first, then pick one.</p>') +
         ev.bring.map(function (x) {
           return '<div class="bring ' + (x.taken ? 'taken' : '') + '"><div><b>' + esc(x.text) + '</b><small class="' + (x.taken || x.mine ? '' : 'need') + '">' + (x.mine ? 'You’re bringing it' : x.taken ? esc(x.who) + ' is bringing it' : 'Still needed') + '</small></div>' +
-            (x.taken || !me ? '' : '<button type="button" class="' + (x.mine ? 'on' : '') + '" data-claim="' + esc(x.id) + '">' + (x.mine ? 'Mine ✓' : 'I’ll bring it') + '</button>') + '</div>';
-        }).join('') + '</section>';
+            (x.own ? '<button type="button" class="x" data-del="' + esc(x.id) + '" aria-label="Take ' + esc(x.text) + ' off the list">×</button>' : x.taken || !me ? '' : '<button type="button" class="' + (x.mine ? 'on' : '') + '" data-claim="' + esc(x.id) + '">' + (x.mine ? 'Mine ✓' : 'I’ll bring it') + '</button>') + '</div>';
+        }).join('') +
+        (canAdd ? '<div class="say"><input type="text" id="add" maxlength="80" placeholder="' + ((ev.bring || []).length ? 'Bringing something else?' : 'What are you bringing?') + '" enterkeyhint="done" /><button type="button" data-add>Add</button></div>' : '') + '</section>';
     }
     var ppl = ev.guests || [];
     if (ppl.length) h += '<section class="card"><h2>Who’s coming</h2><div class="people">' + ppl.map(function (g) { return '<span class="' + g.status + '">' + esc(g.name) + (g.status === 'maybe' ? ' (maybe)' : '') + '</span>'; }).join('') + '</div></section>';
@@ -163,10 +166,13 @@
     }
     var cl = t.closest('[data-claim]');
     if (cl) { var x = ev.bring.filter(function (b) { return b.id === cl.dataset.claim; })[0]; op({ type: 'claim', id: cl.dataset.claim, on: !(x && x.mine) }); return; }
+    var dl = t.closest('[data-del]'); if (dl) { op({ type: 'bring_del', id: dl.dataset.del }); return; }
+    if (t.closest('[data-add]')) { var a = document.getElementById('add'), w = a.value.trim(); if (!w) { a.focus(); return; } a.value = ''; op({ type: 'bring_add', text: w }, function () { toast('Added. Thanks!'); }); return; }
     if (t.closest('[data-say]')) { var i = document.getElementById('say'), v = i.value.trim(); if (!v) { i.focus(); return; } i.value = ''; op({ type: 'chat', text: v }); }
   });
   app.addEventListener('keydown', function (e) {
     if (e.key !== 'Enter') return;
+    if (e.target.id === 'add') { e.preventDefault(); app.querySelector('[data-add]').click(); }
     if (e.target.id === 'say') { e.preventDefault(); app.querySelector('[data-say]').click(); }
     if (e.target.id === 'nm') { e.preventDefault(); app.querySelector('[data-go]').click(); }
   });
