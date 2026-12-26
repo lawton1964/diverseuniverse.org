@@ -64,6 +64,7 @@
     .say input { flex: 1; }
     .say button { flex: none; padding: 0 16px; border-radius: 14px; border: 0; background: var(--ink); color: #FFFFFF; font-weight: 800; }
     .note { font-size: 0.9rem; color: var(--muted); margin: 0; }
+    .note.wait { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: #FFE6DC; color: #33211E; }
     .off { background: var(--soft); border-radius: 16px; padding: 14px; font-weight: 700; }
     .try { background: var(--soft); border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 8px; }
     .try b { font-size: 1.05rem; }
@@ -111,24 +112,27 @@
       (ev.place ? '<div class="row">' + esc(ev.place) + '</div>' : '') +
       '<div class="stats"><span>' + (c.going || 0) + ' going</span>' + (c.maybe ? '<span>' + c.maybe + ' maybe</span>' : '') + (c.open ? '<span>' + c.open + ' still to bring</span>' : '') + '</div></section>';
     if (ev.cancelled) { app.innerHTML = h + '<p class="off">' + esc(host) + ' has cancelled this one.</p>' + tryBox(); return; }
+    if (me && me.wait === 'no') { app.innerHTML = h + '<section class="card"><h2>This one’s a set list</h2><p class="note">' + esc(host) + ' is keeping this event to people they’ve invited, so your reply didn’t go through. If that seems wrong, check with them.</p></section>' + tryBox(); return; }
+    var waiting = me && me.wait === 'wait';
     // Step 1 and 2: coming? and your name
     h += '<section class="card"><h2><span class="num ' + (me ? 'done' : '') + '">1</span>Are you coming?</h2><div class="opts" role="radiogroup" aria-label="Are you coming?">' +
       [['going', 'Yes'], ['maybe', 'Maybe'], ['no', 'Can’t']].map(function (o) { return '<button type="button" role="radio" aria-checked="' + (status === o[0]) + '" class="' + (status === o[0] ? 'on' : '') + '" data-st="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>' +
-      (!me || pick ? '<input type="text" id="nm" maxlength="40" autocomplete="given-name" placeholder="Your name, so ' + esc(host) + ' knows" value="' + esc(me ? me.name : myName) + '" /><button type="button" class="go" data-go>' + (me ? 'Update my reply' : 'Send my reply') + '</button>' : '<p class="note">Thanks, ' + esc(me.name) + '. ' + (me.status === 'going' ? 'See you there!' : me.status === 'maybe' ? 'Let ' + esc(host) + ' know when you’re sure.' : 'Sorry you can’t make it.') + ' Tap above to change it.</p>') +
+      (ev.approve && !me ? '<p class="note">' + esc(host) + ' approves new guests, so your reply waits for their OK.</p>' : '') +
+      (!me || pick ? '<input type="text" id="nm" maxlength="40" autocomplete="given-name" placeholder="Your name, so ' + esc(host) + ' knows" value="' + esc(me ? me.name : myName) + '" /><button type="button" class="go" data-go>' + (me ? 'Update my reply' : 'Send my reply') + '</button>' : '<p class="note">Thanks, ' + esc(me.name) + '. ' + (waiting ? '' : me.status === 'going' ? 'See you there!' : me.status === 'maybe' ? 'Let ' + esc(host) + ' know when you’re sure.' : 'Sorry you can’t make it.') + ' Tap above to change it.</p>' + (waiting ? '<p class="note wait">Waiting for ' + esc(host) + ' to approve you. You can pick something to bring and chat once you’re in.</p>' : '')) +
       '</section>';
     // Step 3: something to bring
-    var canAdd = me && me.status !== 'no';
+    var canAdd = me && !waiting && me.status !== 'no';
     if ((ev.bring || []).length || canAdd) {
       h += '<section class="card"><h2><span class="num ' + ((ev.bring || []).some(function (x) { return x.mine; }) ? 'done' : '') + '">2</span>' + ((ev.bring || []).length ? 'Pick something to bring' : 'Bringing anything?') + '</h2>' + (me ? '' : '<p class="note">Send your reply first, then pick one.</p>') +
         ev.bring.map(function (x) {
           return '<div class="bring ' + (x.taken ? 'taken' : '') + '"><div><b>' + esc(x.text) + '</b><small class="' + (x.taken || x.mine ? '' : 'need') + '">' + (x.mine ? 'You’re bringing it' : x.taken ? esc(x.who) + ' is bringing it' : 'Still needed') + '</small></div>' +
-            (x.own ? '<button type="button" class="x" data-del="' + esc(x.id) + '" aria-label="Take ' + esc(x.text) + ' off the list">×</button>' : x.taken || !me ? '' : '<button type="button" class="' + (x.mine ? 'on' : '') + '" data-claim="' + esc(x.id) + '">' + (x.mine ? 'Mine ✓' : 'I’ll bring it') + '</button>') + '</div>';
+            (x.own ? '<button type="button" class="x" data-del="' + esc(x.id) + '" aria-label="Take ' + esc(x.text) + ' off the list">×</button>' : x.taken || !me || waiting ? '' : '<button type="button" class="' + (x.mine ? 'on' : '') + '" data-claim="' + esc(x.id) + '">' + (x.mine ? 'Mine ✓' : 'I’ll bring it') + '</button>') + '</div>';
         }).join('') +
         (canAdd ? '<div class="say"><input type="text" id="add" maxlength="80" placeholder="' + ((ev.bring || []).length ? 'Bringing something else?' : 'What are you bringing?') + '" enterkeyhint="done" /><button type="button" data-add>Add</button></div>' : '') + '</section>';
     }
     var ppl = ev.guests || [];
     if (ppl.length) h += '<section class="card"><h2>Who’s coming</h2><div class="people">' + ppl.map(function (g) { return '<span class="' + g.status + '">' + esc(g.name) + (g.status === 'maybe' ? ' (maybe)' : '') + '</span>'; }).join('') + '</div></section>';
-    if (me) h += '<section class="card"><h2>Chat</h2>' + (ev.chat || []).map(function (m) { return '<div class="msg ' + (m.mine ? 'me' : '') + '"><small>' + (m.mine ? 'You' : esc(m.who)) + '</small>' + esc(m.text) + '</div>'; }).join('') +
+    if (me && !waiting) h += '<section class="card"><h2>Chat</h2>' + (ev.chat || []).map(function (m) { return '<div class="msg ' + (m.mine ? 'me' : '') + '"><small>' + (m.mine ? 'You' : esc(m.who)) + '</small>' + esc(m.text) + '</div>'; }).join('') +
       '<div class="say"><input type="text" id="say" maxlength="400" placeholder="Message everyone" enterkeyhint="send" /><button type="button" data-say>Send</button></div></section>';
     app.innerHTML = h + tryBox();
     Object.keys(keep).forEach(function (id) { var i = document.getElementById(id); if (i && id !== 'nm') i.value = keep[id]; else if (i && keep[id]) i.value = keep[id]; });
@@ -161,7 +165,7 @@
       if (!pick && !ev.me) { toast('Pick Yes, Maybe or Can’t first'); return; }
       if (!nm) { toast('Add your name'); document.getElementById('nm').focus(); return; }
       store('du_ev_name', nm); myName = nm;
-      op({ type: 'reply', status: pick || ev.me.status, name: nm }, function () { pick = ''; toast('Thanks, ' + nm + '. ' + ((ev.bring || []).some(function (x) { return !x.taken && !x.mine; }) && ev.me && ev.me.status !== 'no' ? 'Now pick something to bring' : 'Reply sent')); });
+      op({ type: 'reply', status: pick || ev.me.status, name: nm }, function () { pick = ''; toast(ev.me && ev.me.wait === 'wait' ? 'Sent. Waiting for ' + (ev.host_name || 'your host') + '’s OK' : 'Thanks, ' + nm + '. ' + ((ev.bring || []).some(function (x) { return !x.taken && !x.mine; }) && ev.me && ev.me.status !== 'no' ? 'Now pick something to bring' : 'Reply sent')); });
       return;
     }
     var cl = t.closest('[data-claim]');
