@@ -73,6 +73,7 @@
     .pics a:only-child { flex: 1; }
     .al { border-top: 1.5px solid var(--line); padding-top: 12px; display: flex; flex-direction: column; gap: 8px; }
     .linkish { background: none; border: 0; padding: 0; text-decoration: underline; align-self: flex-start; cursor: pointer; }
+    a.card.inv { text-decoration: none; color: inherit; gap: 2px; }
     .keep-btns { display: flex; gap: 8px; flex-wrap: wrap; }
     .keep-btns .go { flex: 1 1 100%; }
     .go.ghost { background: #FFFFFF; color: var(--ink); border: 1.5px solid var(--ink); display: grid; place-items: center; text-decoration: none; }
@@ -112,6 +113,10 @@
   var lists = (function () { try { return JSON.parse(store('du_lists') || '[]'); } catch (e) { return []; } })();
   var UA = navigator.userAgent, isIOS = /iPhone|iPad|iPod/.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), isAndroid = /Android/.test(UA);
   var inApp = /FBAN|FBAV|Instagram|Line\/|MicroMessenger|Snapchat|; wv\)/.test(UA);
+  if (!isIOS) { var mf = document.createElement('link'); mf.rel = 'manifest'; mf.href = '/e.webmanifest'; document.head.appendChild(mf); }
+  var installPrompt = null;
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); installPrompt = e; if (ev) render(); });
+  window.addEventListener('appinstalled', function () { installPrompt = null; store('du_ev_installed', '1'); toast('Added. Open it from your home screen'); if (ev) render(); });
   var saved = function () { return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; };
   // Remember this invite on this phone, so the shared-with-you page (and its home screen icon) lists it too
   function remember() {
@@ -170,7 +175,7 @@
     if (hasLists && hubSaved) h += '<p class="note">It’s on your <b>Shared with you</b> page now, with your lists. Open it from the same home screen icon.</p><a class="go ghost" href="/l">Open Shared with you</a>';
     else {
       h += '<p class="note">' + (hasLists ? 'It’s on your <b>Shared with you</b> page too, with your lists. ' : '') + 'Save it so you can check who’s bringing what, or chat, without hunting for the link.</p>' +
-        '<div class="keep-btns"><button type="button" class="go" data-keep="home">' + (isIOS || isAndroid ? 'Add to home screen' : 'Bookmark it') + '</button>' + (ev.on_date ? '<button type="button" class="go ghost" data-keep="cal">Add to calendar</button>' : '') + '</div>' +
+        '<div class="keep-btns"><button type="button" class="go" data-keep="home">' + (installPrompt ? 'Add to home screen (one tap)' : isIOS || isAndroid ? 'Add to home screen' : 'Bookmark it') + '</button>' + (ev.on_date ? '<button type="button" class="go ghost" data-keep="cal">Add to calendar</button>' : '') + '</div>' +
         (saveOpen ? '<ol class="steps">' + saveSteps().map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol>' : '') +
         (hasLists ? '<a class="linkish" href="/l">See your shared lists</a>' : '');
     }
@@ -218,7 +223,7 @@
     // Step 1 and 2: coming? and your name
     h += '<section class="card"><h2><span class="num ' + (me ? 'done' : '') + '">1</span>Are you coming?</h2><div class="opts" role="radiogroup" aria-label="Are you coming?">' +
       [['going', 'Yes'], ['maybe', 'Maybe'], ['no', 'Can’t']].map(function (o) { return '<button type="button" role="radio" aria-checked="' + (status === o[0]) + '" class="' + (status === o[0] ? 'on' : '') + '" data-st="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>' +
-      (ev.approve && !me ? '<p class="note">' + esc(host) + ' approves new guests, so your reply waits for their OK.</p>' : '') +
+      (ev.approve && !me && !invName ? '<p class="note">' + esc(host) + ' approves new guests, so your reply waits for their OK.</p>' : '') +
       (!me || pick ? '<input type="text" id="nm" maxlength="40" autocomplete="given-name" placeholder="Your name, so ' + esc(host) + ' knows" value="' + esc(me ? me.name : invName || myName) + '" /><button type="button" class="go" data-go>' + (me ? 'Update my reply' : 'Send my reply') + '</button>' : '<p class="note">Thanks, ' + esc(me.name) + '. ' + (waiting ? '' : me.status === 'going' ? 'See you there!' : me.status === 'maybe' ? 'Let ' + esc(host) + ' know when you’re sure.' : 'Sorry you can’t make it.') + ' Tap above to change it.</p>' + (waiting ? '<p class="note wait">Waiting for ' + esc(host) + ' to approve you. You can pick something to bring and chat once you’re in.</p>' : '')) +
       '</section>';
     h += keepCard();
@@ -266,6 +271,7 @@
       }
       // The saved icon starts with nothing stored on iPhone, so the address carries this phone's reply id
       try { history.replaceState(null, '', '/e#' + token + '~' + gid); } catch (e) {}
+      if (installPrompt) { var pr = installPrompt; installPrompt = null; pr.prompt(); pr.userChoice.then(function (c) { if (!c || c.outcome !== 'accepted') { saveOpen = true; } render(); }).catch(function () { render(); }); return; }
       saveOpen = true; render(); var k = document.querySelector('.keep'); if (k) k.scrollIntoView({ block: 'start', behavior: 'smooth' });
       return;
     }
@@ -295,6 +301,13 @@
     if (e.target.id === 'say') { e.preventDefault(); app.querySelector('[data-say]').click(); }
     if (e.target.id === 'nm') { e.preventDefault(); app.querySelector('[data-go]').click(); }
   });
+  if (!token) {
+    var mine = []; try { mine = JSON.parse(store('du_events') || '[]').filter(function (x) { return x && /^[A-Za-z0-9_-]{20,64}$/.test(x.t); }); } catch (e) {}
+    var td = new Date(); td = td.getFullYear() + '-' + ('0' + (td.getMonth() + 1)).slice(-2) + '-' + ('0' + td.getDate()).slice(-2);
+    var up = mine.filter(function (x) { return !x.date || x.date >= td; }).sort(function (a, b) { return (a.date || '9') < (b.date || '9') ? -1 : 1; });
+    if (up.length === 1) { location.replace('/e#' + up[0].t + '~' + up[0].g); location.reload(); return; }
+    if (up.length) { app.innerHTML = BRAND + '<section class="hero">' + EARS + '<small>Your invites</small><h1>Coming up</h1></section>' + up.map(function (x) { return '<a class="card inv" href="/e#' + esc(x.t) + '~' + esc(x.g) + '"><b>' + esc(x.name || 'Invite') + '</b><span class="note">' + esc([x.from ? 'From ' + x.from : '', x.date ? new Date(x.date + 'T12:00:00').toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short' }) : '', x.time].filter(Boolean).join(' · ')) + '</span></a>'; }).join('') + tryBox(); return; }
+  }
   if (!/^[A-Za-z0-9_-]{20,64}$/.test(token)) { app.innerHTML = BRAND + '<section class="card"><h2>This link looks incomplete</h2><p class="note">Ask whoever sent it for the full link.</p></section>'; return; }
   load();
   setInterval(function () { if (document.visibilityState === 'visible' && !busy) load(true); }, 20000);
