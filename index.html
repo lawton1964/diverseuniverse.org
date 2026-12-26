@@ -4,12 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Diverse Universe: one thing at a time</title>
-  <meta name="description" content="Life scattered across too many apps? One calm place to plan it, share it and start it. For everyone, built with ADHD and dyslexia in mind by a founder with both." />
+  <meta name="description" content="Plan your day, focus on one thing, and find your way back from rabbit holes. For everyone, built with ADHD and dyslexia in mind." />
   <link rel="canonical" href="https://diverseuniverse.org/" />
   <meta property="og:url" content="https://diverseuniverse.org/" />
   <meta name="theme-color" content="#FFA898" />
   <meta property="og:title" content="Diverse Universe" />
-  <meta property="og:description" content="One calm place to plan it, share it and start it. For everyone, built with ADHD and dyslexia in mind by a founder with both." />
+  <meta property="og:description" content="Plan your day, focus on one thing, and find your way back from rabbit holes. For everyone, built with ADHD and dyslexia in mind." />
   <meta property="og:image" content="https://diverseuniverse.org/img/share.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" type="image/png" sizes="32x32" href="icons/maxi-favicon-32.png" />
@@ -17,7 +17,7 @@
   <style>
     @font-face { font-family: 'DM Sans'; src: url('DMSans.woff2') format('woff2'); font-weight: 100 1000; font-display: swap; }
     /* Soft coral: the same colours as the app */
-    :root { color-scheme: light; --coral: #FFA898; --blush: #FFEDE9; --ink: #15223C; --ink2: #414D65; --line: #EFDDDB; }
+    :root { color-scheme: light; --coral: #FFA898; --blush: #FFEDE9; --ink: #33211E; --ink2: #414D65; --line: #EFDDDB; }
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
     body { margin: 0; background: #fff; color: var(--ink); font-family: 'DM Sans', system-ui, sans-serif; font-size: 18px; line-height: 1.55; -webkit-font-smoothing: antialiased; overflow-x: clip; }
@@ -66,7 +66,7 @@
     .sws { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 14px; margin-top: 26px; }
     .sws button { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 6px 12px 6px 6px; border: 2px solid transparent; border-radius: 16px; background: none; color: var(--ink); font: inherit; font-size: 1rem; font-weight: 700; line-height: 1.15; text-align: left; cursor: pointer; }
     .sws button[aria-pressed="true"] { background: #fff; border-color: var(--ink); }
-    .sws i { flex: none; width: 42px; height: 42px; border-radius: 12px; box-shadow: inset 0 0 0 1px rgba(21,34,60,0.12); }
+    .sws i { flex: none; width: 42px; height: 42px; border-radius: 12px; box-shadow: inset 0 0 0 1px rgba(51,33,30,0.12); }
     .themes .phone { width: min(310px, 80vw); margin: 0 auto; }
 
     .pill { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; margin-top: 18px; padding: 8px 20px 8px 16px; border-radius: 999px; background: #fff; font-weight: 700; font-size: 1rem; line-height: 1.25; text-decoration: none; }
@@ -152,7 +152,23 @@
     }
     @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
     @media (prefers-reduced-motion: no-preference) { .peek { animation: up 0.8s cubic-bezier(0.2,0.8,0.3,1) 0.3s both; } @keyframes up { from { transform: translateY(120px); } } }
-  </style>
+  
+.maxi { background: #FFF4EC; }
+.maxi .mx { display: grid; gap: 36px; align-items: center; padding-top: 24px; padding-bottom: 64px; }
+.maxi h2 { margin-top: 10px; }
+.maxi p { font-size: clamp(1.15rem, 2.2vw, 1.3rem); line-height: 1.5; margin-top: 14px; max-width: 30em; }
+.maxi .mx-pair { display: flex; align-items: flex-end; gap: 22px; margin-bottom: 8px; }
+.maxi .mx-photo { margin: 0; background: #fff; padding: 10px 10px 8px; border-radius: 6px; box-shadow: 0 16px 34px rgba(51,33,30,.18); transform: rotate(3deg); width: 190px; }
+.maxi .mx-photo img { display: block; width: 100%; height: auto; border-radius: 3px; }
+.maxi .mx-photo figcaption { font-size: .95rem; font-weight: 700; text-align: center; margin-top: 6px; color: #33211E; }
+.maxi .mx-real { font-size: 1rem; color: #7A5E57; margin-top: 6px; }
+.maxi .mx-big { font-weight: 800; font-size: clamp(1.3rem, 2.6vw, 1.55rem); margin-top: 22px; }
+.maxi .mx-sit { display: block; width: 130px; height: auto; }
+.maxi .mx-film video { display: block; width: 100%; max-width: 440px; height: auto; border-radius: 28px; box-shadow: 0 30px 60px rgba(51,33,30,.18); background: #FFF4EC; }
+@media (min-width: 860px) { .maxi .mx { grid-template-columns: 1fr 1fr; } }
+.final .mx-jump { position: absolute; left: 50%; top: -92px; width: 170px; height: auto; transform: translateX(-50%); }
+.final .card { margin-top: 110px; }
+</style>
 </head>
 <body>
   <header>
@@ -160,7 +176,7 @@
     <div class="in hero">
       <div>
         <h1>One thing at a time.</h1>
-        <p class="lead">Life gets scattered across chats, school notices and to&#8209;do lists. It's a lot to keep in your head. Put it in one place, then start with one thing. For everyone, and built with ADHD and dyslexia in mind.</p>
+        <p class="lead">We all get pulled into rabbit holes, in a world that's fighting for our attention. Diverse Universe doesn't fight them. It helps you plan your day, focus on one thing, and find your way back. For everyone, and built with ADHD and dyslexia in mind.</p>
         <div class="ctas"><a class="btn" href="https://app.diverseuniverse.org/?try=1&amp;source=site">Try it free</a></div>
         <p class="soon">No account or card needed to start. 7 days free, then from A$2.49 a month.</p>
         <p class="soon"><a href="l" style="display:inline-block;padding:10px 0;color:inherit;font-weight:700">Someone shared a list with you? Open it</a></p>
@@ -173,6 +189,19 @@
     </div>
   </header>
   <main>
+    <section class="maxi" id="maxi">
+      <div class="in mx">
+        <div class="mx-text">
+          <div class="mx-pair"><img class="mx-sit" src="img/maxi-sit.png" alt="" width="150" /><figure class="mx-photo"><img src="img/real-maxi.webp" alt="The real Maxi, a black and tan lop-eared rabbit, sitting in hay" width="900" height="628" /><figcaption>The real Maxi</figcaption></figure></div>
+          <h2>Meet Maxi.</h2>
+          <p class="mx-real">He’s drawn from our real pet rabbit, Maxi, who was part of the family for years when the kids were little.</p>
+          <p>Maxi loves being above ground, getting things done. Then a ping, one quick look, and he's gone. Down the rabbit hole of distraction, off the task he set out to do.</p>
+          <p>He climbs out. No guilt.</p>
+          <p class="mx-big">Maxi is a reminder that we all get distracted, and there's always a way back.</p>
+        </div>
+        <div class="mx-film"><video src="img/maxi-rabbit-hole.mp4" poster="img/maxi-rabbit-hole.jpg" controls playsinline preload="none" width="720" height="900" aria-label="Animation: Maxi the rabbit gets distracted, falls down a rabbit hole and finds his way back"></video></div>
+      </div>
+    </section>
     <section class="founder" id="why">
       <div class="in">
         <div class="story">
@@ -181,13 +210,15 @@
             <h2>Why I made it</h2>
             <p>I'm Chris. My life was spread across Messenger, WhatsApp, the kids' school, team chats and too many to&#8209;do lists.</p>
             <p>Things got missed. I kept thinking about what I had to do, instead of doing it. I've got ADHD and dyslexia, so some days just starting was the hardest part.</p>
+            <p>At work, my colleagues and I started calling it out when one of us had gone down a rabbit hole. That's where the idea began.</p>
+            <p>I didn't want another app telling me to stop getting distracted. I wanted one that helped me come back.</p>
             <p>So I built one calm place for all of it. I made it for me. If you're juggling too much, it might help you too.</p>
           </div>
         </div>
         <div class="ways">
-          <div><h3>Plan it.</h3><p>Get it out of your head. Then break it into small steps and goals you can reach.</p></div>
-          <div><h3>Share it.</h3><p>Put the list where your people can see it, add to it and tick things off.</p></div>
-          <div><h3>Start it.</h3><p>Pick one thing, set the timer and give it two minutes.</p></div>
+          <div><h3>Plan.</h3><p>Get it out of your head and pick your one thing.</p></div>
+          <div><h3>Focus.</h3><p>Press start. One thing at a time, the rest can wait.</p></div>
+          <div><h3>Choose.</h3><p>Want to explore? Set a timer and dive in. When time’s up, you come back.</p></div>
         </div>
       </div>
     </section>
@@ -195,9 +226,9 @@
     <section class="in">
       <h2>What it does</h2>
       <div class="three">
+        <div class="shot"><h3>Rabbit holes, on your terms</h3><p>Fell in by accident? Park it and climb out, no guilt. Want to explore? Set a timer and dive in on purpose.</p><div class="crop"><div class="phone"><img  src="img/rabbit-hole.webp" alt="Rabbit hole screen asking what pulled you in" width="590" height="1111" loading=lazy /></div></div></div>
         <div class="shot"><h3>Brain dump</h3><p>Type, talk or snap a photo of your notes. It turns them into tasks. Photos and smarter sorting use AI, on the Everything plan.</p><div class="crop"><div class="phone"><img  src="img/brain-dump.webp" alt="Brain dump screen with a messy list typed in" width="590" height="1111" loading=lazy /></div></div></div>
         <div class="shot"><h3>Focus timer</h3><p>Set your own length. An orange glow grows around the timer, so you can see how far you've come.</p><div class="crop"><div class="phone"><img  src="img/focus.webp" alt="Focus screen with an orange glow growing around the timer" width="590" height="1111" loading=lazy /></div></div></div>
-        <div class="shot"><h3>Climb out of rabbit holes</h3><p>Fell down one? Park it and get back to what matters.</p><div class="crop"><div class="phone"><img  src="img/rabbit-hole.webp" alt="Rabbit hole screen asking what pulled you in" width="590" height="1111" loading=lazy /></div></div></div>
       </div>
       <div class="more">
         <div><h3>One thing at a time</h3><p>Today shows you one task. The rest can wait.</p></div>
@@ -213,10 +244,10 @@
           <h2>Get it done together.</h2>
           <p class="sub">Share a list or a project with your partner, housemate or a friend. They don't need the app, and it's free for them. For you, it's part of the Everything plan.</p>
           <ul>
-            <li><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="13" fill="#FFA898"/><path d="M7.5 13.5l4 4 7.500-8.500" fill="none" stroke="#15223C" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>You both add things and tick them off.</span></li>
-            <li><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="13" fill="#FFA898"/><path d="M7.5 13.5l4 4 7.500-8.500" fill="none" stroke="#15223C" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>See who's doing what, and what's due when.</span></li>
-            <li><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="13" fill="#FFA898"/><path d="M7.5 13.5l4 4 7.500-8.500" fill="none" stroke="#15223C" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Watch the wheel fill as you both get through it.</span></li>
-            <li><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="13" fill="#FFA898"/><path d="M7.5 13.5l4 4 7.500-8.500" fill="none" stroke="#15223C" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Only they can open it, with a code sent to their email.</span></li>
+            <li><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="13" fill="#FFA898"/><path d="M7.5 13.5l4 4 7.500-8.500" fill="none" stroke="#33211E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>You both add things and tick them off.</span></li>
+            <li><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="13" fill="#FFA898"/><path d="M7.5 13.5l4 4 7.500-8.500" fill="none" stroke="#33211E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>See who's doing what, and what's due when.</span></li>
+            <li><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="13" fill="#FFA898"/><path d="M7.5 13.5l4 4 7.500-8.500" fill="none" stroke="#33211E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Watch the wheel fill as you both get through it.</span></li>
+            <li><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="13" fill="#FFA898"/><path d="M7.5 13.5l4 4 7.500-8.500" fill="none" stroke="#33211E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Only they can open it, with a code sent to their email.</span></li>
           </ul>
         </div>
         <div class="phone"><img src="img/shared-list.webp" alt="A shared list called Our place, with 3 of 6 things done and a button to start a 25 minute focus" width="590" height="1111" loading="lazy" /></div>
@@ -279,6 +310,7 @@
       <div class="list">
         <details><summary>Do I need an account?</summary><p>Not to start. Your list stays on your device. Make an account when you want to keep it safe, use it on another device, or share a list.</p></details>
         <details><summary>What happens after the free week?</summary><p>You choose a plan, or you don't. Nothing is charged unless you pick one. If you stop, you can still see your list, tick things off and take a copy with you.</p></details>
+        <details><summary>Will it block my apps or nag me?</summary><p>No. It won’t block anything or make you feel bad. It helps you plan, focus and come back when you drift.</p></details>
         <details><summary>Do I need to use AI?</summary><p>No. AI is off until you turn it on, and the app works well without it.</p></details>
         <details><summary>Is my list private?</summary><p>Yes. Your tasks, mood and notes stay private to you. Other people only see what you choose to share. There are no ads and no ad tracking. <a href="privacy/">Read the privacy policy</a>.</p></details>
         <details><summary>Does it work without internet?</summary><p>Yes. You can add tasks, tick them off and run the timer offline. It catches up when you're back online. Shared lists, sending tasks and AI need a connection.</p></details>
@@ -288,7 +320,7 @@
     </section>
 
     <section class="final">
-      <div class="in"><div class="card"><svg class="ears" viewBox="0 0 74 50" aria-hidden="true"><g fill="#fff" stroke="#15223C" stroke-width="3"><ellipse cx="25" cy="36" rx="11" ry="32" transform="rotate(-9 25 60)"/><ellipse cx="49" cy="36" rx="11" ry="32" transform="rotate(16 49 60)"/></g><g fill="#FFA898"><ellipse cx="25" cy="39" rx="4.5" ry="21" transform="rotate(-9 25 60)"/><ellipse cx="49" cy="39" rx="4.5" ry="21" transform="rotate(16 49 60)"/></g></svg><h2>Ready for your one thing?</h2><a class="btn" href="https://app.diverseuniverse.org/?try=1&amp;source=site">Try it free</a></div></div>
+      <div class="in"><div class="card"><img class="mx-jump" src="img/maxi-jump.png" alt="" width="190" /><h2>Maxi gets distracted too.<br>Now there’s a way back.</h2><a class="btn" href="https://app.diverseuniverse.org/?try=1&amp;source=site">Try it free</a></div></div>
     </section>
   </main>
   <footer><div class="in">
