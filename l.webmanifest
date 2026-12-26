@@ -9,7 +9,7 @@
   "theme_color": "#FFA898",
   "icons": [
     {
-      "src": "/icons/rabbit-icon-512.png",
+      "src": "/icons/maxi-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"

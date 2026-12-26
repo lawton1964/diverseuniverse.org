@@ -6,7 +6,7 @@ self.addEventListener('push', (event) => {
   let d = {};
   try { d = event.data ? event.data.json() : {}; } catch (e) {}
   event.waitUntil(self.registration.showNotification(d.title || 'New on your shared list', {
-    body: d.body || 'Tap to see it', icon: '/icons/rabbit-icon-192.png', badge: '/icons/rabbit-icon-192.png',
+    body: d.body || 'Tap to see it', icon: '/icons/maxi-192.png', badge: '/icons/maxi-badge-96.png',
     tag: d.tag || 'list', renotify: !!d.renotify, silent: !!d.silent, data: { url: d.url || '/l' }
   }));
 });
