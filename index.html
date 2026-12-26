@@ -88,6 +88,14 @@
     .faq summary:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; border-radius: 12px; }
     .faq p { margin: 0 0 20px; color: var(--ink2); max-width: 40em; }
     @media (max-width: 420px) { .sws { gap: 8px 6px; } .sws button { gap: 10px; padding-right: 6px; font-size: 0.96rem; } }
+    .ai { background: var(--blush); }
+    .ai .ai-go { margin-top: 26px; }
+    .chat { width: min(420px, 100%); margin: 0 auto; background: #fff; border: 1px solid var(--line); border-radius: 26px; padding: 22px; display: grid; gap: 12px; box-shadow: 0 18px 50px rgba(51,33,30,0.08); font-size: 1rem; line-height: 1.45; }
+    .chat p { max-width: 86%; padding: 12px 16px; border-radius: 18px; }
+    .chat .me { justify-self: end; background: var(--ink); color: #fff; border-bottom-right-radius: 6px; }
+    .chat .bot { background: #F7F1EF; border-bottom-left-radius: 6px; }
+    .chat .tool { padding: 0 4px; font-size: 0.85rem; font-weight: 700; color: var(--ink2); display: flex; align-items: center; gap: 8px; }
+    .chat .tool i { width: 10px; height: 10px; border-radius: 50%; background: var(--coral); }
     .devices { padding-bottom: 0; }
     .devs { display: grid; gap: 18px; margin-top: 18px; }
     .dev { border: 2px solid var(--line); border-radius: 28px; padding: 28px; }
@@ -149,6 +157,8 @@
       .together .in { grid-template-columns: 0.8fr 1fr; gap: 70px; }
       .together .in > div:first-child { order: 2; }
       .together .phone { width: 320px; }
+      .ai .in { grid-template-columns: 1fr 0.9fr; }
+      .ai .in > div:first-child { order: 0; }
     }
     @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
     @media (prefers-reduced-motion: no-preference) { .peek { animation: up 0.8s cubic-bezier(0.2,0.8,0.3,1) 0.3s both; } @keyframes up { from { transform: translateY(120px); } } }
@@ -251,6 +261,30 @@
           </ul>
         </div>
         <div class="phone"><img src="img/shared-list.webp" alt="A shared list called Home with Eliza, with 1 of 4 done and a button to start a 45 minute focus" width="590" height="1111" loading="lazy" /></div>
+      </div>
+    </section>
+
+    <section class="together ai" id="ai">
+      <div class="in">
+        <div>
+          <h2>Works with Claude and ChatGPT.</h2>
+          <p class="sub">Already talk things through with an AI assistant? Connect it to Diverse Universe. Say what's on your mind, and it lands in the right place in your app.</p>
+          <ul>
+            <li><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="13" fill="#FFA898"/><path d="M7.5 13.5l4 4 7.500-8.500" fill="none" stroke="#33211E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>"What's my one thing today?" It looks at your list and picks one.</span></li>
+            <li><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="13" fill="#FFA898"/><path d="M7.5 13.5l4 4 7.500-8.500" fill="none" stroke="#33211E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Paste school term dates or a sports draw, and they go straight into your calendar.</span></li>
+            <li><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="13" fill="#FFA898"/><path d="M7.5 13.5l4 4 7.500-8.500" fill="none" stroke="#33211E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Plan a BBQ in a chat and get an invite link for the group.</span></li>
+            <li><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="13" fill="#FFA898"/><path d="M7.5 13.5l4 4 7.500-8.500" fill="none" stroke="#33211E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>It only gets in after you say yes. Disconnect any time.</span></li>
+          </ul>
+          <p class="ai-go"><a class="btn" href="/ai/">Connect your assistant</a></p>
+        </div>
+        <div class="chat" aria-label="An example chat with an AI assistant">
+          <p class="me">Add the kids' 2027 school term dates to Diverse Universe</p>
+          <p class="tool"><i></i>Diverse Universe · Add dates to the calendar</p>
+          <p class="bot">Done. I added 8 dates to your calendar as "School 2027", including the holidays between terms. Want a reminder the week before each term starts?</p>
+          <p class="me">Yes please</p>
+          <p class="tool"><i></i>Diverse Universe · Add tasks</p>
+          <p class="bot">Added 4 tasks, like "Get uniforms ready", each a week before term.</p>
+        </div>
       </div>
     </section>
 
