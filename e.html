@@ -8,6 +8,8 @@
   <meta name="robots" content="noindex, nofollow" />
   <meta name="theme-color" content="#FFA898" />
   <meta name="color-scheme" content="light" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Invite" />
   <link rel="apple-touch-icon" href="/icons/maxi-apple-touch-icon.png" />
   <link rel="icon" href="/icons/maxi-favicon-32.png" />
   <title>You're invited</title>
@@ -69,6 +71,8 @@
     .pics img { display: block; height: 180px; width: auto; max-width: 78vw; object-fit: cover; border-radius: 16px; }
     .pics a:only-child img { width: 100%; max-width: 100%; height: auto; max-height: 320px; }
     .pics a:only-child { flex: 1; }
+    .al { border-top: 1.5px solid var(--line); padding-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .linkish { background: none; border: 0; padding: 0; text-decoration: underline; align-self: flex-start; cursor: pointer; }
     .keep-btns { display: flex; gap: 8px; flex-wrap: wrap; }
     .keep-btns .go { flex: 1 1 100%; }
     .go.ghost { background: #FFFFFF; color: var(--ink); border: 1.5px solid var(--ink); display: grid; place-items: center; text-decoration: none; }
@@ -126,8 +130,41 @@
     return ['Press <b>' + (/Mac/.test(UA) ? '⌘' : 'Ctrl') + ' + D</b> to bookmark it.', 'Click <b>Done</b>. Open it any time from your bookmarks.'];
   }
   var saveOpen = false;
+  /* Notifications for this invite */
+  var canPush = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+  var al = null, alAsked = false, alBusy = false, alMsg = '';
+  function bytes(b64) { var raw = atob((b64 + '==='.slice((b64.length + 3) % 4)).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(raw, function (c) { return c.charCodeAt(0); }); }
+  function alSub() { return !canPush || Notification.permission !== 'granted' ? Promise.resolve(null) : navigator.serviceWorker.getRegistration('/e').then(function (g) { return g ? g.pushManager.getSubscription() : null; }).catch(function () { return null; }); }
+  function alLoad() {
+    if (alAsked || !ev || !ev.me || ev.me.status === 'invited' || ev.me.wait === 'no') return; alAsked = true;
+    alSub().then(function (s) { return call({ action: 'ev_guest_op', op: { type: 'alerts', do: 'get', endpoint: s ? s.endpoint : '' } }); }).then(function (d) { al = d; render(); }).catch(function () {});
+  }
+  function alOn() {
+    if (alBusy || !al) return; alBusy = true; alMsg = ''; render();
+    Notification.requestPermission().then(function (perm) {
+      if (perm !== 'granted') { alMsg = perm === 'denied' ? 'Notifications are blocked. Allow them for this site in your phone’s settings, then try again.' : 'No problem. You can turn this on any time.'; return; }
+      return navigator.serviceWorker.register('/e-sw.js', { scope: '/e' }).then(function (g) { return g.active ? g : new Promise(function (ok) { var w = g.installing || g.waiting; if (!w) return ok(g); w.addEventListener('statechange', function () { if (w.state === 'activated') ok(g); }); }); })
+        .then(function (g) { return g.pushManager.getSubscription().then(function (s) { return s || g.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bytes(al.key) }); }); })
+        .then(function (s) { var j = s.toJSON(); return call({ action: 'ev_guest_op', op: { type: 'alerts', do: 'on', sub: { endpoint: j.endpoint, keys: j.keys } } }); })
+        .then(function (d) { al = d; toast('Notifications are on'); });
+    }).catch(function () { alMsg = 'That didn’t work. Try again in a minute.'; }).then(function () { alBusy = false; render(); });
+  }
+  function alOff() {
+    alSub().then(function (s) { return call({ action: 'ev_guest_op', op: { type: 'alerts', do: 'off', endpoint: s ? s.endpoint : '' } }); }).then(function (d) { al = d; toast('Notifications are off'); render(); }).catch(function () { toast('Couldn’t change that. Check your connection'); });
+  }
+  function alertHtml() {
+    if (!al || !al.key) return '';
+    var host = esc(ev.host_name || 'your host');
+    var say = alMsg ? '<p class="note"><b>' + esc(alMsg) + '</b></p>' : '';
+    if (al.on) return '<div class="al">' + say + '<p class="note">🔔 Notifications are on for this phone. You’ll hear when ' + host + ' or a guest posts, or the plan changes.</p><button type="button" class="linkish" data-al="off">Turn off</button></div>';
+    if (isIOS && !saved()) return '<div class="al"><p class="note">🔔 <b>Want a heads-up when something changes?</b> Add this invite to your home screen, open it from the new icon, and turn on notifications there.</p></div>';
+    if (!canPush) return '';
+    return '<div class="al">' + say + '<p class="note">🔔 <b>Want a heads-up when something changes?</b> Messages from ' + host + ', a new time or place, or if it’s off.</p><button type="button" class="go ghost" data-al="on"' + (alBusy ? ' disabled' : '') + '>Turn on notifications</button></div>';
+  }
   function keepCard() {
-    if (!ev.me || saved()) return '';
+    if (!ev.me || ev.me.status === 'invited' || ev.me.wait === 'no') return '';
+    alLoad();
+    if (saved()) { var a = alertHtml(); return a ? '<section class="card keep"><h2>Stay in the loop</h2>' + a + '</section>' : ''; }
     var hasLists = lists.length > 0, hubSaved = store('du_list_saved') === '1';
     var h = '<section class="card keep"><h2>Keep this invite handy</h2>';
     if (hasLists && hubSaved) h += '<p class="note">It’s on your <b>Shared with you</b> page now, with your lists. Open it from the same home screen icon.</p><a class="go ghost" href="/l">Open Shared with you</a>';
@@ -137,7 +174,7 @@
         (saveOpen ? '<ol class="steps">' + saveSteps().map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol>' : '') +
         (hasLists ? '<a class="linkish" href="/l">See your shared lists</a>' : '');
     }
-    return h + '</section>';
+    return h + alertHtml() + '</section>';
   }
   // A calendar file for the day. "1pm", "1:30 pm" or "13:00" become a 2 hour slot; anything else is all day
   function icsFile() {
@@ -219,6 +256,7 @@
   app.addEventListener('click', function (e) {
     var t = e.target;
     if (t.closest('[data-retry]')) { load(); return; }
+    var alb = t.closest('[data-al]'); if (alb) { if (alb.dataset.al === 'on') alOn(); else alOff(); return; }
     var kp = t.closest('[data-keep]');
     if (kp) {
       if (kp.dataset.keep === 'cal') {
