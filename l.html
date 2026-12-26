@@ -141,6 +141,7 @@
     .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .two .btn { padding: 0 8px; }
     .lab { font-weight: 700; font-size: 0.92rem; margin: 0 0 -6px; }
+    a.big { color: inherit; text-decoration: none; margin-top: 8px; }
     .big { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 88px; padding: 14px 16px; border-radius: 22px; border: 1.5px solid var(--line); background: #fff; text-align: left; cursor: pointer; }
     .big .i { flex: none; width: 50px; height: 50px; border-radius: 16px; background: var(--ink); color: #fff; display: grid; place-items: center; }
     .big .i.e { background: var(--soft); font-size: 1.5rem; }
@@ -195,6 +196,14 @@
   var hashTok = (location.hash.match(/^#([A-Za-z0-9_-]{20,64})(?:$|&)/) || [])[1];
   var hashKey = (location.hash.match(/[#&]k=([A-Za-z0-9_-]{30,80})/) || [])[1];
   var hashAll = (location.hash.match(/[#&]s=([A-Za-z0-9_~.-]{50,4000})/) || [])[1];
+  // Event invites opened on this phone show here too, so one saved icon has everything. iPhone's saved copy carries them in the address
+  var hashEv = (location.hash.match(/[#&]ev=([A-Za-z0-9_~.-]{30,4000})/) || [])[1];
+  var myEvents = function () { try { return JSON.parse(localStorage.getItem('du_events') || '[]').filter(function (x) { return x && /^[A-Za-z0-9_-]{20,64}$/.test(x.t) && /^[A-Za-z0-9_-]{12,40}$/.test(x.g); }); } catch (e) { return []; } };
+  if (hashEv) try {
+    var evs = myEvents();
+    hashEv.split('.').forEach(function (pr) { var a = pr.split('~'); if (a.length === 2 && !evs.some(function (x) { return x.t === a[0]; })) evs.push({ t: a[0], g: a[1], name: 'Invite' }); });
+    localStorage.setItem('du_events', JSON.stringify(evs.slice(-20)));
+  } catch (e) {}
   var token = qs.get('list') || hashTok || store.get('du_list_last') || '';
   if (!/^[A-Za-z0-9_-]{20,64}$/.test(token)) token = '';
   if (token) store.set('du_list_last', token);
@@ -314,6 +323,7 @@
   var finding = false, findEmail = '';
   function showFind(step, note) {
     finding = true; bar.classList.add('hidden');
+    if (!step && !all.length && !token && invitesHtml() && !showFind.asked) { showFind.asked = true; finding = false; showGone(); return; }
     document.title = 'Find your shared lists';
     var code = step === 'code';
     app.innerHTML = '<div class="gate">' + (all.length ? '<button type="button" class="bk" id="fd-back" style="align-self:flex-start">‹ Back</button>' : '') + BRAND + '<div class="hero">' + EARS + '<h1>' + (code ? 'Check your email' : 'Find your shared lists') + '</h1><p>' + (code ? 'If anything is shared with <b>' + esc(findEmail) + '</b>, a 6‑digit code is on its way.' : 'Type the email they shared it with. We’ll send a code, then show everything shared with you.') + '</p></div>' +
@@ -356,6 +366,7 @@
     inp.focus();
   }
   function showGone() {
+    var inv = invitesHtml(); if (inv && !all.length) { bar.classList.add('hidden'); app.innerHTML = '<div class="gate">' + BRAND + '<div class="hero">' + EARS + '<h1>Shared with you</h1><p>Your invites are here. Lists people share with you show up here too.</p></div>' + inv + '<button type="button" class="linkbtn" data-find>Find a shared list</button></div>'; return; }
     bar.classList.add('hidden');
     app.innerHTML = '<div class="gate"><div class="hero">' + EARS + '<h1>This list isn’t available</h1><p>It may have been stopped or moved. Ask the person who shared it to send it again.</p></div><button type="button" class="btn wide" data-find>Find my other lists</button></div>';
   }
@@ -438,6 +449,17 @@
     al[k] = on; alSub().then(function (s) { return alSend(s, al.show, al.changes); }).catch(function () { al[k] = was; alMsg = 'That didn’t save. Try again.'; }).then(alDraw);
   });
   // A quiet invite at the end of the page, for people who like what they see
+  // Upcoming invites (and ones with no date), soonest first
+  function invitesHtml() {
+    var today = new Date(); today = today.getFullYear() + '-' + ('0' + (today.getMonth() + 1)).slice(-2) + '-' + ('0' + today.getDate()).slice(-2);
+    var evs = myEvents().filter(function (x) { return !x.date || x.date >= today; }).sort(function (a, b) { return (a.date || '9') < (b.date || '9') ? -1 : 1; }).slice(0, 6);
+    if (!evs.length) return '';
+    return '<h2 class="h">Invites</h2>' + evs.map(function (x) {
+      var when = x.date ? new Date(x.date + 'T12:00:00').toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short' }) : '';
+      var sub = [x.from ? 'From ' + x.from : '', when, x.time].filter(Boolean).join(' · ') || 'Tap to open';
+      return '<a class="big" href="/e#' + esc(x.t) + '~' + esc(x.g) + '"><span class="i e" aria-hidden="true">🎉</span><span class="g"><b>' + esc(x.name || 'Invite') + '</b><small>' + esc(sub) + '</small></span></a>';
+    }).join('');
+  }
   var TRY = '<div class="card try"><h2>Want one for your own list?</h2><p>This was made with Diverse Universe, a calm app for doing one thing at a time. No account needed to start.</p><a class="btn alt" href="https://app.diverseuniverse.org/?try=1&amp;source=shared" target="_blank" rel="noopener">Try it yourself</a></div>';
   function saveGo() {
     if (installPrompt) {
@@ -450,7 +472,8 @@
       // The home screen copy starts with empty storage: carry this device's key in the saved address
       var pairs = keyedLists().map(function (x) { return x.t + '~' + store.get('du_list_key:' + x.t); });
       if (!pairs.some(function (pr) { return pr.indexOf(token + '~') === 0; })) pairs.unshift(token + '~' + key);
-      try { history.replaceState(null, '', '/l?list=' + token + '#s=' + pairs.join('.')); } catch (e) {}
+      var evp = myEvents().slice(-8).map(function (x) { return x.t + '~' + x.g; }).join('.');
+      try { history.replaceState(null, '', '/l?list=' + token + '#s=' + pairs.join('.') + (evp ? '&ev=' + evp : '')); } catch (e) {}
       setTimeout(function () { try { history.replaceState(null, '', '/l?list=' + token); } catch (e) {} }, 180000);
     }
     saveOpen = true; render();
@@ -512,7 +535,7 @@
     all.forEach(function (l) { openOf(l).forEach(function (i) { if (i.who === 'them') mine.push({ l: l, i: i, flag: i.flag, due: i.due }); }); });
     mine.sort(bySoon);
     if (mine.length) html += '<h2 class="h">Yours, coming up</h2><div class="list">' + mine.slice(0, 5).map(function (m) { return rowHtml(m.i, m.l, true); }).join('') + '</div>';
-    app.innerHTML = html + '<button type="button" class="linkbtn" data-find>Something missing? Find more lists</button>' + saveCardHtml() + TRY;
+    app.innerHTML = html + invitesHtml() + '<button type="button" class="linkbtn" data-find>Something missing? Find more lists</button>' + saveCardHtml() + TRY;
     saveBind();
     if (first) window.scrollTo(0, 0);
   }
@@ -629,7 +652,7 @@
       '<form class="field" id="note-form"><label for="note-in" class="hidden">Message</label><input id="note-in" type="text" maxlength="600" placeholder="Message ' + fromN + '" autocomplete="off" /><button class="btn alt" type="submit">Send</button></form><div id="al-box" class="alb' + (al ? '' : ' hidden') + '">' + alHtml() + '</div></div>';
     var keepFocus = document.activeElement && document.activeElement.id;
     var noteVal = (document.getElementById('note-in') || {}).value || '';
-    app.innerHTML = html + TRY;
+    app.innerHTML = html + invitesHtml() + TRY;
     if (noteVal) document.getElementById('note-in').value = noteVal;
     if (keepFocus === 'note-in') document.getElementById('note-in').focus();
     saveBind(); alLoad();

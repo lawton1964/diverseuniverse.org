@@ -69,6 +69,12 @@
     .pics img { display: block; height: 180px; width: auto; max-width: 78vw; object-fit: cover; border-radius: 16px; }
     .pics a:only-child img { width: 100%; max-width: 100%; height: auto; max-height: 320px; }
     .pics a:only-child { flex: 1; }
+    .keep-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+    .keep-btns .go { flex: 1 1 100%; }
+    .go.ghost { background: #FFFFFF; color: var(--ink); border: 1.5px solid var(--ink); display: grid; place-items: center; text-decoration: none; }
+    a.go { display: grid; place-items: center; text-decoration: none; }
+    .steps { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; }
+    .linkish { color: var(--ink2); font-weight: 700; font-size: 0.9rem; }
     .note.wait { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: #FFE6DC; color: #33211E; }
     .off { background: var(--soft); border-radius: 16px; padding: 14px; font-weight: 700; }
     .try { background: var(--soft); border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 8px; }
@@ -87,15 +93,61 @@
   var KEY_PUB = 'sb_publishable_7dUKGv8MFs8Tc0PHEzz3YA_MGIvw10K';
   var BRAND = '<a class="brand" href="https://diverseuniverse.org/" target="_blank" rel="noopener"><img src="/icons/maxi-favicon-32.png" alt="" />Diverse Universe</a>';
   var EARS = '<svg class="ears" width="96" height="65" viewBox="0 0 74 50" aria-hidden="true"><use href="#maxi-sym" x="6" y="13" width="62" height="54"/><use href="#maxi-paws" x="15" y="38" width="32" height="13"/></svg>';
-  var token = (location.hash || '').slice(1).split(/[?&]/)[0];
+  // A personal link carries the guest's own id after a ~ (from the host, or saved to a home screen)
+  var hashParts = (location.hash || '').slice(1).split(/[?&]/)[0].split('~');
+  var token = hashParts[0], hashGid = /^[A-Za-z0-9_-]{12,40}$/.test(hashParts[1] || '') ? hashParts[1] : '';
   var app = document.getElementById('app');
   var ev = null, pick = '', busy = false;
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k) || ''; localStorage.setItem(k, v); } catch (e) { return ''; } }
   // Each phone gets its own private id for this event, so a reply can be changed later
-  var gid = store('du_ev_gid_' + token);
+  var gid = hashGid || store('du_ev_gid_' + token);
+  if (hashGid) store('du_ev_gid_' + token, hashGid);
   if (!/^[A-Za-z0-9_-]{12,40}$/.test(gid)) { var b = new Uint8Array(15); crypto.getRandomValues(b); gid = btoa(String.fromCharCode.apply(null, b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); store('du_ev_gid_' + token, gid); }
   var myName = store('du_ev_name');
+  var lists = (function () { try { return JSON.parse(store('du_lists') || '[]'); } catch (e) { return []; } })();
+  var UA = navigator.userAgent, isIOS = /iPhone|iPad|iPod/.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), isAndroid = /Android/.test(UA);
+  var inApp = /FBAN|FBAV|Instagram|Line\/|MicroMessenger|Snapchat|; wv\)/.test(UA);
+  var saved = function () { return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; };
+  // Remember this invite on this phone, so the shared-with-you page (and its home screen icon) lists it too
+  function remember() {
+    if (!ev || !ev.me || ev.link_shut) return;
+    try {
+      var evs = JSON.parse(store('du_events') || '[]').filter(function (x) { return x && x.t !== token; });
+      evs.push({ t: token, g: gid, name: ev.name, date: ev.on_date || '', time: ev.at_time || '', from: ev.host_name || '' });
+      store('du_events', JSON.stringify(evs.slice(-20)));
+    } catch (e) {}
+  }
+  function personalUrl() { return location.origin + '/e#' + token + '~' + gid; }
+  function saveSteps() {
+    if (inApp) return ['Tap <b>&#8942;</b> or <b>•••</b> at the top, then <b>Open in browser</b>.', 'In the browser, tap <b>Keep this invite</b> again.'];
+    if (isIOS) return [/CriOS/.test(UA) ? 'Tap <b>Share</b> (the square with an arrow) in the address bar.' : 'Tap <b>Share</b> (the square with an arrow) at the bottom. If you can’t see it, tap <b>•••</b> first.', 'Scroll down and tap <b>Add to Home Screen</b>.', 'Tap <b>Add</b>. The invite opens from the new icon, with your reply.'];
+    if (isAndroid) return /SamsungBrowser/.test(UA) ? ['Tap <b>&#8801;</b> at the bottom right.', 'Tap <b>Add page to</b>, then <b>Home screen</b>.', 'Tap <b>Add</b>.'] : ['Tap <b>&#8942;</b> at the top right.', 'Tap <b>Add to Home screen</b>.', 'Tap <b>Add</b>.'];
+    return ['Press <b>' + (/Mac/.test(UA) ? '⌘' : 'Ctrl') + ' + D</b> to bookmark it.', 'Click <b>Done</b>. Open it any time from your bookmarks.'];
+  }
+  var saveOpen = false;
+  function keepCard() {
+    if (!ev.me || saved()) return '';
+    var hasLists = lists.length > 0, hubSaved = store('du_list_saved') === '1';
+    var h = '<section class="card keep"><h2>Keep this invite handy</h2>';
+    if (hasLists && hubSaved) h += '<p class="note">It’s on your <b>Shared with you</b> page now, with your lists. Open it from the same home screen icon.</p><a class="go ghost" href="/l">Open Shared with you</a>';
+    else {
+      h += '<p class="note">' + (hasLists ? 'It’s on your <b>Shared with you</b> page too, with your lists. ' : '') + 'Save it so you can check who’s bringing what, or chat, without hunting for the link.</p>' +
+        '<div class="keep-btns"><button type="button" class="go" data-keep="home">' + (isIOS || isAndroid ? 'Add to home screen' : 'Bookmark it') + '</button>' + (ev.on_date ? '<button type="button" class="go ghost" data-keep="cal">Add to calendar</button>' : '') + '</div>' +
+        (saveOpen ? '<ol class="steps">' + saveSteps().map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol>' : '') +
+        (hasLists ? '<a class="linkish" href="/l">See your shared lists</a>' : '');
+    }
+    return h + '</section>';
+  }
+  // A calendar file for the day. "1pm", "1:30 pm" or "13:00" become a 2 hour slot; anything else is all day
+  function icsFile() {
+    var d = ev.on_date.replace(/-/g, ''), m = String(ev.at_time || '').trim().toLowerCase().match(/^(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm)?/), when;
+    if (m && (m[3] || m[2])) { var hr = +m[1] % 12 + (m[3] === 'pm' ? 12 : 0); if (!m[3]) hr = +m[1]; var st = ('0' + hr).slice(-2) + (m[2] || '00') + '00', en = ('0' + Math.min(hr + 2, 23)).slice(-2) + (m[2] || '00') + '00'; when = 'DTSTART:' + d + 'T' + st + '\r\nDTEND:' + d + 'T' + en; }
+    else { var nx = new Date(ev.on_date + 'T12:00:00'); nx.setDate(nx.getDate() + 1); when = 'DTSTART;VALUE=DATE:' + d + '\r\nDTEND;VALUE=DATE:' + nx.toISOString().slice(0, 10).replace(/-/g, ''); }
+    var clean = function (x) { return String(x || '').replace(/[\\;,]/g, function (c) { return '\\' + c; }).replace(/\n/g, ' '); };
+    return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Diverse Universe//Invite//EN', 'BEGIN:VEVENT', 'UID:' + token + '@diverseuniverse.org', 'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z', when,
+      'SUMMARY:' + clean(ev.name), ev.place ? 'LOCATION:' + clean(ev.place) : '', 'DESCRIPTION:' + clean('Invite from ' + (ev.host_name || 'your host') + ': ' + personalUrl()), 'URL:' + personalUrl(), 'END:VEVENT', 'END:VCALENDAR'].filter(Boolean).join('\r\n');
+  }
   function toast(t) { var el = document.getElementById('toast'); el.textContent = t; el.classList.remove('hidden'); clearTimeout(toast.t); toast.t = setTimeout(function () { el.classList.add('hidden'); }, 2600); }
   function call(body) {
     return fetch(API, { method: 'POST', headers: { 'content-type': 'application/json', apikey: KEY_PUB }, body: JSON.stringify(Object.assign({ token: token, gid: gid }, body)) })
@@ -111,8 +163,13 @@
     var keep = {}; Array.prototype.forEach.call(app.querySelectorAll('input[id]'), function (i) { keep[i.id] = i.value; });
     var focusId = document.activeElement && app.contains(document.activeElement) ? document.activeElement.id : '';
     var me = ev.me, c = ev.counts || {}, host = ev.host_name || 'Your host';
+    // Invited by name but hasn't replied yet: greet them, fill in their name, ask as normal
+    var invName = me && me.status === 'invited' ? me.name : '';
+    if (invName) me = null;
+    document.title = ev.name ? ev.name + ' · invite' : 'You’re invited';
+    remember();
     var status = me ? me.status : pick;
-    var h = BRAND + '<section class="hero">' + EARS + '<small>' + esc(host) + ' invited you</small><h1>' + esc(ev.name) + '</h1>' +
+    var h = BRAND + '<section class="hero">' + EARS + '<small>' + esc(host) + ' invited you' + (invName ? ', ' + esc(invName) : '') + '</small><h1>' + esc(ev.name) + '</h1>' +
       (when() || ev.at_time ? '<p>' + esc([when(), ev.at_time].filter(Boolean).join(' · ')) + '</p>' : '') +
       (ev.place ? '<div class="row">' + esc(ev.place) + '</div>' : '') +
       '<div class="stats"><span>' + (c.going || 0) + ' going</span>' + (c.maybe ? '<span>' + c.maybe + ' maybe</span>' : '') + (c.open ? '<span>' + c.open + ' still to bring</span>' : '') + '</div></section>';
@@ -125,8 +182,9 @@
     h += '<section class="card"><h2><span class="num ' + (me ? 'done' : '') + '">1</span>Are you coming?</h2><div class="opts" role="radiogroup" aria-label="Are you coming?">' +
       [['going', 'Yes'], ['maybe', 'Maybe'], ['no', 'Can’t']].map(function (o) { return '<button type="button" role="radio" aria-checked="' + (status === o[0]) + '" class="' + (status === o[0] ? 'on' : '') + '" data-st="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>' +
       (ev.approve && !me ? '<p class="note">' + esc(host) + ' approves new guests, so your reply waits for their OK.</p>' : '') +
-      (!me || pick ? '<input type="text" id="nm" maxlength="40" autocomplete="given-name" placeholder="Your name, so ' + esc(host) + ' knows" value="' + esc(me ? me.name : myName) + '" /><button type="button" class="go" data-go>' + (me ? 'Update my reply' : 'Send my reply') + '</button>' : '<p class="note">Thanks, ' + esc(me.name) + '. ' + (waiting ? '' : me.status === 'going' ? 'See you there!' : me.status === 'maybe' ? 'Let ' + esc(host) + ' know when you’re sure.' : 'Sorry you can’t make it.') + ' Tap above to change it.</p>' + (waiting ? '<p class="note wait">Waiting for ' + esc(host) + ' to approve you. You can pick something to bring and chat once you’re in.</p>' : '')) +
+      (!me || pick ? '<input type="text" id="nm" maxlength="40" autocomplete="given-name" placeholder="Your name, so ' + esc(host) + ' knows" value="' + esc(me ? me.name : invName || myName) + '" /><button type="button" class="go" data-go>' + (me ? 'Update my reply' : 'Send my reply') + '</button>' : '<p class="note">Thanks, ' + esc(me.name) + '. ' + (waiting ? '' : me.status === 'going' ? 'See you there!' : me.status === 'maybe' ? 'Let ' + esc(host) + ' know when you’re sure.' : 'Sorry you can’t make it.') + ' Tap above to change it.</p>' + (waiting ? '<p class="note wait">Waiting for ' + esc(host) + ' to approve you. You can pick something to bring and chat once you’re in.</p>' : '')) +
       '</section>';
+    h += keepCard();
     // Step 3: something to bring
     var canAdd = me && !waiting && me.status !== 'no';
     if ((ev.bring || []).length || canAdd) {
@@ -161,15 +219,27 @@
   app.addEventListener('click', function (e) {
     var t = e.target;
     if (t.closest('[data-retry]')) { load(); return; }
+    var kp = t.closest('[data-keep]');
+    if (kp) {
+      if (kp.dataset.keep === 'cal') {
+        var url = URL.createObjectURL(new Blob([icsFile()], { type: 'text/calendar' })), a = document.createElement('a');
+        a.href = url; a.download = (ev.name || 'invite').replace(/[^A-Za-z0-9 _-]/g, '').trim().slice(0, 40) + '.ics'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+        return;
+      }
+      // The saved icon starts with nothing stored on iPhone, so the address carries this phone's reply id
+      try { history.replaceState(null, '', '/e#' + token + '~' + gid); } catch (e) {}
+      saveOpen = true; render(); var k = document.querySelector('.keep'); if (k) k.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      return;
+    }
     var st = t.closest('[data-st]');
     if (st) {
       pick = st.dataset.st;
-      if (ev.me) { op({ type: 'reply', status: pick, name: ev.me.name }, function () { pick = ''; toast('Reply updated'); }); return; }
+      if (ev.me && ev.me.status !== 'invited') { op({ type: 'reply', status: pick, name: ev.me.name }, function () { pick = ''; toast('Reply updated'); }); return; }
       render(); var n = document.getElementById('nm'); if (n && !n.value) n.focus(); return;
     }
     if (t.closest('[data-go]')) {
       var nm = (document.getElementById('nm').value || '').trim();
-      if (!pick && !ev.me) { toast('Pick Yes, Maybe or Can’t first'); return; }
+      if (!pick && (!ev.me || ev.me.status === 'invited')) { toast('Pick Yes, Maybe or Can’t first'); return; }
       if (!nm) { toast('Add your name'); document.getElementById('nm').focus(); return; }
       store('du_ev_name', nm); myName = nm;
       op({ type: 'reply', status: pick || ev.me.status, name: nm }, function () { pick = ''; toast(ev.me && ev.me.wait === 'wait' ? 'Sent. Waiting for ' + (ev.host_name || 'your host') + '’s OK' : 'Thanks, ' + nm + '. ' + ((ev.bring || []).some(function (x) { return !x.taken && !x.mine; }) && ev.me && ev.me.status !== 'no' ? 'Now pick something to bring' : 'Reply sent')); });
