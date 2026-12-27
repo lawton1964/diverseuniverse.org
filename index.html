@@ -92,6 +92,9 @@
     .ai-badge { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; margin-bottom: 18px; padding: 6px 16px 6px 12px; border-radius: 999px; background: #fff; border: 1.5px solid rgba(51,33,30,0.12); color: inherit; font-weight: 800; font-size: 0.95rem; line-height: 1.2; text-decoration: none; box-shadow: 0 6px 18px rgba(51,33,30,0.08); }
     .ai-badge svg { flex: none; width: 20px; height: 20px; }
     .ai-badge:hover { text-decoration: underline; text-underline-offset: 4px; }
+    .pills { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+    .pills .pill { margin-top: 0; }
+    .pill img { flex: none; width: 34px; height: 34px; border-radius: 50%; object-fit: cover; margin-left: -6px; }
     .pill:hover { text-decoration: underline; text-underline-offset: 4px; }
     .pill .dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #FF8552; }
     .together .in { display: grid; gap: 40px; align-items: center; }
@@ -213,7 +216,11 @@
         <div class="ctas"><a class="btn" href="https://app.diverseuniverse.org/?try=1&amp;source=site">Try it free</a></div>
         <p class="soon">No account or card needed to start. 14 days free, then from A$2.49 a month.</p>
         <p class="soon"><a href="l" style="display:inline-block;padding:10px 0;color:inherit;font-weight:700">Someone shared a list with you? Open it</a></p>
-        <a class="pill" href="#devices"><span class="dot" aria-hidden="true"></span>On Google Play mid January</a>
+        <div class="pills">
+          <a class="pill" href="#maxi"><img src="img/thumb-maxi.webp" alt="" width="34" height="34" />Meet Maxi</a>
+          <a class="pill" href="#why"><img src="img/thumb-chris.webp" alt="" width="34" height="34" />Why I made it</a>
+          <a class="pill" href="#devices"><span class="dot" aria-hidden="true"></span>On Google Play mid January</a>
+        </div>
       </div>
       <div class="stage">
         <img class="peek" src="img/maxi.svg" alt="" width="904" height="791" />
