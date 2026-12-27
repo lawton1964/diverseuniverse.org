@@ -476,7 +476,10 @@
       });
 
       load();
+      document.addEventListener('click', (e) => { if (!e.target.closest || !e.target.closest('#rp-open')) return; if (window.duReport) window.duReport({ kind: 'reply', ref: token || '', about: '', block: 'You can also ignore this page. Nothing happens unless you reply.', done: toast }); });
     })();
   </script>
+  <p style="text-align:center;margin:28px 0 40px"><button type="button" id="rp-open" style="min-height:40px;padding:0 16px;border-radius:12px;border:1px solid rgba(51,33,30,.2);background:transparent;color:inherit;font:inherit;font-weight:700;cursor:pointer">Report a problem with this page</button></p>
+  <script src="/report.js" defer></script>
 </body>
 </html>
