@@ -89,12 +89,30 @@
     .themes .phone { width: min(310px, 80vw); margin: 0 auto; }
 
     .pill { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; margin-top: 18px; padding: 8px 20px 8px 16px; border-radius: 999px; background: #fff; font-weight: 700; font-size: 1rem; line-height: 1.25; text-decoration: none; }
-    .ai-badge { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; margin-bottom: 18px; padding: 6px 16px 6px 12px; border-radius: 999px; background: #fff; border: 1.5px solid rgba(51,33,30,0.12); color: inherit; font-weight: 800; font-size: 0.95rem; line-height: 1.2; text-decoration: none; box-shadow: 0 6px 18px rgba(51,33,30,0.08); }
-    .ai-badge svg { flex: none; width: 20px; height: 20px; }
-    .ai-badge:hover { text-decoration: underline; text-underline-offset: 4px; }
-    .pills { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
-    .pills .pill { margin-top: 0; }
-    .pill img { flex: none; width: 34px; height: 34px; border-radius: 50%; object-fit: cover; margin-left: -6px; }
+    .ai-badge { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; margin-bottom: 20px; padding: 6px 18px 6px 12px; border-radius: 999px; background: #FFF6F1; border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); color: var(--ink); font-weight: 600; font-size: 0.98rem; line-height: 1.2; text-decoration: none; transition: transform .15s ease, box-shadow .15s ease; }
+    .ai-badge b { font-weight: 800; }
+    .ai-badge svg { flex: none; width: 28px; height: 24px; }
+    .stories { display: grid; gap: 12px; margin-top: 26px; max-width: 560px; }
+    @media (min-width: 560px) { .stories { grid-template-columns: 1fr 1fr; } }
+    .story { display: flex; align-items: center; gap: 14px; padding: 10px 12px 10px 10px; border-radius: 18px; background: #fff; border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); color: var(--ink); text-decoration: none; transition: transform .15s ease, box-shadow .15s ease; }
+    .story .snap { flex: none; background: #fff; padding: 4px 4px 9px; border-radius: 4px; box-shadow: 0 4px 10px rgba(51,33,30,.22); transform: rotate(-5deg); transition: transform .2s ease; }
+    .story .snap.tilt { transform: rotate(4deg); }
+    .story .snap img { display: block; width: 52px; height: 52px; border-radius: 2px; object-fit: cover; }
+    .story .st { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
+    .story .st b { font-size: 1.08rem; font-weight: 800; letter-spacing: -0.01em; }
+    .story .st small { margin-top: 3px; font-size: 0.88rem; color: var(--ink2); }
+    .story .go { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--coral); }
+    .story .go svg { width: 18px; height: 18px; transition: transform .15s ease; }
+    .ai-badge:hover, .story:hover, .ai-badge:focus-visible, .story:focus-visible { transform: translate(-2px, -2px); box-shadow: 5px 5px 0 var(--ink); }
+    .story:hover .go svg, .story:focus-visible .go svg { transform: translateX(3px); }
+    .story:hover .snap { transform: rotate(-1deg) scale(1.04); }
+    .story:hover .snap.tilt { transform: rotate(1deg) scale(1.04); }
+    .ai-badge:active, .story:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+    .soon-play { display: inline-flex; align-items: center; gap: 10px; margin-top: 20px; font-weight: 700; font-size: 0.98rem; color: var(--ink); text-decoration: none; }
+    .soon-play:hover { text-decoration: underline; text-underline-offset: 4px; }
+    .soon-play .dot { flex: none;  width: 10px; height: 10px; border-radius: 50%; background: #FF8552; box-shadow: 0 0 0 0 rgba(255,133,82,.6); animation: ping 2.4s ease-out infinite; }
+    @keyframes ping { 0% { box-shadow: 0 0 0 0 rgba(255,133,82,.55); } 70%, 100% { box-shadow: 0 0 0 10px rgba(255,133,82,0); } }
+    @media (prefers-reduced-motion: reduce) { .ai-badge, .story, .story .snap, .story .go svg { transition: none; } .soon-play .dot { animation: none; } }
     .pill:hover { text-decoration: underline; text-underline-offset: 4px; }
     .pill .dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #FF8552; }
     .together .in { display: grid; gap: 40px; align-items: center; }
@@ -210,17 +228,17 @@
   <header>
     <div class="in hero">
       <div>
-        <a class="ai-badge" href="#ai"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.2 5.6 5.8 2.2-5.8 2.2L12 18.1l-2.2-5.6-5.8-2.2 5.8-2.2z" fill="#FF8552"/><path d="M19 15.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z" fill="#FF8552"/></svg>Works with Claude and ChatGPT</a>
+        <a class="ai-badge" href="#ai"><svg viewBox="0 0 28 24" aria-hidden="true"><path d="M4 3.5h14a2.5 2.5 0 0 1 2.5 2.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 3.5V15.5H4A2.5 2.5 0 0 1 1.5 13V6A2.5 2.5 0 0 1 4 3.5z" fill="#fff" stroke="#33211E" stroke-width="1.8" stroke-linejoin="round"/><path d="M6 8h9M6 11h6" stroke="#33211E" stroke-width="1.8" stroke-linecap="round"/><circle cx="21" cy="16.5" r="5.5" fill="#FFA898" stroke="#33211E" stroke-width="1.8"/><path d="M18.6 16.6l1.7 1.7 3.1-3.3" fill="none" stroke="#33211E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Works with <b>Claude</b> and <b>ChatGPT</b></span></a>
         <h1>One thing at a time.</h1>
         <p class="lead">We all get pulled into rabbit holes, in a world that's fighting for our attention. Diverse Universe doesn't fight them. It helps you plan your day, focus on one thing, and find your way back. For everyone, and built with ADHD and dyslexia in mind.</p>
         <div class="ctas"><a class="btn" href="https://app.diverseuniverse.org/?try=1&amp;source=site">Try it free</a></div>
         <p class="soon">No account or card needed to start. 14 days free, then from A$2.49 a month.</p>
         <p class="soon"><a href="l" style="display:inline-block;padding:10px 0;color:inherit;font-weight:700">Someone shared a list with you? Open it</a></p>
-        <div class="pills">
-          <a class="pill" href="#maxi"><img src="img/thumb-maxi.webp" alt="" width="34" height="34" />Meet Maxi</a>
-          <a class="pill" href="#why"><img src="img/thumb-chris.webp" alt="" width="34" height="34" />Why I made it</a>
-          <a class="pill" href="#devices"><span class="dot" aria-hidden="true"></span>On Google Play mid January</a>
+        <div class="stories">
+          <a class="story" href="#maxi"><span class="snap"><img src="img/thumb-maxi.webp" alt="" width="52" height="52" /></span><span class="st"><b>Meet Maxi</b><small>The real rabbit behind the app</small></span><span class="go" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M4 10h11M11 5.5l4.5 4.5-4.5 4.5" fill="none" stroke="#33211E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
+          <a class="story" href="#why"><span class="snap tilt"><img src="img/thumb-chris.webp" alt="" width="52" height="52" /></span><span class="st"><b>Why I made it</b><small>A note from Chris</small></span><span class="go" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M4 10h11M11 5.5l4.5 4.5-4.5 4.5" fill="none" stroke="#33211E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>
         </div>
+        <a class="soon-play" href="#devices"><span class="dot" aria-hidden="true"></span>Coming to Google Play mid January</a>
       </div>
       <div class="stage">
         <img class="peek" src="img/maxi.svg" alt="" width="904" height="791" />
