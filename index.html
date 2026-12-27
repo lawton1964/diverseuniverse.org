@@ -37,6 +37,25 @@
     .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; }
     .brand img { width: 46px; height: 46px; border-radius: 13px; }
     .top nav { display: flex; gap: 6px 20px; white-space: nowrap; }
+    .bar { position: sticky; top: 0; z-index: 50; background: var(--coral); transition: box-shadow .2s; }
+    .bar.up { box-shadow: 0 6px 20px rgba(51,33,30,0.12); }
+    .bar .top { padding-top: 12px; padding-bottom: 12px; }
+    .bar .brand { color: inherit; text-decoration: none; }
+    .top nav { align-items: center; }
+    .top nav a { display: inline-flex; align-items: center; min-height: 42px; }
+    .top nav .wide { display: none; }
+    .top nav .try { display: inline-flex; align-items: center; min-height: 42px; padding: 0 16px; border-radius: 12px; background: var(--ink); color: #fff; text-decoration: none; font-weight: 800; }
+    @media (min-width: 900px) { .top nav .wide { display: inline-flex; } .top nav { gap: 26px; } }
+    @media (max-width: 420px) { .top nav .try { padding: 0 12px; min-height: 40px; } }
+    html { scroll-padding-top: 80px; }
+    .glance { padding-block: 56px; background: #fff; }
+    .glance h2 { margin-bottom: 22px; }
+    .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .tiles a { display: flex; flex-direction: column; gap: 4px; padding: 16px; border-radius: 18px; background: var(--blush); color: inherit; text-decoration: none; line-height: 1.25; min-height: 96px; }
+    .tiles a b { font-size: 1.02rem; }
+    .tiles a span { font-size: 0.92rem; color: var(--ink2); }
+    .tiles a:hover, .tiles a:focus-visible { background: var(--coral); }
+    @media (min-width: 900px) { .tiles { grid-template-columns: repeat(4, 1fr); gap: 14px; } .tiles a { padding: 20px; } }
     .brand { white-space: nowrap; }
     @media (max-width: 420px) { .top .brand { gap: 9px; font-size: 1rem; } .top .brand img { width: 40px; height: 40px; } .top nav { gap: 14px; } .top nav a { font-size: 1rem; } }
     .top a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; text-underline-offset: 4px; }
@@ -183,9 +202,9 @@
 .final .card { margin-top: 110px; }
 </style>
 </head>
-<body>
+<body id="top">
+  <div class="bar"><div class="in top"><a class="brand" href="#top"><img src="icons/maxi-512.png" alt="" /> Diverse Universe</a><nav aria-label="Main"><a class="wide" href="#features">Features</a><a class="wide" href="#ai">AI</a><a class="wide" href="#pricing">Pricing</a><a href="https://app.diverseuniverse.org/?signin=1&amp;source=site">Sign in</a><a class="try" href="https://app.diverseuniverse.org/?try=1&amp;source=site">Try free</a></nav></div></div>
   <header>
-    <div class="in top"><div class="brand"><img src="icons/maxi-512.png" alt="" /> Diverse Universe</div><nav aria-label="Main"><a href="#pricing">Pricing</a><a href="https://app.diverseuniverse.org/?signin=1&amp;source=site">Sign in</a></nav></div>
     <div class="in hero">
       <div>
         <a class="ai-badge" href="#ai"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.2 5.6 5.8 2.2-5.8 2.2L12 18.1l-2.2-5.6-5.8-2.2 5.8-2.2z" fill="#FF8552"/><path d="M19 15.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z" fill="#FF8552"/></svg>Works with Claude and ChatGPT</a>
@@ -203,6 +222,39 @@
     </div>
   </header>
   <main>
+    <section class="glance" aria-label="Everything in Diverse Universe">
+      <div class="in">
+        <h2>Everything in one calm place.</h2>
+        <div class="tiles">
+          <a href="#features"><b>One thing at a time</b><span>Today shows one task. The rest waits.</span></a>
+          <a href="#features"><b>Brain dump</b><span>Type, talk or snap your notes.</span></a>
+          <a href="#maxi"><b>Rabbit holes</b><span>Climb out, no guilt.</span></a>
+          <a href="#calendar"><b>Calendar and invites</b><span>Term dates, BBQs, birthdays.</span></a>
+          <a href="#together"><b>Shared lists</b><span>Free for the other person.</span></a>
+          <a href="#ai"><b>Works with Claude and ChatGPT</b><span>Your assistant adds it for you.</span></a>
+          <a href="#themes"><b>Calm and easy to read</b><span>Colours and a dyslexia font.</span></a>
+          <a href="#pricing"><b>From A$2.49 a month</b><span>14 days free. No card.</span></a>
+        </div>
+      </div>
+    </section>
+
+    <section class="in" id="features">
+      <h2>What it does</h2>
+      <div class="three">
+        <div class="shot"><h3>Rabbit holes, on your terms</h3><p>Fell in by accident? Park it and climb out, no guilt. Want to explore? Set a timer and dive in on purpose.</p><div class="crop"><div class="phone"><img  src="img/rabbit-hole.webp" alt="Rabbit hole screen asking what pulled you in" width="590" height="1111" loading=lazy /></div></div></div>
+        <div class="shot"><h3>Brain dump</h3><p>Type, talk or snap a photo of your notes. It turns them into tasks. Photos and smarter sorting use AI, on the Everything plan.</p><div class="crop"><div class="phone"><img  src="img/brain-dump.webp" alt="Brain dump screen with a messy list typed in" width="590" height="1111" loading=lazy /></div></div></div>
+        <div class="shot"><h3>Focus timer</h3><p>Set your own length. An orange glow grows around the timer, so you can see how far you've come.</p><div class="crop"><div class="phone"><img  src="img/focus.webp" alt="Focus screen with an orange glow growing around the timer" width="590" height="1111" loading=lazy /></div></div></div>
+      </div>
+      <div class="more">
+        <div><h3>One thing at a time</h3><p>Today shows you one task. The rest can wait.</p></div>
+        <div><h3>Stuck? Get a first step</h3><p>Tap I'm stuck and it gives you one small thing to do first.</p></div>
+        <div><h3>Easy to read</h3><p>Simple or full layout, calm colours, and an easy-read or dyslexia font.</p></div>
+        <div id="calendar"><h3>Calendar and term dates</h3><p>See your month. Snap a photo of the school term dates and they go straight in. Links to Google and Apple calendars.</p></div>
+        <div><h3>Invites, without the group chat</h3><p>Plan a BBQ or birthday, share one link, and see who's coming and who's bringing what. Guests don't need the app.</p></div>
+        <div><h3>Gentle reminders</h3><p>A nudge when it matters, never a nag. You choose when, and you can snooze.</p></div>
+      </div>
+    </section>
+
     <section class="maxi" id="maxi">
       <div class="in mx">
         <div class="mx-text">
@@ -237,19 +289,7 @@
       </div>
     </section>
 
-    <section class="in">
-      <h2>What it does</h2>
-      <div class="three">
-        <div class="shot"><h3>Rabbit holes, on your terms</h3><p>Fell in by accident? Park it and climb out, no guilt. Want to explore? Set a timer and dive in on purpose.</p><div class="crop"><div class="phone"><img  src="img/rabbit-hole.webp" alt="Rabbit hole screen asking what pulled you in" width="590" height="1111" loading=lazy /></div></div></div>
-        <div class="shot"><h3>Brain dump</h3><p>Type, talk or snap a photo of your notes. It turns them into tasks. Photos and smarter sorting use AI, on the Everything plan.</p><div class="crop"><div class="phone"><img  src="img/brain-dump.webp" alt="Brain dump screen with a messy list typed in" width="590" height="1111" loading=lazy /></div></div></div>
-        <div class="shot"><h3>Focus timer</h3><p>Set your own length. An orange glow grows around the timer, so you can see how far you've come.</p><div class="crop"><div class="phone"><img  src="img/focus.webp" alt="Focus screen with an orange glow growing around the timer" width="590" height="1111" loading=lazy /></div></div></div>
-      </div>
-      <div class="more">
-        <div><h3>One thing at a time</h3><p>Today shows you one task. The rest can wait.</p></div>
-        <div><h3>Stuck? Get a first step</h3><p>Tap I'm stuck and it gives you one small thing to do first.</p></div>
-        <div><h3>Easy to read</h3><p>Simple or full layout, calm colours, and an easy-read or dyslexia font.</p></div>
-      </div>
-    </section>
+
 
     <!-- TESTER QUOTES GO HERE: real words from real people, with their OK. Leave out until there are at least two. -->
     <section class="together" id="together">
@@ -292,7 +332,7 @@
       </div>
     </section>
 
-    <section class="themes">
+    <section class="themes" id="themes">
       <div class="in">
         <div><h2>Pick colours that suit you.</h2><div class="sws" role="group" aria-label="Colour themes"><button type="button" data-t="coral" aria-pressed="true"><i style="background:#FFA898"></i>Soft coral</button><button type="button" data-t="sherbet" aria-pressed="false"><i style="background:linear-gradient(120deg,#FFBE8A,#FF9FB4 52%,#D5B4F2)"></i>Sherbet</button><button type="button" data-t="peachdawn" aria-pressed="false"><i style="background:linear-gradient(135deg,#FFD3B0,#FFB2C0)"></i>Peach dawn</button><button type="button" data-t="apricot" aria-pressed="false"><i style="background:linear-gradient(135deg,#FFCB95,#FFA77F)"></i>Apricot</button><button type="button" data-t="sunrise" aria-pressed="false"><i style="background:linear-gradient(180deg,#E9E2F2,#FBDDDD 48%,#FFE7CC)"></i>Sunrise</button><button type="button" data-t="cocoa" aria-pressed="false"><i style="background:#EBD8CA"></i>Milk and cocoa</button><button type="button" data-t="shell" aria-pressed="false"><i style="background:linear-gradient(135deg,#FBD3CF,#E0D0F0)"></i>Shell</button><button type="button" data-t="dusk" aria-pressed="false"><i style="background:linear-gradient(135deg,#2B2530 50%,#FFB39F 50%)"></i>Dusk</button><button type="button" data-t="moonstone" aria-pressed="false"><i style="background:linear-gradient(135deg,#FFFFFF,#CFD0DB)"></i>Moonstone</button></div></div>
         <div class="phone"><img id="theme-img" src="img/today-coral.webp" alt="The Today screen in the Soft coral theme" width="590" height="1111" loading=lazy /></div>
@@ -385,5 +425,6 @@
     if (ios && !/CriOS|FxiOS|EdgiOS/.test(ua)) document.querySelectorAll('.get-app').forEach(function (a) { a.href = 'https://app.diverseuniverse.org/apple'; });
   })();
 </script>
+  <script>(() => { const b = document.querySelector('.bar'); const f = () => b.classList.toggle('up', scrollY > 8); addEventListener('scroll', f, { passive: true }); f(); })();</script>
 </body>
 </html>
