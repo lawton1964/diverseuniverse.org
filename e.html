@@ -45,6 +45,9 @@
     .opts button.on { background: var(--ink); border-color: var(--ink); color: #FFFFFF; }
     input[type=text] { width: 100%; min-height: 50px; border-radius: 14px; border: 1.5px solid var(--line); padding: 0 14px; font-size: 1rem; outline: none; }
     input[type=text]:focus { border-color: var(--ink); }
+    input[type=email] { width: 100%; min-height: 50px; margin-top: 10px; border-radius: 14px; border: 1.5px solid var(--line); padding: 0 14px; font-size: 1rem; outline: none; }
+    input[type=email]:focus { border-color: var(--ink); }
+    .em-why { margin: 6px 2px 0; font-size: .88rem; }
     .go { min-height: 52px; border: 0; border-radius: 14px; background: var(--ink); color: #FFFFFF; font-weight: 800; font-size: 1rem; }
     .go:disabled { opacity: 0.5; }
     .bring { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; border: 1.5px solid var(--line); }
@@ -113,7 +116,7 @@
   var gid = hashGid || store('du_ev_gid_' + token);
   if (hashGid) store('du_ev_gid_' + token, hashGid);
   if (!/^[A-Za-z0-9_-]{12,40}$/.test(gid)) { var b = new Uint8Array(15); crypto.getRandomValues(b); gid = btoa(String.fromCharCode.apply(null, b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); store('du_ev_gid_' + token, gid); }
-  var myName = store('du_ev_name');
+  var myName = store('du_ev_name'), myEmail = store('du_ev_email');
   var lists = (function () { try { return JSON.parse(store('du_lists') || '[]'); } catch (e) { return []; } })();
   var UA = navigator.userAgent, isIOS = /iPhone|iPad|iPod/.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   // People who saved an invite before the app did this still open it from that icon
@@ -231,7 +234,7 @@
     h += '<section class="card"><h2><span class="num ' + (me ? 'done' : '') + '">1</span>Are you coming?</h2><div class="opts" role="radiogroup" aria-label="Are you coming?">' +
       [['going', 'Yes'], ['maybe', 'Maybe'], ['no', 'Can’t']].map(function (o) { return '<button type="button" role="radio" aria-checked="' + (status === o[0]) + '" class="' + (status === o[0] ? 'on' : '') + '" data-st="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>' +
       (ev.approve && !me && !invName ? '<p class="note">' + esc(host) + ' approves new guests, so your reply waits for their OK.</p>' : '') +
-      (!me || pick ? '<input type="text" id="nm" maxlength="40" autocomplete="given-name" placeholder="Your name, so ' + esc(host) + ' knows" value="' + esc(me ? me.name : invName || myName) + '" /><button type="button" class="go" data-go>' + (me ? 'Update my reply' : 'Send my reply') + '</button>' : '<p class="note">Thanks, ' + esc(me.name) + '. ' + (waiting ? '' : me.status === 'going' ? 'See you there!' : me.status === 'maybe' ? 'Let ' + esc(host) + ' know when you’re sure.' : 'Sorry you can’t make it.') + ' Tap above to change it.</p>' + (waiting ? '<p class="note wait">Waiting for ' + esc(host) + ' to approve you. You can pick something to bring and chat once you’re in.</p>' : '')) +
+      (!me || pick ? '<input type="text" id="nm" maxlength="40" autocomplete="given-name" placeholder="Your name, so ' + esc(host) + ' knows" value="' + esc(me ? me.name : invName || myName) + '" />' + (me && me.has_email ? '' : '<input type="email" id="em" maxlength="120" autocomplete="email" inputmode="email" placeholder="Your email' + (ev.need_email ? '' : ' (optional)') + '" value="' + esc(myEmail) + '" /><p class="note em-why">' + (ev.need_email ? esc(host) + ' asks guests for an email. It ties this invite to you, so it shows up in your Diverse Universe app.' : 'Add it and this invite shows up in your Diverse Universe app, with any others.') + ' ' + esc(host) + ' won’t see it.</p>') + '<button type="button" class="go" data-go>' + (me ? 'Update my reply' : 'Send my reply') + '</button>' : '<p class="note">Thanks, ' + esc(me.name) + '. ' + (waiting ? '' : me.status === 'going' ? 'See you there!' : me.status === 'maybe' ? 'Let ' + esc(host) + ' know when you’re sure.' : 'Sorry you can’t make it.') + ' Tap above to change it.</p>' + (waiting ? '<p class="note wait">Waiting for ' + esc(host) + ' to approve you. You can pick something to bring and chat once you’re in.</p>' : '')) +
       '</section>';
     h += keepCard();
     // Step 3: something to bring
@@ -266,7 +269,7 @@
   function op(o, done) {
     if (busy) return; busy = true;
     call({ action: 'ev_guest_op', op: o }).then(function () { if (done) done(); render(); join(); })
-      .catch(function (e) { render(); toast(ev && ev.link_shut && !ev.me ? 'This invite link has closed' : e.status === 409 ? 'Someone just took that one. Pick another' : 'Couldn’t save that. Check your connection'); })
+      .catch(function (e) { render(); toast(ev && ev.link_shut && !ev.me ? 'This invite link has closed' : e.message === 'need_email' ? 'Add your email to reply' : e.status === 409 && o.type !== 'reply' ? 'Someone just took that one. Pick another' : 'Couldn’t save that. Check your connection'); })
       .then(function () { busy = false; });
   }
   app.addEventListener('click', function (e) {
@@ -291,8 +294,10 @@
       var nm = (document.getElementById('nm').value || '').trim();
       if (!pick && (!ev.me || ev.me.status === 'invited')) { toast('Pick Yes, Maybe or Can’t first'); return; }
       if (!nm) { toast('Add your name'); document.getElementById('nm').focus(); return; }
-      store('du_ev_name', nm); myName = nm;
-      op({ type: 'reply', status: pick || ev.me.status, name: nm }, function () { pick = ''; toast(ev.me && ev.me.wait === 'wait' ? 'Sent. Waiting for ' + (ev.host_name || 'your host') + '’s OK' : 'Thanks, ' + nm + '. ' + ((ev.bring || []).some(function (x) { return !x.taken && !x.mine; }) && ev.me && ev.me.status !== 'no' ? 'Now pick something to bring' : 'Reply sent')); });
+      var emEl = document.getElementById('em'), em = emEl ? emEl.value.trim() : '';
+      if (emEl && (em || ev.need_email) && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)) { toast(em ? 'Check your email address' : 'Add your email to reply'); emEl.focus(); return; }
+      store('du_ev_name', nm); myName = nm; if (em) { store('du_ev_email', em); myEmail = em; }
+      op({ type: 'reply', status: pick || ev.me.status, name: nm, email: em || undefined }, function () { pick = ''; toast(ev.me && ev.me.wait === 'wait' ? 'Sent. Waiting for ' + (ev.host_name || 'your host') + '’s OK' : 'Thanks, ' + nm + '. ' + ((ev.bring || []).some(function (x) { return !x.taken && !x.mine; }) && ev.me && ev.me.status !== 'no' ? 'Now pick something to bring' : 'Reply sent')); });
       return;
     }
     var cl = t.closest('[data-claim]');
