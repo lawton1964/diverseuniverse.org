@@ -70,6 +70,9 @@
     .themes .phone { width: min(310px, 80vw); margin: 0 auto; }
 
     .pill { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; margin-top: 18px; padding: 8px 20px 8px 16px; border-radius: 999px; background: #fff; font-weight: 700; font-size: 1rem; line-height: 1.25; text-decoration: none; }
+    .ai-badge { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; margin-bottom: 18px; padding: 6px 16px 6px 12px; border-radius: 999px; background: #fff; border: 1.5px solid rgba(51,33,30,0.12); color: inherit; font-weight: 800; font-size: 0.95rem; line-height: 1.2; text-decoration: none; box-shadow: 0 6px 18px rgba(51,33,30,0.08); }
+    .ai-badge svg { flex: none; width: 20px; height: 20px; }
+    .ai-badge:hover { text-decoration: underline; text-underline-offset: 4px; }
     .pill:hover { text-decoration: underline; text-underline-offset: 4px; }
     .pill .dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #FF8552; }
     .together .in { display: grid; gap: 40px; align-items: center; }
@@ -185,6 +188,7 @@
     <div class="in top"><div class="brand"><img src="icons/maxi-512.png" alt="" /> Diverse Universe</div><nav aria-label="Main"><a href="#pricing">Pricing</a><a href="https://app.diverseuniverse.org/?signin=1&amp;source=site">Sign in</a></nav></div>
     <div class="in hero">
       <div>
+        <a class="ai-badge" href="#ai"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.2 5.6 5.8 2.2-5.8 2.2L12 18.1l-2.2-5.6-5.8-2.2 5.8-2.2z" fill="#FF8552"/><path d="M19 15.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z" fill="#FF8552"/></svg>Works with Claude and ChatGPT</a>
         <h1>One thing at a time.</h1>
         <p class="lead">We all get pulled into rabbit holes, in a world that's fighting for our attention. Diverse Universe doesn't fight them. It helps you plan your day, focus on one thing, and find your way back. For everyone, and built with ADHD and dyslexia in mind.</p>
         <div class="ctas"><a class="btn" href="https://app.diverseuniverse.org/?try=1&amp;source=site">Try it free</a></div>
