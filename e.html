@@ -111,12 +111,9 @@
   if (!/^[A-Za-z0-9_-]{12,40}$/.test(gid)) { var b = new Uint8Array(15); crypto.getRandomValues(b); gid = btoa(String.fromCharCode.apply(null, b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); store('du_ev_gid_' + token, gid); }
   var myName = store('du_ev_name');
   var lists = (function () { try { return JSON.parse(store('du_lists') || '[]'); } catch (e) { return []; } })();
-  var UA = navigator.userAgent, isIOS = /iPhone|iPad|iPod/.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), isAndroid = /Android/.test(UA);
-  var inApp = /FBAN|FBAV|Instagram|Line\/|MicroMessenger|Snapchat|; wv\)/.test(UA);
-  if (!isIOS) { var mf = document.createElement('link'); mf.rel = 'manifest'; mf.href = '/e.webmanifest'; document.head.appendChild(mf); }
-  var installPrompt = null;
-  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); installPrompt = e; if (ev) render(); });
-  window.addEventListener('appinstalled', function () { installPrompt = null; store('du_ev_installed', '1'); toast('Added. Open it from your home screen'); if (ev) render(); });
+  var UA = navigator.userAgent, isIOS = /iPhone|iPad|iPod/.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  // People who saved an invite before the app did this still open it from that icon
+  if (!isIOS && window.matchMedia('(display-mode: standalone)').matches) { var mf = document.createElement('link'); mf.rel = 'manifest'; mf.href = '/e.webmanifest'; document.head.appendChild(mf); }
   var saved = function () { return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; };
   // Remember this invite on this phone, so the shared-with-you page (and its home screen icon) lists it too
   function remember() {
@@ -128,13 +125,23 @@
     } catch (e) {}
   }
   function personalUrl() { return location.origin + '/e#' + token + '~' + gid; }
-  function saveSteps() {
-    if (inApp) return ['Tap <b>&#8942;</b> or <b>•••</b> at the top, then <b>Open in browser</b>.', 'In the browser, tap <b>Keep this invite</b> again.'];
-    if (isIOS) return [/CriOS/.test(UA) ? 'Tap <b>Share</b> (the square with an arrow) in the address bar.' : 'Tap <b>Share</b> (the square with an arrow) at the bottom. If you can’t see it, tap <b>•••</b> first.', 'Scroll down and tap <b>Add to Home Screen</b>.', 'Tap <b>Add</b>. The invite opens from the new icon, with your reply.'];
-    if (isAndroid) return /SamsungBrowser/.test(UA) ? ['Tap <b>&#8801;</b> at the bottom right.', 'Tap <b>Add page to</b>, then <b>Home screen</b>.', 'Tap <b>Add</b>.'] : ['Tap <b>&#8942;</b> at the top right.', 'Tap <b>Add to Home screen</b>.', 'Tap <b>Add</b>.'];
-    return ['Press <b>' + (/Mac/.test(UA) ? '⌘' : 'Ctrl') + ' + D</b> to bookmark it.', 'Click <b>Done</b>. Open it any time from your bookmarks.'];
+  // Inside the Diverse Universe app the invite is already saved, so it skips the "get the app" parts
+  var framed = window.top !== window.self;
+  var appUrl = function () { return 'https://app.diverseuniverse.org/?guest=1&inv=' + token + '~' + gid; };
+  // A phone that already opens shared lists proves who this is, so the invite joins them by itself
+  var linked = false, joining = false, joinTry = '';
+  function listKeys() {
+    var ks = lists.map(function (x) { return x && x.t ? store('du_list_key:' + x.t) : ''; }).filter(Boolean);
+    return ks.filter(function (k, i) { return ks.indexOf(k) === i; }).slice(0, 20);
   }
-  var saveOpen = false;
+  function join() {
+    var ks = listKeys(), at = gid + (ev && ev.me ? ev.me.status !== 'invited' : ''); if (framed || !ks.length || linked || joining || joinTry === at) return;
+    joining = true; joinTry = at;
+    call({ action: 'ev_join', keys: ks }).then(function (d) {
+      if (d.gid && d.gid !== gid) { gid = d.gid; store('du_ev_gid_' + token, gid); al = null; alAsked = false; if (hashParts[1]) try { history.replaceState(null, '', '/e#' + token + '~' + gid); } catch (e) {} }
+      linked = !!d.linked; render();
+    }).catch(function () {}).then(function () { joining = false; });
+  }
   /* Notifications for this invite */
   var canPush = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
   var al = null, alAsked = false, alBusy = false, alMsg = '';
@@ -162,24 +169,18 @@
     var host = esc(ev.host_name || 'your host');
     var say = alMsg ? '<p class="note"><b>' + esc(alMsg) + '</b></p>' : '';
     if (al.on) return '<div class="al">' + say + '<p class="note">🔔 Notifications are on for this phone. You’ll hear when ' + host + ' or a guest posts, or the plan changes.</p><button type="button" class="linkish" data-al="off">Turn off</button></div>';
-    if (isIOS && !saved()) return '<div class="al"><p class="note">🔔 <b>Want a heads-up when something changes?</b> Add this invite to your home screen, open it from the new icon, and turn on notifications there.</p></div>';
+    if (isIOS && !saved()) return '<div class="al"><p class="note">🔔 <b>Want a heads-up when something changes?</b> ' + (linked ? 'Open it from your shared list icon and turn on notifications there.' : 'Notifications come with the free app.') + '</p></div>';
     if (!canPush) return '';
     return '<div class="al">' + say + '<p class="note">🔔 <b>Want a heads-up when something changes?</b> Messages from ' + host + ', a new time or place, or if it’s off.</p><button type="button" class="go ghost" data-al="on"' + (alBusy ? ' disabled' : '') + '>Turn on notifications</button></div>';
   }
   function keepCard() {
-    if (!ev.me || ev.me.status === 'invited' || ev.me.wait === 'no') return '';
+    if (!ev.me || ev.me.status === 'invited' || ev.me.wait === 'no' || framed) return '';
     alLoad();
     if (saved()) { var a = alertHtml(); return a ? '<section class="card keep"><h2>Stay in the loop</h2>' + a + '</section>' : ''; }
-    var hasLists = lists.length > 0, hubSaved = store('du_list_saved') === '1';
-    var h = '<section class="card keep"><h2>Keep this invite handy</h2>';
-    if (hasLists && hubSaved) h += '<p class="note">It’s on your <b>Shared with you</b> page now, with your lists. Open it from the same home screen icon.</p><a class="go ghost" href="/l">Open Shared with you</a>';
-    else {
-      h += '<p class="note">' + (hasLists ? 'It’s on your <b>Shared with you</b> page too, with your lists. ' : '') + 'Save it so you can check who’s bringing what, or chat, without hunting for the link.</p>' +
-        '<div class="keep-btns"><button type="button" class="go" data-keep="home">' + (installPrompt ? 'Add to home screen (one tap)' : isIOS || isAndroid ? 'Add to home screen' : 'Bookmark it') + '</button>' + (ev.on_date ? '<button type="button" class="go ghost" data-keep="cal">Add to calendar</button>' : '') + '</div>' +
-        (saveOpen ? '<ol class="steps">' + saveSteps().map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ol>' : '') +
-        (hasLists ? '<a class="linkish" href="/l">See your shared lists</a>' : '');
-    }
-    return h + alertHtml() + '</section>';
+    var cal = ev.on_date ? '<button type="button" class="go ghost" data-keep="cal">Add to calendar</button>' : '';
+    if (linked) return '<section class="card keep"><h2>It’s with your shared lists</h2><p class="note">This invite is on your <b>Shared with you</b> page now. If you’ve saved that page to your phone, it’s in the icon you already have. Nothing else to do.</p><div class="keep-btns"><a class="go" href="/l">Open Shared with you</a>' + cal + '</div>' + alertHtml() + '</section>';
+    return '<section class="card keep"><h2>Keep this invite handy</h2><p class="note">In the free app, this invite and anything else people share with you stay in one place. The next ones turn up by themselves. No trial and no card.</p>' +
+      '<div class="keep-btns"><a class="go" href="' + esc(appUrl()) + '">Get the free app</a>' + cal + '</div><p class="note">Already have it? Tap the same button and sign in.</p>' + alertHtml() + '</section>';
   }
   // A calendar file for the day. "1pm", "1:30 pm" or "13:00" become a 2 hour slot; anything else is all day
   function icsFile() {
@@ -211,7 +212,7 @@
     document.title = ev.name ? ev.name + ' · invite' : 'You’re invited';
     remember();
     var status = me ? me.status : pick;
-    var h = BRAND + '<section class="hero">' + EARS + '<small>' + esc(host) + ' invited you' + (invName ? ', ' + esc(invName) : '') + '</small><h1>' + esc(ev.name) + '</h1>' +
+    var h = (framed ? '' : saved() && lists.length ? '<a class="linkish" href="/l">‹ Shared with you</a>' : BRAND) + '<section class="hero">' + EARS + '<small>' + esc(host) + ' invited you' + (invName ? ', ' + esc(invName) : '') + '</small><h1>' + esc(ev.name) + '</h1>' +
       (when() || ev.at_time ? '<p>' + esc([when(), ev.at_time].filter(Boolean).join(' · ')) + '</p>' : '') +
       (ev.place ? '<div class="row">' + esc(ev.place) + '</div>' : '') +
       '<div class="stats"><span>' + (c.going || 0) + ' going</span>' + (c.maybe ? '<span>' + c.maybe + ' maybe</span>' : '') + (c.open ? '<span>' + c.open + ' still to bring</span>' : '') + '</div></section>';
@@ -245,16 +246,16 @@
     Object.keys(keep).forEach(function (id) { var i = document.getElementById(id); if (i && id !== 'nm') i.value = keep[id]; else if (i && keep[id]) i.value = keep[id]; });
     if (focusId) { var f = document.getElementById(focusId); if (f) f.focus(); }
   }
-  function tryBox() { return '<section class="try"><b>Planning your own get-together?</b><span>Diverse Universe keeps events, lists and who’s bringing what in one calm app.</span><a href="https://diverseuniverse.org/" target="_blank" rel="noopener">Try Diverse Universe free</a></section>'; }
+  function tryBox() { return framed ? '' : '<section class="try"><b>Planning your own get-together?</b><span>Diverse Universe keeps events, lists and who’s bringing what in one calm app.</span><a href="https://diverseuniverse.org/" target="_blank" rel="noopener">Try Diverse Universe free</a></section>'; }
   function load(quiet) {
-    return call({ action: 'ev_get' }).then(render).catch(function (e) {
+    return call({ action: 'ev_get' }).then(render).then(join).catch(function (e) {
       if (quiet) return;
       app.innerHTML = BRAND + '<section class="card"><h2>' + (e.status === 404 ? 'This invite isn’t here any more' : 'Couldn’t load the invite') + '</h2><p class="note">' + (e.status === 404 ? 'The host may have deleted it. Ask them for a new link.' : 'Check your connection and try again.') + '</p>' + (e.status === 404 ? '' : '<button type="button" class="go" data-retry>Try again</button>') + '</section>';
     });
   }
   function op(o, done) {
     if (busy) return; busy = true;
-    call({ action: 'ev_guest_op', op: o }).then(function () { if (done) done(); render(); })
+    call({ action: 'ev_guest_op', op: o }).then(function () { if (done) done(); render(); join(); })
       .catch(function (e) { render(); toast(ev && ev.link_shut && !ev.me ? 'This invite link has closed' : e.status === 409 ? 'Someone just took that one. Pick another' : 'Couldn’t save that. Check your connection'); })
       .then(function () { busy = false; });
   }
@@ -269,11 +270,6 @@
         a.href = url; a.download = (ev.name || 'invite').replace(/[^A-Za-z0-9 _-]/g, '').trim().slice(0, 40) + '.ics'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
         return;
       }
-      // The saved icon starts with nothing stored on iPhone, so the address carries this phone's reply id
-      try { history.replaceState(null, '', '/e#' + token + '~' + gid); } catch (e) {}
-      if (installPrompt) { var pr = installPrompt; installPrompt = null; pr.prompt(); pr.userChoice.then(function (c) { if (!c || c.outcome !== 'accepted') { saveOpen = true; } render(); }).catch(function () { render(); }); return; }
-      saveOpen = true; render(); var k = document.querySelector('.keep'); if (k) k.scrollIntoView({ block: 'start', behavior: 'smooth' });
-      return;
     }
     var st = t.closest('[data-st]');
     if (st) {
