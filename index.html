@@ -73,6 +73,7 @@
     .three { display: grid; gap: 18px; margin-top: 36px; }
     .shot { background: var(--blush); border-radius: 28px; padding: 30px 26px 0; overflow: hidden; display: flex; flex-direction: column; }
     .shot:nth-child(2) { background: var(--coral); }
+    .three + .three { margin-top: 20px; }
     .shot h3, .more h3 { font-size: 1.5rem; letter-spacing: -0.02em; line-height: 1.15; }
     .shot p { margin: 8px 0 26px; }
     .shot .crop { height: 390px; margin-top: auto; }
@@ -242,7 +243,7 @@
       </div>
       <div class="stage">
         <img class="peek" src="img/maxi.svg" alt="" width="904" height="791" />
-        <div class="crop"><div class="phone"><img  src="img/today-coral.webp" alt="The Today screen of Diverse Universe, showing one task, Write the party invite, with a Begin button" width="590" height="1111" /></div></div>
+        <div class="crop"><div class="phone"><img  src="img/today-sunrise.webp" alt="The Today screen of Diverse Universe, showing one task, Write the party invite, with a Begin button" width="590" height="1111" /></div></div>
       </div>
     </div>
   </header>
@@ -254,7 +255,7 @@
           <a href="#features"><b>One thing at a time</b><span>Today shows one task. The rest waits.</span></a>
           <a href="#features"><b>Brain dump</b><span>Type, talk or snap your notes.</span></a>
           <a href="#maxi"><b>Rabbit holes</b><span>Climb out, no guilt.</span></a>
-          <a href="#calendar"><b>Calendar and invites</b><span>Term dates, BBQs, birthdays.</span></a>
+          <a href="#features"><b>Plans and invites</b><span>Term dates, BBQs, birthdays.</span></a>
           <a href="#together"><b>Shared lists</b><span>Free for the other person.</span></a>
           <a href="#ai"><b>Works with Claude and ChatGPT</b><span>Your assistant adds it for you.</span></a>
           <a href="#themes"><b>Calm and easy to read</b><span>Colours and a dyslexia font.</span></a>
@@ -269,6 +270,11 @@
         <div class="shot"><h3>Rabbit holes, on your terms</h3><p>Fell in by accident? Park it and climb out, no guilt. Want to explore? Set a timer and dive in on purpose.</p><div class="crop"><div class="phone"><img  src="img/rabbit-hole.webp" alt="Rabbit hole screen asking what pulled you in" width="590" height="1111" loading=lazy /></div></div></div>
         <div class="shot"><h3>Brain dump</h3><p>Type, talk or snap a photo of your notes. It turns them into tasks. Photos and smarter sorting use AI, on the Everything plan.</p><div class="crop"><div class="phone"><img  src="img/brain-dump.webp" alt="Brain dump screen with a messy list typed in" width="590" height="1111" loading=lazy /></div></div></div>
         <div class="shot"><h3>Focus timer</h3><p>Set your own length. An orange glow grows around the timer, so you can see how far you've come.</p><div class="crop"><div class="phone"><img  src="img/focus.webp" alt="Focus screen with an orange glow growing around the timer" width="590" height="1111" loading=lazy /></div></div></div>
+      </div>
+      <div class="three">
+        <div class="shot"><h3>Plans, all in one spot</h3><p>Bills, appointments, birthdays, invites and projects. Type “Dentist Tuesday 9:30am” and it works out the rest.</p><div class="crop"><div class="phone"><img src="img/plans.webp" alt="Plans screen with the week across the top, an invite to answer and the next appointment" width="590" height="1111" loading="lazy" /></div></div></div>
+        <div class="shot"><h3>Tasks that don't pile up</h3><p>See today first. The rest folds away until you want it, and nothing shouts that it's late.</p><div class="crop"><div class="phone"><img src="img/tasks.webp" alt="Tasks screen with My tasks and Shared at the top and a short list for today" width="590" height="1111" loading="lazy" /></div></div></div>
+        <div class="shot"><h3>How you're going</h3><p>One tap for your mood. Your week of mood, sleep and wins sits on one page.</p><div class="crop"><div class="phone"><img src="img/me.webp" alt="Me screen with a week of mood faces, sleep bars and wins" width="590" height="1111" loading="lazy" /></div></div></div>
       </div>
       <div class="more">
         <div><h3>One thing at a time</h3><p>Today shows you one task. The rest can wait.</p></div>
@@ -325,11 +331,11 @@
           <ul>
             <li><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="13" fill="#FFA898"/><path d="M7.5 13.5l4 4 7.500-8.500" fill="none" stroke="#33211E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>You both add things and tick them off.</span></li>
             <li><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="13" fill="#FFA898"/><path d="M7.5 13.5l4 4 7.500-8.500" fill="none" stroke="#33211E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>See who's doing what, and what's due when.</span></li>
-            <li><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="13" fill="#FFA898"/><path d="M7.5 13.5l4 4 7.500-8.500" fill="none" stroke="#33211E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Watch the wheel fill as you both get through it.</span></li>
+            <li><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="13" fill="#FFA898"/><path d="M7.5 13.5l4 4 7.500-8.500" fill="none" stroke="#33211E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Send a High paw when they finish something. One tap, no fuss.</span></li>
             <li><svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="13" fill="#FFA898"/><path d="M7.5 13.5l4 4 7.500-8.500" fill="none" stroke="#33211E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Only they can open it, with a code sent to their email.</span></li>
           </ul>
         </div>
-        <div class="phone"><img src="img/shared-list.webp" alt="A shared list called Home with Eliza, with 1 of 4 done and a button to start a 45 minute focus" width="590" height="1111" loading="lazy" /></div>
+        <div class="phone"><img src="img/shared-lists.webp" alt="Shared lists called Home and Groceries, with a High paw button because Sam finished booking the plumber" width="590" height="1111" loading="lazy" /></div>
       </div>
     </section>
 
@@ -359,8 +365,8 @@
 
     <section class="themes" id="themes">
       <div class="in">
-        <div><h2>Pick colours that suit you.</h2><div class="sws" role="group" aria-label="Colour themes"><button type="button" data-t="coral" aria-pressed="true"><i style="background:#FFA898"></i>Soft coral</button><button type="button" data-t="sherbet" aria-pressed="false"><i style="background:linear-gradient(120deg,#FFBE8A,#FF9FB4 52%,#D5B4F2)"></i>Sherbet</button><button type="button" data-t="peachdawn" aria-pressed="false"><i style="background:linear-gradient(135deg,#FFD3B0,#FFB2C0)"></i>Peach dawn</button><button type="button" data-t="apricot" aria-pressed="false"><i style="background:linear-gradient(135deg,#FFCB95,#FFA77F)"></i>Apricot</button><button type="button" data-t="sunrise" aria-pressed="false"><i style="background:linear-gradient(180deg,#E9E2F2,#FBDDDD 48%,#FFE7CC)"></i>Sunrise</button><button type="button" data-t="cocoa" aria-pressed="false"><i style="background:#EBD8CA"></i>Milk and cocoa</button><button type="button" data-t="shell" aria-pressed="false"><i style="background:linear-gradient(135deg,#FBD3CF,#E0D0F0)"></i>Shell</button><button type="button" data-t="dusk" aria-pressed="false"><i style="background:linear-gradient(135deg,#2B2530 50%,#FFB39F 50%)"></i>Dusk</button><button type="button" data-t="moonstone" aria-pressed="false"><i style="background:linear-gradient(135deg,#FFFFFF,#CFD0DB)"></i>Moonstone</button></div></div>
-        <div class="phone"><img id="theme-img" src="img/today-coral.webp" alt="The Today screen in the Soft coral theme" width="590" height="1111" loading=lazy /></div>
+        <div><h2>Pick colours that suit you.</h2><div class="sws" role="group" aria-label="Colour themes"><button type="button" data-t="coral" aria-pressed="false"><i style="background:#FFA898"></i>Soft coral</button><button type="button" data-t="sherbet" aria-pressed="false"><i style="background:linear-gradient(120deg,#FFBE8A,#FF9FB4 52%,#D5B4F2)"></i>Sherbet</button><button type="button" data-t="peachdawn" aria-pressed="false"><i style="background:linear-gradient(135deg,#FFD3B0,#FFB2C0)"></i>Peach dawn</button><button type="button" data-t="apricot" aria-pressed="false"><i style="background:linear-gradient(135deg,#FFCB95,#FFA77F)"></i>Apricot</button><button type="button" data-t="sunrise" aria-pressed="true"><i style="background:linear-gradient(180deg,#E9E2F2,#FBDDDD 48%,#FFE7CC)"></i>Sunrise</button><button type="button" data-t="cocoa" aria-pressed="false"><i style="background:#EBD8CA"></i>Milk and cocoa</button><button type="button" data-t="shell" aria-pressed="false"><i style="background:linear-gradient(135deg,#FBD3CF,#E0D0F0)"></i>Shell</button><button type="button" data-t="dusk" aria-pressed="false"><i style="background:linear-gradient(135deg,#2B2530 50%,#FFB39F 50%)"></i>Dusk</button><button type="button" data-t="moonstone" aria-pressed="false"><i style="background:linear-gradient(135deg,#FFFFFF,#CFD0DB)"></i>Moonstone</button></div></div>
+        <div class="phone"><img id="theme-img" src="img/today-sunrise.webp" alt="The Today screen in the Sunrise theme" width="590" height="1111" loading=lazy /></div>
       </div>
     </section>
 
