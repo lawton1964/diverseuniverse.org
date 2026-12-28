@@ -660,7 +660,7 @@
       '<div class="hero">' + EARS + '<h1>' + esc(list.name) + '</h1><p>' + (solo ? 'From ' + fromN + '. ' + open + ' to do' : proj ? 'Shared by ' + fromN + '. ' + (items.length ? doneN + ' of ' + items.length + ' steps done' : 'No steps yet') : 'Shared by ' + fromN + '. ' + open + ' to do') + (meN && !solo ? ', ' + meN + ' yours' : '') + '.</p>' +
       (proj ? '<div class="pb"><i style="width:' + (items.length ? Math.round(doneN / items.length * 100) : 0) + '%"></i></div>' : '') +
       '<span class="live"><i aria-hidden="true"></i>Updated ' + esc(ago(list.updated_at)) + '</span></div>';
-    html += invitesHtml(true) + saveCardHtml();
+    html += pawRow(items, fromN) + invitesHtml(true) + saveCardHtml();
     if (!solo) html += '<div class="filters" role="group" aria-label="Show">' +
       [['all', (proj ? 'To go ' : 'To do ') + open], ['mine', 'Mine ' + meN], ['rest', 'Others']].map(function (f) { return '<button data-f="' + f[0] + '" aria-pressed="' + (filter === f[0]) + '">' + f[1] + '</button>'; }).join('') +
       '<button class="sort" data-sort aria-label="Sorted ' + (sort === 'date' ? 'by date' : 'as added') + '. Tap to change">↕ ' + (sort === 'date' ? 'Date' : 'Added') + '</button></div>';
@@ -674,7 +674,7 @@
     var notes = (list.notes || []).slice(-8);
     html += '<div class="card"><h2 class="rph">Messages<button type="button" class="mini" data-rep-list>Report a problem</button></h2>' + (notes.length ? '<div class="notes">' + notes.map(function (n) {
       var it = n.item_id && items.find(function (x) { return x.id === n.item_id; });
-      return '<div class="note' + (n.by === 'them' ? ' mine' : '') + '"><b>' + (n.by === 'them' ? 'You' : fromN) + (it ? ' · ' + esc(it.text) : n.about ? ' · ' + esc(n.about) : '') + ' · ' + esc(ago(n.at)) + '</b><p>' + esc(n.text) + '</p></div>';
+      return '<div class="note' + (n.by === 'them' ? ' mine' : '') + '"><b>' + (n.by === 'them' ? 'You' : fromN) + (it ? ' · ' + esc(it.text) : n.about ? ' · ' + esc(n.about) : '') + ' · ' + esc(ago(n.at)) + '</b><p>' + pawText(n.text) + '</p></div>';
     }).join('') + '</div>' : '<p style="margin:0;color:var(--muted)">Send ' + fromN + ' a message' + (solo ? '. Only ' + fromN + ' sees it' : ' about ' + (proj ? 'this project' : 'the list')) + '.</p>') +
       '<form class="field" id="note-form"><label for="note-in" class="hidden">Message</label><input id="note-in" type="text" maxlength="600" placeholder="Message ' + fromN + '" autocomplete="off" /><button class="btn alt" type="submit">Send</button></form><div id="al-box" class="alb' + (al ? '' : ' hidden') + '">' + alHtml() + '</div></div>';
     var keepFocus = document.activeElement && document.activeElement.id;
@@ -701,6 +701,23 @@
     if (first) window.scrollTo(0, 0);
   }
   document.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-rep-list]'); if (!b || !window.duReport) return; window.duReport({ kind: 'list', ref: typeof token !== 'undefined' ? token : '', about: '', block: 'You can also ask them to stop sharing, or ignore the list.', done: function (m) { try { toast(m); } catch (x) { alert(m); } } }); });
+  // High paw: one tap thanks when they finish something. It goes to them as a message on this list
+  var PAW = 'High paw! ', PAW_ICO = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="currentColor" style="vertical-align:-4px"><ellipse cx="12" cy="16" rx="5" ry="4.300"/><ellipse cx="5.500" cy="10.500" rx="2" ry="2.600"/><ellipse cx="9.700" cy="6.500" rx="2" ry="2.700"/><ellipse cx="14.300" cy="6.500" rx="2" ry="2.700"/><ellipse cx="18.500" cy="10.500" rx="2" ry="2.600"/></svg>';
+  function pawText(t) { t = String(t || ''); return t.indexOf(PAW) === 0 ? '<b style="display:inline;font-size:inherit">' + PAW_ICO + ' High paw!</b> ' + esc(t.slice(PAW.length)) : esc(t); }
+  function pawSeen() { try { return JSON.parse(localStorage.getItem('du_paws_l') || '[]'); } catch (e) { return []; } }
+  function pawSave(k) { try { localStorage.setItem('du_paws_l', JSON.stringify(pawSeen().concat(k).slice(-200))); } catch (e) {} }
+  function pawRow(items, fromN) {
+    if (Date.now() - new Date(list.updated_at).getTime() > 2 * 864e5) return '';
+    var had = pawSeen(), i = items.filter(function (x) { return x.done && x.doneBy === 'me' && had.indexOf(token + x.id) < 0; }).slice(-1)[0];
+    return i ? '<div class="card" style="display:flex;align-items:center;gap:8px;padding:10px 8px 10px 16px"><span style="flex:1;min-width:0;overflow-wrap:anywhere"><b>' + fromN + '</b> finished ' + esc(i.text) + '</span><button type="button" class="btn" style="width:auto;margin:0;padding:0 14px;min-height:44px;white-space:nowrap" data-paw="' + esc(i.id) + '">' + PAW_ICO + ' High paw</button><button type="button" class="linkbtn" data-paw-x="' + esc(i.id) + '" aria-label="Hide this" style="padding:10px">×</button></div>' : '';
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-paw], [data-paw-x]'); if (!b || !list) return;
+    var id = b.getAttribute('data-paw') || b.getAttribute('data-paw-x'), i = list.items.find(function (x) { return x.id === id; });
+    if (!i) return;
+    if (b.hasAttribute('data-paw-x')) { pawSave(token + id); render(); return; }
+    b.disabled = true; pawSave(token + id); op({ type: 'note', text: PAW + i.text }).then(function (ok) { if (ok) flash('High paw sent'); });
+  });
   function op(o) {
     var tok = token;
     return call({ action: 'list_guest_op', op: o }).then(function (d) {
