@@ -112,6 +112,8 @@
   var ev = null, pick = '', busy = false;
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k) || ''; localStorage.setItem(k, v); } catch (e) { return ''; } }
+  // The "stop event emails" link at the bottom of an invite email
+  var stopAsk = !!hashGid && hashParts[2] === 'stop';
   // Each phone gets its own private id for this event, so a reply can be changed later
   var gid = hashGid || store('du_ev_gid_' + token);
   if (hashGid) store('du_ev_gid_' + token, hashGid);
@@ -260,7 +262,20 @@
     if (focusId) { var f = document.getElementById(focusId); if (f) f.focus(); }
   }
   function tryBox() { return framed ? '' : '<section class="try"><b>Planning your own get-together?</b><span>Diverse Universe keeps events, lists and who’s bringing what in one calm app.</span><a href="https://diverseuniverse.org/" target="_blank" rel="noopener">Try Diverse Universe free</a></section>'; }
+  function showStop(state) {
+    document.title = 'Event emails';
+    app.innerHTML = BRAND + '<section class="card"><h2>' + (state === 'done' ? 'Done. No more event emails' : 'Stop event emails?') + '</h2><p class="note">' +
+      (state === 'done' ? 'Nobody can send you event invites by email through Diverse Universe any more. Changed your mind? Write to diverseuniverse.app@gmail.com.' : state === 'failed' ? 'That didn’t work. Check your connection and try again. If the event has been deleted, write to diverseuniverse.app@gmail.com and we’ll stop them for you.' : 'You won’t get event invites or cancellations by email from Diverse Universe, whoever sends them.') + '</p>' +
+      (state === 'done' ? '' : '<button type="button" class="go" data-stop>Stop the emails</button>') + '<button type="button" class="linkish" data-seeinv>See the invite</button></section>';
+  }
+  app.addEventListener('click', function (e) {
+    if (e.target.closest('[data-seeinv]')) { stopAsk = false; try { history.replaceState(null, '', '/e#' + token + '~' + gid); } catch (x) {} load(); }
+    var b = e.target.closest('[data-stop]'); if (!b) return;
+    b.disabled = true; b.textContent = 'One moment…';
+    call({ action: 'ev_guest_op', op: { type: 'stop_mail' } }).then(function () { showStop('done'); }, function () { showStop('failed'); });
+  });
   function load(quiet) {
+    if (stopAsk) { if (!quiet) showStop(); return Promise.resolve(); }
     return call({ action: 'ev_get' }).then(render).then(join).catch(function (e) {
       if (quiet) return;
       app.innerHTML = BRAND + '<section class="card"><h2>' + (e.status === 404 ? 'This invite isn’t here any more' : 'Couldn’t load the invite') + '</h2><p class="note">' + (e.status === 404 ? 'The host may have deleted it. Ask them for a new link.' : 'Check your connection and try again.') + '</p>' + (e.status === 404 ? '' : '<button type="button" class="go" data-retry>Try again</button>') + '</section>';
