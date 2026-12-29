@@ -191,6 +191,8 @@
     .pill { flex: none; padding: 4px 10px; border-radius: 99px; background: var(--soft); font-size: 0.8rem; font-weight: 700; white-space: nowrap; }
     .fold { width: 100%; min-height: 50px; padding: 0 16px; display: flex; justify-content: space-between; align-items: center; border: 0; border-radius: 18px; background: rgba(255, 255, 255, 0.62); font-weight: 700; cursor: pointer; } .fold + .rows { margin-top: 8px; }
     .list { display: flex; flex-direction: column; gap: 16px; padding: 0; border: 0; border-radius: 0; background: none; }
+    .moreb { width: 100%; min-height: 50px; border: 0; border-top: 1px solid var(--line); background: none; font-weight: 700; cursor: pointer; }
+    @media (max-width: 480px) { .row { flex-wrap: wrap; row-gap: 0; } .tx { flex: 1 1 calc(100% - 150px); } .row .pill { order: 3; margin: 0 0 6px 50px; } }
     /* The same card */
     .sheet.tc { padding-top: 14px; gap: 0; max-height: 94vh; } .tc .top { position: sticky; top: -14px; z-index: 2; display: flex; justify-content: space-between; align-items: center; margin: -14px -20px 0; padding: 14px 12px 6px 20px; background: #fff; color: var(--muted); font-weight: 700; font-size: 0.92rem; }
     .tc .nm { display: flex; gap: 8px; align-items: flex-start; } .tc textarea { font: inherit; color: inherit; } .tc .nm textarea, .tc .nm h2 { flex: 1; min-width: 0; margin: 0; padding: 4px 0; border: 0; background: none; font-size: 1.45rem; font-weight: 800; line-height: 1.25; resize: none; overflow: hidden; } .tc .nm textarea:focus { outline: none; box-shadow: 0 2px 0 var(--go); }
@@ -689,6 +691,9 @@
     });
   }
   // The same row as My tasks in the app: tick, name, one quiet line, when, and who
+  // A long group shows its first few. The rest is one tap away, and stays open once they've asked for it
+  var moreOpen = {};
+  function capRows(k, rows, n, of) { return moreOpen[k] || rows.length < n + 3 ? rows.join('') : rows.slice(0, n).join('') + '<button type="button" class="moreb" data-more="' + esc(k) + '">Show ' + (rows.length - n) + ' more' + (of || '') + '</button>'; }
   function rowHtml(i, l, home, head) {
     var tk = ticked(i), fromN = esc(l.from || 'Them'), solo = l.kind === 'person', late = !!i.due && !i.done && i.due < day(0);
     var who = solo || i.done ? '' : /^p_/.test(i.who) ? '<span class="who other">' + esc(nameOf(l, i.who)) + '</span>' : i.who === 'them' ? '<span class="who me">Me</span>' : i.who === 'me' ? '<span class="who them">' + fromN + '</span>' : ('<button class="who" data-accept="' + esc(i.id) + '" aria-label="I’ll do ' + esc(i.text) + '">I’ll do it</button>');
@@ -743,9 +748,9 @@
     if (!solo) html += '<div class="filters" role="group" aria-label="Show">' +
       [['all', (proj ? 'To go ' : 'To do ') + open], ['mine', 'Mine ' + meN], ['rest', 'Others']].map(function (f) { return '<button data-f="' + f[0] + '" aria-pressed="' + (filter === f[0]) + '">' + f[1] + '</button>'; }).join('') +
       '<button class="sort" data-sort aria-label="Sorted ' + (sort === 'date' ? 'by date' : 'as added') + '. Tap to change">↕ ' + (sort === 'date' ? 'Date' : 'Added') + '</button></div>';
-    var grp = function (name, its) { return '<section class="grp"><h2>' + (name === 'In progress' ? '<i class="dico" aria-hidden="true"></i>' : '') + esc(name) + '</h2><div class="rows">' + its.map(function (i) { return rowHtml(i, list, false, name); }).join('') + '</div></section>'; };
-    html += '<div class="list">' + (shown.length ? (byDay ? days.filter(function (d, n) { return days.indexOf(d) === n; }).map(function (d) { return grp(d, shown.filter(function (i, n) { return days[n] === d; })); }).join('') : grp(proj ? 'Steps' : 'To do', shown)) : '<div class="rows"><p class="empty">' + (fin.length ? 'All done. Nice work.' : solo ? 'Nothing to do right now.' : filter === 'mine' ? 'Nothing is yours yet. Tap “I’ll do it” on anything.' : proj ? 'No steps yet. Add the first one below.' : 'Nothing here yet. Add something below.') + '</p></div>') +
-      (fin.length ? '<div><button type="button" class="fold" data-fin aria-expanded="' + doneOpen + '"><span>Done</span><span>' + fin.length + ' <i aria-hidden="true" style="font-style:normal">' + (doneOpen ? '▴' : '▾') + '</i></span></button>' + (doneOpen ? '<div class="rows">' + fin.map(function (i) { return rowHtml(i, list, false, 'Done'); }).join('') + '</div>' : '') + '</div>' : '') + '</div>';
+    var grp = function (name, its) { return '<section class="grp"><h2>' + (name === 'In progress' ? '<i class="dico" aria-hidden="true"></i>' : '') + esc(name) + '</h2><div class="rows">' + capRows(token + filter + name, its.map(function (i) { return rowHtml(i, list, false, name); }), 6) + '</div></section>'; };
+    html += '<div class="list">' + (shown.length ? (byDay ? capRows(token + filter + '/days', days.filter(function (d, n) { return days.indexOf(d) === n; }).map(function (d) { return grp(d, shown.filter(function (i, n) { return days[n] === d; })); }), 7, ' days') : grp(proj ? 'Steps' : 'To do', shown)) : '<div class="rows"><p class="empty">' + (fin.length ? 'All done. Nice work.' : solo ? 'Nothing to do right now.' : filter === 'mine' ? 'Nothing is yours yet. Tap “I’ll do it” on anything.' : proj ? 'No steps yet. Add the first one below.' : 'Nothing here yet. Add something below.') + '</p></div>') +
+      (fin.length ? '<div><button type="button" class="fold" data-fin aria-expanded="' + doneOpen + '"><span>Done</span><span>' + fin.length + ' <i aria-hidden="true" style="font-style:normal">' + (doneOpen ? '▴' : '▾') + '</i></span></button>' + (doneOpen ? '<div class="rows">' + capRows(token + filter + 'Done', fin.map(function (i) { return rowHtml(i, list, false, 'Done'); }), 12) + '</div>' : '') + '</div>' : '') + '</div>';
     html += ownHtml(true);
     if (solo && (list.asks || []).length) html += '<div class="card"><h2>You asked for</h2>' + list.asks.map(function (a) {
       return '<div class="ask"><span>' + esc(a.text) + '<small>' + (a.st === 'no' ? 'Not this time' : 'Waiting for ' + fromN) + '</small></span><button type="button" class="linkbtn" data-ask-x="' + esc(a.id) + '">' + (a.st === 'no' ? 'Clear' : 'Cancel') + '</button></div>';
@@ -764,7 +769,7 @@
   function pawRow(items, fromN) {
     if (Date.now() - new Date(list.updated_at).getTime() > 2 * 864e5) return '';
     var had = pawSeen(), i = items.filter(function (x) { return x.done && x.doneBy === 'me' && had.indexOf(token + x.id) < 0; }).slice(-1)[0];
-    return i ? '<div class="card" style="display:flex;align-items:center;gap:8px;padding:10px 8px 10px 16px"><span style="flex:1;min-width:0;overflow-wrap:anywhere"><b>' + fromN + '</b> finished ' + esc(i.text) + '</span><button type="button" class="btn" style="width:auto;margin:0;padding:0 14px;min-height:44px;white-space:nowrap" data-paw="' + esc(i.id) + '">' + PAW_ICO + ' High paw</button><button type="button" class="linkbtn" data-paw-x="' + esc(i.id) + '" aria-label="Hide this" style="padding:10px">×</button></div>' : '';
+    return i ? '<div class="card" style="flex-direction:row;align-items:center;gap:8px;padding:10px 8px 10px 16px"><span style="flex:1;min-width:0;overflow-wrap:anywhere"><b>' + fromN + '</b> finished ' + esc(i.text) + '</span><button type="button" class="btn" style="width:auto;margin:0;padding:0 14px;min-height:44px;white-space:nowrap" data-paw="' + esc(i.id) + '">' + PAW_ICO + ' High paw</button><button type="button" class="linkbtn" data-paw-x="' + esc(i.id) + '" aria-label="Hide this" style="padding:10px">×</button></div>' : '';
   }
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-paw], [data-paw-x]'); if (!b || !list) return;
@@ -987,6 +992,7 @@
     var ax = e.target.closest('[data-ask-x]');
     if (ax) { op({ type: 'ask_remove', id: ax.dataset.askX }); return; }
     if (e.target.closest('[data-chat]')) { openChat(); return; }
+    var mb = e.target.closest('[data-more]'); if (mb) { moreOpen[mb.dataset.more] = true; render(); return; }
     if (e.target.closest('[data-fin]')) { doneOpen = !doneOpen; render(); var fb = app.querySelector('[data-fin]'); if (fb) fb.focus({ preventScroll: true }); return; }
     if (gv) { go(gv.dataset.go); return; }
     if (one) { go('item', one.dataset.open); return; }
@@ -1082,7 +1088,7 @@
   load();
   /* ---------- New version of this page? Pick it up by itself ----------
      Change BUILD every time this page is published. */
-  var BUILD = '2026-12-29-4';
+  var BUILD = '2026-12-29-5';
   var lastLook = 0, newBuild = '';
   function busy() {
     return rec || document.querySelector('.sheet-bd, .chat') || /^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '') ||
