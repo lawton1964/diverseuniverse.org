@@ -261,7 +261,7 @@
     Object.keys(keep).forEach(function (id) { var i = document.getElementById(id); if (i && id !== 'nm') i.value = keep[id]; else if (i && keep[id]) i.value = keep[id]; });
     if (focusId) { var f = document.getElementById(focusId); if (f) f.focus(); }
   }
-  function tryBox() { return framed ? '' : '<section class="try"><b>Planning your own get-together?</b><span>Diverse Universe keeps events, lists and who’s bringing what in one calm app.</span><a href="https://diverseuniverse.org/" target="_blank" rel="noopener">Try Diverse Universe free</a></section>'; }
+  function tryBox() { return framed ? '' : '<section class="try"><b>' + (ev && ev.me && !ev.me.wait && ev.me.status !== 'invited' ? 'You’re all sorted. Got things of your own to do?' : 'Want a list of your own?') + '</b><span>Diverse Universe is a calm app for doing one thing at a time. Your own list is free for good.</span><a href="https://app.diverseuniverse.org/?try=1&amp;source=invite" target="_blank" rel="noopener">Start my own list</a></section>'; }
   function showStop(state) {
     document.title = 'Event emails';
     app.innerHTML = BRAND + '<section class="card"><h2>' + (state === 'done' ? 'Done. No more event emails' : 'Stop event emails?') + '</h2><p class="note">' +

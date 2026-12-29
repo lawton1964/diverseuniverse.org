@@ -486,7 +486,20 @@
       return '<a class="big" href="/e#' + esc(x.t) + '~' + esc(x.g) + '"><span class="i e" aria-hidden="true">🎉</span><span class="g"><b>' + esc(x.name || 'Invite') + '</b><small>' + esc(sub) + '</small></span></a>';
     }).join('');
   }
-  var TRY = framed ? '' : '<div class="card"><h2>Get the free app</h2><p>Everything people share with you, and your invites, in one place. No trial and no card. Sign in with the email this was shared with.</p><a class="btn alt" href="https://app.diverseuniverse.org/?guest=1" target="_blank" rel="noopener">Get the free app</a></div><div class="card try"><h2>Want one for your own list?</h2><p>This was made with Diverse Universe, a calm app for doing one thing at a time. No account needed to start.</p><a class="btn alt" href="https://app.diverseuniverse.org/?try=1&amp;source=shared" target="_blank" rel="noopener">Try it yourself</a></div>';
+  var TRY = framed ? '' : '<div class="card"><h2>Get the free app</h2><p>Everything people share with you, and your invites, in one place. No trial and no card. Sign in with the email this was shared with.</p><a class="btn alt" href="https://app.diverseuniverse.org/?guest=1" target="_blank" rel="noopener">Get the free app</a></div>';
+  /* Start your own: shown under the list once they've ticked something off here, until they say no thanks.
+     Before that, a quieter line at the bottom of the page */
+  var OWN = 'https://app.diverseuniverse.org/?try=1&source=shared';
+  function ownHtml(top) {
+    var did = store.get('du_did_one') === '1', no = store.get('du_own_no') === '1';
+    if (top) return !did || no ? '' : '<div class="card try own"><h2>Nice work. Want a list of your own?</h2><p>Put down what’s on your mind and do it one thing at a time. Your own list is free for good. ' + (framed ? '' : 'No account needed to start.') + '</p>' + (framed ? '<button type="button" class="btn alt" data-own="in">Start my own list</button>' : '<a class="btn alt" href="' + esc(OWN) + '" target="_blank" rel="noopener">Start my own list</a>') + '<button type="button" class="linkbtn" data-own="no">No thanks</button></div>';
+    return framed || (did && !no) ? '' : '<div class="card try"><h2>Want one for your own list?</h2><p>This was made with Diverse Universe, a calm app for doing one thing at a time. Your own list is free.</p><a class="btn alt" href="' + esc(OWN) + '" target="_blank" rel="noopener">Start my own list</a></div>';
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-own]'); if (!b) return;
+    if (b.dataset.own === 'no') { store.set('du_own_no', '1'); render(); }
+    else try { window.parent.postMessage({ du: 'start-own' }, '*'); } catch (x) {}
+  });
   function saveGo() {
     if (installPrompt) {
       var pr = installPrompt; installPrompt = null;
@@ -562,7 +575,7 @@
     all.forEach(function (l) { openOf(l).forEach(function (i) { if (i.who === 'them') mine.push({ l: l, i: i, flag: i.flag, due: i.due }); }); });
     mine.sort(bySoon);
     if (mine.length) html += '<h2 class="h">Yours, coming up</h2><div class="list">' + mine.slice(0, 5).map(function (m) { return rowHtml(m.i, m.l, true); }).join('') + '</div>';
-    app.innerHTML = html + invitesHtml(false) + '<button type="button" class="linkbtn" data-find>Something missing? Find more lists</button>' + saveCardHtml() + TRY;
+    app.innerHTML = html + invitesHtml(false) + '<button type="button" class="linkbtn" data-find>Something missing? Find more lists</button>' + saveCardHtml() + ownHtml(true) + TRY + ownHtml(false);
     saveBind();
     if (first) window.scrollTo(0, 0);
   }
@@ -607,6 +620,7 @@
     var it = list && (list.items || []).find(function (x) { return x.id === id; }); if (!it || !!it.done === done) return;
     var had = done ? it.doing || '' : (lag[id] || {}).doing || '';
     it.done = done; it.doneBy = done ? 'them' : ''; it.doing = '';
+    if (done) store.set('du_did_one', '1');
     if (done) lag[id] = { doing: had }; else delete lag[id];
     tidySoon(); holdStill();
     var sent = op({ type: 'tick', id: id, done: done });
@@ -668,6 +682,7 @@
       return (byDay && days[n] !== days[n - 1] ? '<div class="dayh' + (days[n] === 'Overdue' ? ' late' : '') + '" role="heading" aria-level="2">' + esc(days[n]) + '<span>' + days.filter(function (d) { return d === days[n]; }).length + '</span></div>' : '') + rowHtml(i, list, false, byDay ? (days[n + 1] !== days[n] ? 'last' : 'mid') : '');
     }).join('') : '<p class="empty">' + (fin.length ? 'All done. Nice work.' : solo ? 'Nothing to do right now.' : filter === 'mine' ? 'Nothing is yours yet. Tap “I’ll do it” on anything.' : proj ? 'No steps yet. Add the first one below.' : 'Nothing here yet. Add something below.') + '</p>') +
       (fin.length ? '<div class="dayh fin"><button type="button" data-fin aria-expanded="' + doneOpen + '">Done<span><b>' + fin.length + '</b><i aria-hidden="true" style="font-style:normal">' + (doneOpen ? '▴' : '▾') + '</i></span></button></div>' + (doneOpen ? fin.map(function (i) { return rowHtml(i, list, false, ''); }).join('') : '') : '') + '</div>';
+    html += ownHtml(true);
     if (solo && (list.asks || []).length) html += '<div class="card"><h2>You asked for</h2>' + list.asks.map(function (a) {
       return '<div class="ask"><span>' + esc(a.text) + '<small>' + (a.st === 'no' ? 'Not this time' : 'Waiting for ' + fromN) + '</small></span><button type="button" class="linkbtn" data-ask-x="' + esc(a.id) + '">' + (a.st === 'no' ? 'Clear' : 'Cancel') + '</button></div>';
     }).join('') + '</div>';
@@ -679,7 +694,7 @@
       '<form class="field" id="note-form"><label for="note-in" class="hidden">Message</label><input id="note-in" type="text" maxlength="600" placeholder="Message ' + fromN + '" autocomplete="off" /><button class="btn alt" type="submit">Send</button></form><div id="al-box" class="alb' + (al ? '' : ' hidden') + '">' + alHtml() + '</div></div>';
     var keepFocus = document.activeElement && document.activeElement.id;
     var noteVal = (document.getElementById('note-in') || {}).value || '';
-    app.innerHTML = html + invitesHtml(false) + TRY;
+    app.innerHTML = html + invitesHtml(false) + TRY + ownHtml(false);
     if (noteVal) document.getElementById('note-in').value = noteVal;
     if (keepFocus === 'note-in') document.getElementById('note-in').focus();
     saveBind(); alLoad();
@@ -921,7 +936,7 @@
   load();
   /* ---------- New version of this page? Pick it up by itself ----------
      Change BUILD every time this page is published. */
-  var BUILD = '2026-12-27-1';
+  var BUILD = '2026-12-29-1';
   var lastLook = 0, newBuild = '';
   function busy() {
     return rec || document.querySelector('.sheet-bd') || /^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '') ||
