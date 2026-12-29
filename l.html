@@ -492,8 +492,8 @@
   var OWN = 'https://app.diverseuniverse.org/?try=1&source=shared';
   function ownHtml(top) {
     var did = store.get('du_did_one') === '1', no = store.get('du_own_no') === '1';
-    if (top) return !did || no ? '' : '<div class="card try own"><h2>Nice work. Want a list of your own?</h2><p>Put down what’s on your mind and do it one thing at a time. Your own list is free for good. ' + (framed ? '' : 'No account needed to start.') + '</p>' + (framed ? '<button type="button" class="btn alt" data-own="in">Start my own list</button>' : '<a class="btn alt" href="' + esc(OWN) + '" target="_blank" rel="noopener">Start my own list</a>') + '<button type="button" class="linkbtn" data-own="no">No thanks</button></div>';
-    return framed || (did && !no) ? '' : '<div class="card try"><h2>Want one for your own list?</h2><p>This was made with Diverse Universe, a calm app for doing one thing at a time. Your own list is free.</p><a class="btn alt" href="' + esc(OWN) + '" target="_blank" rel="noopener">Start my own list</a></div>';
+    if (top) return !did || no ? '' : '<div class="card try own"><h2>Nice work. Want a list of your own?</h2><p>Put down what’s on your mind and do it one thing at a time. Free for 14 days, no card. What people share with you stays free either way.</p>' + (framed ? '<button type="button" class="btn alt" data-own="in">Start my own list</button>' : '<a class="btn alt" href="' + esc(OWN) + '" target="_blank" rel="noopener">Start my own list</a>') + '<button type="button" class="linkbtn" data-own="no">No thanks</button></div>';
+    return framed || (did && !no) ? '' : '<div class="card try"><h2>Want one for your own list?</h2><p>This was made with Diverse Universe, a calm app for doing one thing at a time. Free for 14 days, no card.</p><a class="btn alt" href="' + esc(OWN) + '" target="_blank" rel="noopener">Start my own list</a></div>';
   }
   document.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-own]'); if (!b) return;
@@ -936,7 +936,7 @@
   load();
   /* ---------- New version of this page? Pick it up by itself ----------
      Change BUILD every time this page is published. */
-  var BUILD = '2026-12-29-1';
+  var BUILD = '2026-12-29-2';
   var lastLook = 0, newBuild = '';
   function busy() {
     return rec || document.querySelector('.sheet-bd') || /^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '') ||
