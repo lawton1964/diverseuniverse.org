@@ -82,7 +82,10 @@
     .btn.wide { width: 100%; min-height: 56px; }
     .btn:disabled { opacity: 0.5; }
     .bar { position: fixed; left: 0; right: 0; bottom: 0; padding: 12px 18px calc(12px + env(safe-area-inset-bottom)); background: rgba(255,255,255,0.94); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-top: 1px solid var(--line); }
-    .bar .field { max-width: 560px; margin: 0 auto; }
+    .bar .field { max-width: 560px; margin: 0 auto; flex-wrap: wrap; }
+    #undo.up { transform: translate(-50%, -50px); }
+    .to { display: none; order: -1; flex: 0 0 100%; gap: 6px; } .field.gro:focus-within .to, .field.gro.on .to { display: flex; }
+    .to button { min-height: 44px; padding: 0 16px; border: 0; border-radius: 99px; background: #F1ECF6; color: var(--ink); font: inherit; font-size: 0.93rem; font-weight: 700; cursor: pointer; } .to { align-items: center; } .to > span { margin: 0 4px 0 8px; font-size: 0.93rem; font-weight: 600; color: var(--muted); } .to button[aria-pressed="true"] { background: #FFB396; box-shadow: inset 0 0 0 1.5px var(--ink); }
     .save { background: #fff; border: 2px solid var(--coral); }
     .save ol { margin: 0; padding-left: 22px; display: grid; gap: 6px; }
     .save .btn.wide { width: 100%; margin-top: 4px; }
@@ -264,6 +267,7 @@
     <input id="add-in" type="text" maxlength="300" placeholder="Add to the list" enterkeyhint="done" autocomplete="off" />
     <button class="mic hidden" id="mic" type="button" aria-label="Say it" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></button>
     <button class="btn" type="submit">Add</button>
+    <div class="to" id="add-to" role="group" aria-label="Add it to"><span aria-hidden="true">Add to</span><button type="button" data-to="" aria-pressed="true">Tasks</button><button type="button" data-to="1" aria-pressed="false">Groceries</button></div>
   </form>
 </div>
 <script>
@@ -337,6 +341,8 @@
   var installPrompt = null;
   window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); installPrompt = e; if (list) render(); });
   window.addEventListener('appinstalled', function () { store.set('du_list_saved', '1'); installPrompt = null; if (list) render(); });
+  // A task with one of these names is the groceries card: things added to it are things to buy
+  var GRO = /^(the )?(groceries|grocery (list|shop|shopping)|shopping list|(weekly|food|supermarket) shop(ping)?)$/i, isGro = function (i) { return GRO.test(String((i && i.text) || '').trim()); }, groOn = '', groQ = Promise.resolve();
   var list = null, filter = 'all', hint = '', from = '';
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
 
@@ -636,7 +642,7 @@
   var ICON = function (p) { return '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>'; };
   var I_TODO = ICON('<path d="M4 12l5 5L20 6"></path>');
   var nameOf = function (l, v) { return v === 'them' ? 'you' : v === 'me' ? l.from || 'Them' : (l.people || {})[v] || 'Someone else'; };
-  var phText = function () { return !list ? 'Add to the list' : list.kind === 'person' ? 'Ask for something' : list.kind === 'project' ? 'Add a step' : 'Add to the list'; };
+  var phText = function () { return !list ? 'Add to the list' : list.kind === 'person' ? 'Ask for something' : list.kind === 'project' ? 'Add a step' : groOn === token ? 'Milk, eggs, bread' : 'Add to the list'; };
   var I_LIST = ICON('<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"></path>'), I_PROJ = ICON('<path d="M5 21V4h13l-3 4.5 3 4.5H5"></path>');
   var kindOf = function (k) { return all.filter(function (l) { return (l.kind || 'list') === k; }); };
   var openOf = function (l) { return (l.items || []).filter(function (i) { return !i.done; }); };
@@ -741,6 +747,7 @@
     var words = [i.doing && !i.done ? (i.doing === 'them' ? 'You’re on it' : nameOf(l, i.doing) + ' is on it') : '', i.talk && !i.done ? 'To discuss' + (i.talk !== 'them' ? ' · ' + nameOf(l, i.talk) : '') : '',
       home ? (solo ? 'From ' + (l.from || 'them') : l.name) : i.done && i.doneBy ? 'Ticked by ' + nameOf(l, i.doneBy) : i.by === 'them' ? 'Added by you' : ''].filter(Boolean).join(' · ');
     var st = i.steps || [], ns = home ? 0 : itemNotes(l, i.id).length;
+    var buy = isGro(i) && !i.done && !home ? st.filter(function (s) { return !s.done; }).map(function (s) { return s.text; }) : []; if (buy.length) words = buy.slice(0, 4).join(', ') + (buy.length > 4 ? ' and ' + (buy.length - 4) + ' more' : '');
     var chips = (st.length ? '<span>' + TICK + st.filter(function (s) { return s.done; }).length + '/' + st.length + '</span>' : '') + (ns ? '<span>' + CHAT + ns + '</span>' : '');
     var pill = i.due && !i.done && (late || (head !== 'Today' && head !== 'Tomorrow')) ? '<span class="pill">' + esc(late ? 'From ' + dueText(i.due).replace(/^\w{3} /, '') : cap(dueText(i.due))) + '</span>' : '';
     return '<div class="row' + (tk ? ' done' : '') + '" data-l="' + esc(l.t) + '"><button class="tk" data-tick="' + esc(i.id) + '" aria-pressed="' + tk + '" aria-label="' + (tk ? 'Untick ' : 'Tick ') + esc(i.text) + '"><span>' + (tk ? TICK : '') + '</span></button>' +
@@ -763,6 +770,8 @@
     var proj = list.kind === 'project', solo = list.kind === 'person';
     if (solo) filter = 'all';
     document.getElementById('add-in').placeholder = rec ? 'Listening…' : phText();
+    var af = document.getElementById('add-form'), gOn = groOn === token; af.classList.toggle('gro', !proj && !solo && !isGro({ text: list.name })); af.classList.toggle('on', gOn); document.getElementById('undo').classList.toggle('up', gOn);
+    Array.prototype.forEach.call(af.querySelectorAll('[data-to]'), function (b) { b.setAttribute('aria-pressed', String(gOn === !!b.getAttribute('data-to'))); });
     document.querySelector('#add-form .btn').textContent = list.kind === 'person' ? 'Ask' : 'Add';
     document.title = list.name;
     bar.classList.remove('hidden');
@@ -983,9 +992,9 @@
       '<p class="sub">' + esc(list.name + ' · ' + when) + '</p>' +
       '<div class="tc-tiles">' + tcTile('tick', i.done ? 'Mark as not done' : 'Done', 'data-c="done"' + (i.done ? '' : ' aria-label="Mark complete"'), 'go') + (open ? tcTile('half', i.doing && i.doing !== 'them' ? 'Take over' : 'In progress', 'data-c="doing" aria-pressed="' + (i.doing === 'them') + '"') : '') + (i.done ? '' : tcTile('talk', 'To discuss', 'data-c="talk" aria-pressed="' + !!i.talk + '"')) + '</div>' +
       (open && i.doing && i.doing !== 'them' ? '<p class="onit">' + esc(nameOf(list, i.doing)) + ' is on it.</p>' : '');
-    if (!proj && !i.nosteps) h += '<section class="steps"><h3>Steps' + (st.length ? ' <em>' + did + ' of ' + st.length + '</em>' : '') + '</h3>' + st.map(function (s) {
+    if (!proj && !i.nosteps) h += '<section class="steps"><h3>' + (isGro(i) ? 'To buy' : 'Steps') + (st.length ? ' <em>' + did + ' of ' + st.length + '</em>' : '') + '</h3>' + st.map(function (s) {
         return '<div class="step' + (s.done ? ' done' : '') + '"><button type="button" class="tick" data-st="' + esc(s.id) + '" aria-pressed="' + !!s.done + '"><span class="box">' + (s.done ? TICK : '') + '</span><span class="t">' + esc(s.text) + '</span></button>' + (solo ? '' : '<button type="button" class="x" data-sd="' + esc(s.id) + '" aria-label="Remove ' + esc(s.text) + '">×</button>') + '</div>';
-      }).join('') + '<div class="add"><input id="tc-step" type="text" maxlength="300" enterkeyhint="done" autocomplete="off" placeholder="' + (st.length ? 'Add a step' : 'Break it into small steps') + '" aria-label="Add a step. Use commas to add a few" /><button type="button" class="pillb" data-c="step-add">Add</button></div>' +
+      }).join('') + '<div class="add"><input id="tc-step" type="text" maxlength="300" enterkeyhint="done" autocomplete="off" placeholder="' + (isGro(i) ? 'Milk, eggs, bread' : st.length ? 'Add a step' : 'Break it into small steps') + '" aria-label="' + (isGro(i) ? 'Add something to buy' : 'Add a step') + '. Use commas to add a few" /><button type="button" class="pillb" data-c="step-add">Add</button></div>' +
       (card.paste ? '<div class="paste"><textarea id="tc-paste" rows="5" maxlength="4000" placeholder="Paste a list or some notes. Each line becomes a step." aria-label="Paste a list or notes"></textarea><div class="two"><button type="button" class="btn" data-c="paste-go">Make steps</button><button type="button" class="btn alt" data-c="paste-x">Cancel</button></div>' + (framed ? '' : '<p>In the app, AI also sorts messy notes and photos into steps for you.</p>') + '</div>'
         : '<button type="button" class="popen" data-c="paste"><i aria-hidden="true">✦</i>Got a list already? Paste it in</button>') + '</section>';
     if (!solo) h += '<div class="tc-g">' + tcRow('when', 'When', i.due ? dueText(i.due).replace(/^./, function (c) { return c.toUpperCase(); }) : 'Any time', '<div class="chipset">' + chip('due', day(0), 'Today', i.due === day(0)) + chip('due', day(1), 'Tomorrow', i.due === day(1)) + chip('due', day(7), 'Next week', i.due === day(7)) + (i.due ? chip('due', '', 'No date', false) : '') + '</div><input type="date" id="tc-date" value="' + esc(i.due || '') + '" aria-label="Due date" />') +
@@ -1097,9 +1106,29 @@
     };
   }
   document.addEventListener('visibilitychange', function () { if (document.hidden && rec) micStop(); });
+  document.getElementById('add-to').onmousedown = function (e) { e.preventDefault(); }; // keeps the keyboard up
+  document.getElementById('add-to').onclick = function (e) { var b = e.target.closest('[data-to]'); if (!b) return; groOn = b.getAttribute('data-to') ? token : ''; render(); document.getElementById('add-in').focus(); };
+  // Things to buy sit inside one Groceries card, so they never bury the real jobs. The first one makes the card, and a card that's all bought is ticked off
+  function groAdd(t, inp) {
+    var tok = token, all_ = t.split(/[,;\n]+/).map(function (x) { return cap(x.trim()).slice(0, 120); }).filter(Boolean), bits = all_.slice(0, 30);
+    var back = function (v) { if (v && !inp.value && token === tok) inp.value = v; };
+    if (!bits.length) return;
+    groQ = groQ.then(function () {
+      if (token !== tok || !list) return back(t);
+      var st = function (i) { return i.steps || []; }, cards = list.items.filter(function (i) { return !i.done && isGro(i); });
+      var old = cards.find(function (i) { return st(i).length && st(i).every(function (s) { return s.done; }); }), at = cards.find(function (i) { return i !== old && st(i).length + bits.length <= 30; });
+      var go = at ? op({ type: 'step_add', id: at.id, texts: bits, text: bits.join('\n') }) : op({ type: 'add', text: 'Groceries', who: '', steps: bits.map(function (x) { return { text: x, done: false }; }) });
+      return go.then(function (ok) {
+        back(ok ? all_.slice(30).join(', ') : t); if (!ok) return;
+        showUndo('Added to ' + (at ? at.text : 'Groceries') + ': ' + (bits.length === 1 ? bits[0] : bits.length + ' things'), null);
+        if (!at && old && token === tok) return op({ type: 'tick', id: old.id, done: true });
+      });
+    }).catch(function () { back(t); });
+  }
   document.getElementById('add-form').onsubmit = function (e) {
     if (rec) micStop();
     e.preventDefault(); var inp = document.getElementById('add-in'); var t = inp.value.trim(); if (!t) return;
+    if (list && groOn === token && list.kind !== 'person' && list.kind !== 'project') { inp.value = ''; groAdd(t, inp); return; }
     inp.value = ''; var back = function (ok) { if (!ok && !inp.value) inp.value = t; return ok; };
     if (list && list.kind === 'person') op({ type: 'ask', text: t }).then(back).then(function (ok) { if (ok) flash('Sent to ' + (list.from || 'them') + '. It shows here until they answer.'); }); else op({ type: 'add', text: t, who: '' }).then(back);
   };
@@ -1156,7 +1185,7 @@
   load();
   /* ---------- New version of this page? Pick it up by itself ----------
      Change BUILD every time this page is published. */
-  var BUILD = '2026-12-30-4';
+  var BUILD = '2026-12-30-5';
   var lastLook = 0, newBuild = '';
   function busy() {
     return rec || document.querySelector('.sheet-bd, .chat') || /^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '') ||
