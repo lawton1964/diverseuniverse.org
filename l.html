@@ -225,6 +225,30 @@
     .ch-dock textarea { flex: 1; min-width: 0; height: 44px; max-height: 132px; padding: 10px 6px 10px 14px; border: 0; background: none; color: inherit; font: inherit; font-size: 1rem; line-height: 24px; resize: none; } .ch-dock textarea:focus { outline: none; } .ch-send { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--ink); color: #fff; cursor: pointer; }
     .ch-down { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); min-height: 42px; padding: 0 18px; border: 0; border-radius: 99px; background: #FF8F66; font-size: 0.92rem; font-weight: 800; white-space: nowrap; box-shadow: 0 4px 14px rgba(60, 35, 40, 0.2); cursor: pointer; }
     .note.mine { background: #FFC8B4; color: var(--ink); } .inotes .note { max-width: 88%; } .tc .see { align-self: flex-start; min-height: 44px; padding: 0 16px; border: 0; border-radius: 99px; background: var(--soft); font-weight: 700; font-size: 0.92rem; cursor: pointer; }
+    /* High paw: Maxi holds up a paw. Tap, and both go up */
+    .paw-b { position: relative; flex: none; align-self: center; min-height: 0; margin: 0; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: #FBE4E6; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background 0.2s; }
+    .paw-b > svg { display: block; width: 100%; height: 100%; border-radius: 50%; overflow: hidden; } .paw-b.big { width: 60px; height: 60px; } .paw-b.sm { width: 44px; height: 44px; }
+    .paw-b.on, .paw-ico { background: #D3C3EE; } .paw-b .p2 { opacity: 0; } .paw-b.on .p2 { opacity: 1; }
+    .paw-b:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
+    .paw-ico { display: inline-block; flex: none; width: 22px; height: 22px; border-radius: 50%; overflow: hidden; vertical-align: -6px; } .paw-ico svg { display: block; width: 100%; height: 100%; } .paw-ico.lg { width: 40px; height: 40px; } .paw-ico.xl { width: 76px; height: 76px; }
+    .paw-got { display: inline-flex; align-items: center; gap: 5px; margin-top: 4px; padding: 2px 10px 2px 3px; border-radius: 999px; background: #E9E0F7; color: #2C2733; font-size: 0.82rem; font-weight: 700; }
+    .paw-fly { position: fixed; z-index: 120; width: 20px; height: 22px; pointer-events: none; }
+    @media (prefers-reduced-motion: no-preference) {
+      .paw-b.go .bod { animation: paw-hop 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.2); } .paw-b.go .p1, .paw-b.go .p2, .paw-pop .p1, .paw-pop .p2 { animation: paw-up 0.6s cubic-bezier(0.2, 1, 0.3, 1.5) backwards; } .paw-b.go .p2, .paw-pop .p2 { animation-delay: 0.07s; }
+      .paw-b.go { animation: paw-pulse 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.3); } .paw-pop { animation: paw-in 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.25); }
+      .paw-fly { animation: paw-fly 0.8s cubic-bezier(0.15, 0.7, 0.4, 1) forwards; }
+    }
+    @keyframes paw-hop { 0% { transform: translateY(12px); } 45% { transform: translateY(-6px); } 100% { transform: none; } }
+    @keyframes paw-up { 0% { transform: translateY(26px); } 100% { transform: none; } }
+    @keyframes paw-pulse { 0% { transform: scale(0.8); } 50% { transform: scale(1.16); } 100% { transform: none; } }
+    @keyframes paw-in { 0% { transform: translateY(40px) scale(0.92); opacity: 0; } 100% { transform: none; opacity: 1; } }
+    @keyframes paw-fly { 0% { transform: translate(-50%, -50%) scale(0.4); opacity: 1; } 70% { opacity: 1; } 100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(var(--r)) scale(1); opacity: 0; } }
+    .paw-pop { position: fixed; z-index: 90; left: 16px; right: 16px; max-width: 420px; margin: 0 auto; display: flex; align-items: center; gap: 14px; padding: 12px 6px 12px 14px; border-radius: 26px; box-shadow: 0 14px 34px rgba(44, 39, 51, 0.2); }
+    .paw-pop p { flex: 1; min-width: 0; margin: 0; } .paw-pop b, .paw-pop span.w { display: block; overflow-wrap: anywhere; } .paw-pop b { font-size: 1.05rem; } .paw-pop > button { width: 44px; height: 44px; border: 0; background: none; color: inherit; font-size: 1.3rem; cursor: pointer; }
+    .card.paw-row { flex-direction: row; align-items: center; gap: 12px; margin: 0 0 14px; padding: 10px 6px 10px 12px; border-radius: 24px; } .paw-row > span:not(.sl-face) { flex: 1; min-width: 0; line-height: 1.35; overflow-wrap: anywhere; } .paw-row small { display: block; font-size: 0.88rem; }
+    .paw-row > .paw-x { flex: none; width: 36px; height: 44px; padding: 0; border: 0; background: none; font-size: 1.3rem; color: inherit; opacity: 0.6; cursor: pointer; }
+    .ch-m { position: relative; } .ch-m > .paw-b { position: absolute; left: calc(100% + 6px); bottom: 0; } .ch-m:not(.me).en > .paw-b { bottom: 20px; } .ch-m > .paw-b:not(.on) { opacity: 0.75; }
+    .paw-row small { color: var(--ink2); }
     .tells { display: flex; flex-wrap: wrap; gap: 8px; } .tells .chip { min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: #F0EAF5; color: var(--ink); font: inherit; font-size: 0.95rem; font-weight: 600; } .tells .chip[aria-pressed="true"] { background: var(--ink); color: #fff; }
     .card.alb { border: 0; padding: 16px 18px; } #al-box:empty { display: none; }
   </style>
@@ -720,7 +744,7 @@
     var chips = (st.length ? '<span>' + TICK + st.filter(function (s) { return s.done; }).length + '/' + st.length + '</span>' : '') + (ns ? '<span>' + CHAT + ns + '</span>' : '');
     var pill = i.due && !i.done && (late || (head !== 'Today' && head !== 'Tomorrow')) ? '<span class="pill">' + esc(late ? 'From ' + dueText(i.due).replace(/^\w{3} /, '') : cap(dueText(i.due))) + '</span>' : '';
     return '<div class="row' + (tk ? ' done' : '') + '" data-l="' + esc(l.t) + '"><button class="tk" data-tick="' + esc(i.id) + '" aria-pressed="' + tk + '" aria-label="' + (tk ? 'Untick ' : 'Tick ') + esc(i.text) + '"><span>' + (tk ? TICK : '') + '</span></button>' +
-      '<button class="tx" data-msg="' + esc(i.id) + '"><span class="t">' + (i.flag ? FLAG : '') + esc(i.text) + '</span>' + (words ? '<small>' + esc(words) + '</small>' : '') + (chips ? '<span class="chips">' + chips + '</span>' : '') + '</button>' + pill + who + '</div>';
+      '<button class="tx" data-msg="' + esc(i.id) + '"><span class="t">' + (i.flag ? FLAG : '') + esc(i.text) + '</span>' + (words ? '<small>' + esc(words) + '</small>' : '') + (chips ? '<span class="chips">' + chips + '</span>' : '') + (i.done && i.doneBy === 'them' ? pawGot(i, l) : '') + '</button>' + (!home && !solo && i.done && i.doneBy && i.doneBy !== 'them' ? pawBtn('i:' + i.id, i, nameOf(l, i.doneBy), i.text) : '') + pill + who + '</div>';
   }
   function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
   function saveBind() {
@@ -778,23 +802,37 @@
     if (first) window.scrollTo(0, 0);
   }
   function report() { if (window.duReport) window.duReport({ kind: 'list', ref: token, about: '', block: 'You can also ask them to stop sharing, or ignore the list.', done: function (m) { showUndo(m, null); } }); }
-  // High paw: one tap thanks when they finish something. It goes to them as a message on this list
-  var PAW = 'High paw! ', PAW_ICO = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="currentColor" style="vertical-align:-4px"><ellipse cx="12" cy="16" rx="5" ry="4.300"/><ellipse cx="5.500" cy="10.500" rx="2" ry="2.600"/><ellipse cx="9.700" cy="6.500" rx="2" ry="2.700"/><ellipse cx="14.300" cy="6.500" rx="2" ry="2.700"/><ellipse cx="18.500" cy="10.500" rx="2" ry="2.600"/></svg>';
-  function pawText(t) { t = String(t || ''); return t.indexOf(PAW) === 0 ? '<b style="display:inline;font-size:inherit">' + PAW_ICO + ' High paw!</b> ' + esc(t.slice(PAW.length)) : esc(t); }
-  function pawSeen() { try { return JSON.parse(localStorage.getItem('du_paws_l') || '[]'); } catch (e) { return []; } }
-  function pawSave(k) { try { localStorage.setItem('du_paws_l', JSON.stringify(pawSeen().concat(k).slice(-200))); } catch (e) {} }
+  // High paw: one tap to say well done. It sits on the task or message itself, and tapping again takes it back
+  var PAW = 'High paw! ', PAW_SVG = '<svg viewBox="0 0 56 56" aria-hidden="true"><g class="p1"><g transform="translate(13 17) rotate(-14)"><path d="M-4.600 0L-4 15H4L4.600 0Z" fill="#FFA898" stroke="#33211E" stroke-width="1.900" stroke-linejoin="round"/><path d="M-7.200 .8C-8 -4.600 -4.800 -8.600 0 -8.600S8 -4.600 7.200 .8C6.600 4.600 3.800 5.800 0 5.800S-6.600 4.600 -7.200 .8Z" fill="#FFDDBF" stroke="#33211E" stroke-width="1.900"/><path d="M-2.600 -8.300V-4.200M2.600 -8.300V-4.200" stroke="#33211E" stroke-width="1.900" stroke-linecap="round"/></g></g><g class="p2"><g transform="translate(43 16) rotate(16)"><path d="M-4.600 0L-4 15H4L4.600 0Z" fill="#FFA898" stroke="#33211E" stroke-width="1.900" stroke-linejoin="round"/><path d="M-7.200 .8C-8 -4.600 -4.800 -8.600 0 -8.600S8 -4.600 7.200 .8C6.600 4.600 3.800 5.800 0 5.800S-6.600 4.600 -7.200 .8Z" fill="#FFDDBF" stroke="#33211E" stroke-width="1.900"/><path d="M-2.600 -8.300V-4.200M2.600 -8.300V-4.200" stroke="#33211E" stroke-width="1.900" stroke-linecap="round"/></g></g><g class="bod"><use href="#maxi-sym" x="7" y="19" width="48" height="42"/></g></svg>', PAW_ONE = '<svg class="paw-fly" viewBox="-9 -10 18 26" aria-hidden="true"><g transform="translate(0 0) rotate(0)"><path d="M-4.600 0L-4 15H4L4.600 0Z" fill="#FFA898" stroke="#33211E" stroke-width="1.900" stroke-linejoin="round"/><path d="M-7.200 .8C-8 -4.600 -4.800 -8.600 0 -8.600S8 -4.600 7.200 .8C6.600 4.600 3.800 5.800 0 5.800S-6.600 4.600 -7.200 .8Z" fill="#FFDDBF" stroke="#33211E" stroke-width="1.900"/><path d="M-2.600 -8.300V-4.200M2.600 -8.300V-4.200" stroke="#33211E" stroke-width="1.900" stroke-linecap="round"/></g></svg>';
+  function pawIco(c) { return '<span class="paw-ico ' + (c || '') + '" aria-hidden="true">' + PAW_SVG + '</span>'; }
+  function pawText(t) { t = String(t || ''); return t.indexOf(PAW) === 0 ? pawIco() + ' <b style="display:inline;font-size:inherit">High paw</b> for ' + esc(t.slice(PAW.length)) : esc(t); }
+  function pawOn(x) { return !!(x && x.paws && x.paws.them); }
+  function pawBtn(ref, x, who, what, c) { return '<button type="button" class="paw-b ' + (c || '') + (pawOn(x) ? ' on' : '') + '" data-paw="' + esc(ref) + '" aria-pressed="' + pawOn(x) + '" aria-label="' + esc('High paw for ' + who + ': ' + String(what).slice(0, 60)) + '">' + PAW_SVG + '</button>'; }
+  function pawGot(x, l) { return x && x.paws && x.paws.me ? '<span class="paw-got">' + pawIco() + 'High paw from ' + esc((l || list).from || 'them') + '</span>' : ''; }
+  function pawHid() { try { return JSON.parse(localStorage.getItem('du_paws_l') || '[]'); } catch (e) { return []; } }
+  var pawJust = '';
   function pawRow(items, fromN) {
-    if (Date.now() - new Date(list.updated_at).getTime() > 2 * 864e5) return '';
-    var had = pawSeen(), i = items.filter(function (x) { return x.done && x.doneBy === 'me' && had.indexOf(token + x.id) < 0; }).slice(-1)[0];
-    return i ? '<div class="card" style="flex-direction:row;align-items:center;gap:8px;padding:10px 8px 10px 16px"><span style="flex:1;min-width:0;overflow-wrap:anywhere"><b>' + fromN + '</b> finished ' + esc(i.text) + '</span><button type="button" class="btn" style="width:auto;margin:0;padding:0 14px;min-height:44px;white-space:nowrap" data-paw="' + esc(i.id) + '">' + PAW_ICO + ' High paw</button><button type="button" class="linkbtn" data-paw-x="' + esc(i.id) + '" aria-label="Hide this" style="padding:10px">×</button></div>' : '';
+    if (list.kind === 'person') return '';
+    var had = pawHid(), i = items.find(function (x) { return x.id === pawJust && x.done; }) || items.filter(function (x) { return x.done && x.doneBy === 'me' && had.indexOf(token + x.id) < 0 && !(x.paws && 'them' in x.paws); }).slice(-1)[0]; if (!i) return '';
+    return '<div class="card paw-row"><span>' + (pawOn(i) ? 'High paw for <b>' + fromN + '</b><small>' + esc(i.text) + '</small>' : '<b>' + fromN + '</b> finished ' + esc(i.text) + '<small>Tap Maxi for a High paw</small>') + '</span>' + pawBtn('i:' + i.id, i, list.from || 'them', i.text, 'big') + '<button type="button" class="paw-x" data-paw-x="' + esc(i.id) + '" aria-label="Hide this">×</button></div>';
+  }
+  function pawBurst(b) {
+    b.classList.remove('go'); void b.offsetWidth; b.classList.add('go'); try { navigator.vibrate && navigator.vibrate(14); } catch (e) {}
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; var r = b.getBoundingClientRect();
+    [[-46, -40, -24], [-16, -62, -8], [18, -60, 10], [48, -36, 26]].forEach(function (a) { var t = document.createElement('template'); t.innerHTML = PAW_ONE; var f = t.content.firstChild; f.style.cssText = 'left:' + (r.left + r.width / 2) + 'px;top:' + (r.top + r.height / 3) + 'px;--dx:' + a[0] + 'px;--dy:' + a[1] + 'px;--r:' + a[2] + 'deg'; document.body.append(f); setTimeout(function () { f.remove(); }, 850); });
   }
   document.addEventListener('click', function (e) {
-    var b = e.target.closest && e.target.closest('[data-paw], [data-paw-x]'); if (!b || !list) return;
-    var id = b.getAttribute('data-paw') || b.getAttribute('data-paw-x'), i = list.items.find(function (x) { return x.id === id; });
-    if (!i) return;
-    if (b.hasAttribute('data-paw-x')) { pawSave(token + id); render(); return; }
-    b.disabled = true; pawSave(token + id); op({ type: 'note', text: PAW + i.text }).then(function (ok) { if (ok) flash('High paw sent'); });
-  });
+    var b = e.target.closest && e.target.closest('[data-paw], [data-paw-x]'); if (!b || !list) return; e.preventDefault(); e.stopPropagation();
+    if (b.hasAttribute('data-paw-x')) { pawJust = ''; try { localStorage.setItem('du_paws_l', JSON.stringify(pawHid().concat(token + b.getAttribute('data-paw-x')).slice(-200))); } catch (er) {} render(); return; }
+    var ref = b.getAttribute('data-paw'), id = ref.slice(2), n = ref.charAt(0) === 'n', tok = token, t = (n ? list.notes || [] : list.items || []).find(function (x) { return x.id === id; }); if (!t || b.dataset.busy) return;
+    var had = t.paws, on = !pawOn(t), row = !!b.closest('.paw-row'), draw = function () { b.classList.toggle('on', pawOn(t)); b.setAttribute('aria-pressed', String(pawOn(t))); };
+    t.paws = Object.assign({}, had, { them: on ? new Date().toISOString() : '' }); draw(); b.dataset.busy = '1'; if (on) pawBurst(b);
+    var o = { type: 'paw', on: on }; o[n ? 'note' : 'id'] = id;
+    Promise.all([call({ action: 'list_guest_op', op: o }), new Promise(function (ok) { setTimeout(ok, on ? 850 : 0); })]).then(function (r) {
+      var d = r[0]; if (!d.list) throw new Error('no'); d.list.t = tok; all = all.map(function (l) { return l.t === tok ? d.list : l; }); if (token === tok) list = d.list;
+      if (row) { pawJust = on ? id : ''; if (on) setTimeout(function () { pawJust = ''; if (!card && document.activeElement.tagName !== 'INPUT') render(); }, 3500); }
+    }).catch(function () { if (had) t.paws = had; else delete t.paws; draw(); flash('That didn’t send. Try again.'); }).then(function () { delete b.dataset.busy; render(); if (chat) drawChat(); });
+  }, true);
   function op(o) {
     var tok = token;
     return call({ action: 'list_guest_op', op: o }).then(function (d) {
@@ -833,7 +871,7 @@
       var st = isNew || !near(a, n), en = !near(n, some[k + 1]), it = n.item_id && (list.items || []).find(function (x) { return x.id === n.item_id; }), about = chat.about || !st ? '' : it ? it.text : n.about || '';
       return (!a || chDay(a.at) !== chDay(n.at) ? '<div class="ch-day">' + chDay(n.at) + '</div>' : '') + (isNew ? '<div class="ch-new">New</div>' : '') + '<div class="ch-m' + (me ? ' me' : '') + (st ? ' st' : '') + (en ? ' en' : '') + (n.st ? ' ' + n.st : '') + '">' +
         (about ? (it ? '<button type="button" class="ch-tag" data-ch-task="' + esc(it.id) + '" aria-label="Open ' + esc(about) + '"><span>' + esc(about) + '</span></button>' : '<span class="ch-tag"><span>' + esc(about) + '</span></span>') : '') +
-        '<p aria-label="' + esc(chWho(n) + ': ' + n.text) + '">' + pawText(n.text) + '</p>' + (n.st === 'fail' ? '<button type="button" class="ch-fail" data-ch-again="' + esc(n.id) + '">Not sent. Tap to try again</button>' : n.st ? '<small>Sending</small>' : en ? '<small>' + new Date(n.at).toLocaleTimeString('en-AU', { hour: 'numeric', minute: '2-digit' }) + '</small>' : '') + '</div>';
+        '<p aria-label="' + esc(chWho(n) + ': ' + n.text) + '">' + pawText(n.text) + '</p>' + (me ? pawGot(n) : n.st || String(n.text).indexOf(PAW) === 0 ? '' : pawBtn('n:' + n.id, n, chWho(n), n.text, 'sm')) + (n.st === 'fail' ? '<button type="button" class="ch-fail" data-ch-again="' + esc(n.id) + '">Not sent. Tap to try again</button>' : n.st ? '<small>Sending</small>' : en ? '<small>' + new Date(n.at).toLocaleTimeString('en-AU', { hour: 'numeric', minute: '2-digit' }) + '</small>' : '') + '</div>';
     }).join('');
   }
   function drawChat(end) {
@@ -1118,7 +1156,7 @@
   load();
   /* ---------- New version of this page? Pick it up by itself ----------
      Change BUILD every time this page is published. */
-  var BUILD = '2026-12-30-3';
+  var BUILD = '2026-12-30-4';
   var lastLook = 0, newBuild = '';
   function busy() {
     return rec || document.querySelector('.sheet-bd, .chat') || /^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '') ||
