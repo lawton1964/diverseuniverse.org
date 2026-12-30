@@ -494,14 +494,14 @@
   // The list has been looked at, so nothing already seen turns into a notification or an email
   var seenAt = {}, tells = {};
   function tellSeen() {
-    if (!key || !list || list.kind === 'person' || document.visibilityState !== 'visible') return;
-    var t = list.t, k = 'x' + (list.items || []).reduce(function (m, i) { return i.by !== 'them' && i.at > m ? i.at : m; }, ''); if (seenAt[t] === k) return; seenAt[t] = k;
+    if (!key || !list || document.visibilityState !== 'visible') return;
+    var t = list.t, k = 'x' + (list.kind === 'person' ? list.updated_at : (list.items || []).reduce(function (m, i) { var a = i.gave && i.gaveBy !== 'them' && i.gave > i.at ? i.gave : i.at; return (i.by !== 'them' || i.gave) && a > m ? a : m; }, '')); if (seenAt[t] === k) return; seenAt[t] = k;
     call({ action: 'list_seen', at: list.updated_at }).then(function (d) { if (d.status !== 200) { delete seenAt[t]; if (d.status === 401 || d.status === 400) seenAt[t] = k; return; } if (d.tell && d.tell !== (tells[t] || 'all')) { tells[t] = d.tell; alDraw(); } }).catch(function () { delete seenAt[t]; });
   }
   document.addEventListener('visibilitychange', tellSeen);
   function tellHtml(fromN) {
     if (!list || list.kind === 'person') return '';
-    return '<p style="margin-top:6px"><b>When ' + fromN + ' adds things</b></p><div class="tells" role="group" aria-label="When ' + fromN + ' adds things">' + [['all', 'All together'], ['mine', 'Only mine'], ['off', 'Off']].map(function (x) { return '<button type="button" class="chip" data-tell="' + x[0] + '" aria-pressed="' + ((tells[list.t] || 'all') === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>' +
+    return '<p style="margin-top:6px"><b>When ' + fromN + ' adds things or gives you a job</b></p><div class="tells" role="group" aria-label="When ' + fromN + ' adds things">' + [['all', 'All together'], ['mine', 'Only mine'], ['off', 'Off']].map(function (x) { return '<button type="button" class="chip" data-tell="' + x[0] + '" aria-pressed="' + ((tells[list.t] || 'all') === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>' +
       '<p class="small">' + (al.on ? 'You get one notification, a few minutes after they’ve finished.' : 'You get one email a day at most, and only if you haven’t looked.') + '</p>';
   }
   function alHtml() {
@@ -1118,7 +1118,7 @@
   load();
   /* ---------- New version of this page? Pick it up by itself ----------
      Change BUILD every time this page is published. */
-  var BUILD = '2026-12-30-2';
+  var BUILD = '2026-12-30-3';
   var lastLook = 0, newBuild = '';
   function busy() {
     return rec || document.querySelector('.sheet-bd, .chat') || /^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '') ||
