@@ -6,7 +6,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://rhozzzyfucjcswpienpb.supabase.co; connect-src https://rhozzzyfucjcswpienpb.supabase.co; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
   <meta name="referrer" content="no-referrer" />
   <meta name="robots" content="noindex, nofollow" />
-  <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#E9E2F2" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#2B2530" media="(prefers-color-scheme: dark)" />
   <meta name="color-scheme" content="light dark" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -142,6 +142,20 @@
     .toast.on { opacity: 1; }
     .hidden { display: none !important; }
     :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+    /* Sunrise, the same look as shared lists, invites and the app. Phones in dark mode keep Dusk. */
+    @media not all and (prefers-color-scheme: dark) {
+      :root { --bg: #FBDDDD; --soft: #FBE4E6; --line: rgba(44, 39, 51, 0.13); --text: #2C2733; --text2: #4B4454; --muted: #5E5667; --accent: #2C2733; --accent-soft: #F0EAF5; --grad: #2C2733; --coral: #FF9E7D; --late: #6B3A22; --late-soft: #FFE3D3; }
+      body { background: none; } body::before { content: ''; position: fixed; inset: 0; z-index: -1; background: linear-gradient(180deg, #E9E2F2 0%, #FBDDDD 48%, #FFE7CC 100%); }
+      .card, .chip { border-color: transparent; } .card.changed { border-color: #FF9E7D; }
+      .choice { background: #F0EAF5; border-color: transparent; } .choice[aria-pressed="true"][data-s="done"] { background: #FF9E7D; border-color: transparent; color: #2C1A14; }
+      input[type=text], input[type=date], textarea, select { background-color: #F0EAF5; border-color: transparent; }
+      .bar { background: linear-gradient(180deg, rgba(255, 231, 204, 0), #FFE7CC 34%); padding-top: 34px; border: 0; border-radius: 0; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; }
+      @media (min-width: 720px) { .bar { bottom: 0; } }
+      .send:disabled { opacity: 1; background: #A59DAB; }
+      .ask-open { background: #fff; border: 0; }
+      .toast { color: #fff; }
+    }
+    .toast { bottom: 136px; width: max-content; } body:has(#bar:not(.hidden)) { padding-bottom: 120px; } .card { border-radius: 24px; } .choice { min-height: 72px; border-radius: 20px; } .send { border-radius: 999px; } .box { border-radius: 9px; }
     @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
   </style>
 </head>
@@ -274,7 +288,7 @@
         const steps = it.steps || [];
         const doneN = steps.filter(stepDone).length;
         const g = it.group;
-        const eyebrow = it.kind === 'project' ? '🗂️ Project' : g ? `${g.kind === 'goal' ? '🎯' : '🗂️'} ${esc(g.name)}` : '';
+        const eyebrow = it.kind === 'project' ? 'Project' : g ? `${g.kind === 'goal' ? 'Goal' : 'Project'}: ${esc(g.name)}` : '';
         return `<section class="card ${e.touched ? 'changed' : ''} ${sent ? 'sent-card' : ''}" data-id="${esc(it.id)}" aria-label="${esc(it.title)}">
           ${eyebrow ? `<p class="eyebrow">${eyebrow}</p>` : ''}
           <h2 class="title">${esc(it.title)}</h2>
