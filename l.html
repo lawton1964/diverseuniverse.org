@@ -225,6 +225,7 @@
     .ch-dock textarea { flex: 1; min-width: 0; height: 44px; max-height: 132px; padding: 10px 6px 10px 14px; border: 0; background: none; color: inherit; font: inherit; font-size: 1rem; line-height: 24px; resize: none; } .ch-dock textarea:focus { outline: none; } .ch-send { flex: none; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%; background: var(--ink); color: #fff; cursor: pointer; }
     .ch-down { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); min-height: 42px; padding: 0 18px; border: 0; border-radius: 99px; background: #FF8F66; font-size: 0.92rem; font-weight: 800; white-space: nowrap; box-shadow: 0 4px 14px rgba(60, 35, 40, 0.2); cursor: pointer; }
     .note.mine { background: #FFC8B4; color: var(--ink); } .inotes .note { max-width: 88%; } .tc .see { align-self: flex-start; min-height: 44px; padding: 0 16px; border: 0; border-radius: 99px; background: var(--soft); font-weight: 700; font-size: 0.92rem; cursor: pointer; }
+    .tells { display: flex; flex-wrap: wrap; gap: 8px; } .tells .chip { min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; background: #F0EAF5; color: var(--ink); font: inherit; font-size: 0.95rem; font-weight: 600; } .tells .chip[aria-pressed="true"] { background: var(--ink); color: #fff; }
     .card.alb { border: 0; padding: 16px 18px; } #al-box:empty { display: none; }
   </style>
 </head>
@@ -490,18 +491,31 @@
     alSub().catch(function () { return null; }).then(function (s) { return call({ action: 'list_alerts', op: 'get', endpoint: s ? s.endpoint : '' }); }).then(function (d) { if (d.status === 200 && t === token) { al = d; alDraw(); } }).catch(function () {});
   }
   function bytes(b64) { var raw = atob((b64 + '==='.slice((b64.length + 3) % 4)).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(raw, function (c) { return c.charCodeAt(0); }); }
+  // The list has been looked at, so nothing already seen turns into a notification or an email
+  var seenAt = {}, tells = {};
+  function tellSeen() {
+    if (!key || !list || list.kind === 'person' || document.visibilityState !== 'visible') return;
+    var t = list.t, k = 'x' + (list.items || []).reduce(function (m, i) { return i.by !== 'them' && i.at > m ? i.at : m; }, ''); if (seenAt[t] === k) return; seenAt[t] = k;
+    call({ action: 'list_seen', at: list.updated_at }).then(function (d) { if (d.status !== 200) { delete seenAt[t]; if (d.status === 401 || d.status === 400) seenAt[t] = k; return; } if (d.tell && d.tell !== (tells[t] || 'all')) { tells[t] = d.tell; alDraw(); } }).catch(function () { delete seenAt[t]; });
+  }
+  document.addEventListener('visibilitychange', tellSeen);
+  function tellHtml(fromN) {
+    if (!list || list.kind === 'person') return '';
+    return '<p style="margin-top:6px"><b>When ' + fromN + ' adds things</b></p><div class="tells" role="group" aria-label="When ' + fromN + ' adds things">' + [['all', 'All together'], ['mine', 'Only mine'], ['off', 'Off']].map(function (x) { return '<button type="button" class="chip" data-tell="' + x[0] + '" aria-pressed="' + ((tells[list.t] || 'all') === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>' +
+      '<p class="small">' + (al.on ? 'You get one notification, a few minutes after they’ve finished.' : 'You get one email a day at most, and only if you haven’t looked.') + '</p>';
+  }
   function alHtml() {
     if (framed) return '';
     if (!al) return '';
     var fromN = esc(list.from || 'them');
-    var mail = al.on ? '' : '<p class="small">' + (al.mail ? 'Until then, we’ll email you when there’s a message, at most once an hour. <button type="button" class="linkbtn" data-al="mail-off">Stop the emails</button>' : 'Message emails are off. <button type="button" class="linkbtn" data-al="mail-on">Turn them back on</button>') + '</p>';
+    var mail = al.on ? '' : (al.mail ? tellHtml(fromN) : '') + '<p class="small">' + (al.mail ? 'Until then, we’ll email you when there’s a message, at most once an hour. If things are added, at most once a day. <button type="button" class="linkbtn" data-al="mail-off">Stop the emails</button>' : 'These emails are off. <button type="button" class="linkbtn" data-al="mail-on">Turn them back on</button>') + '</p>';
     var say = alMsg ? '<p role="status"><b>' + esc(alMsg) + '</b></p>' : '';
-    if (al.on) return say + '<p class="small">Message notifications are on for this device.</p>' +
-      [['show', 'Show the words on my lock screen'], ['changes', 'Tell me about every change too']].map(function (x) { return '<label class="alck"><input type="checkbox" data-al-set="' + x[0] + '"' + (al[x[0]] ? ' checked' : '') + '> ' + x[1] + '</label>'; }).join('') +
+    if (al.on) return say + '<p class="small">Notifications are on for this device.</p>' + tellHtml(fromN) +
+      [['show', 'Show the words on my lock screen'], ['changes', 'Tell me when things are ticked or changed too']].map(function (x) { return '<label class="alck"><input type="checkbox" data-al-set="' + x[0] + '"' + (al[x[0]] ? ' checked' : '') + '> ' + x[1] + '</label>'; }).join('') +
       '<button type="button" class="linkbtn" data-al="off" style="align-self:flex-start">Turn off</button>';
-    if (isIOS && !installed()) return '<p><b>Want to know when ' + fromN + ' sends a message?</b> Add this page to your Home Screen first. Open it from there and you can turn notifications on.</p>' + mail;
+    if (isIOS && !installed()) return '<p><b>Want to know when ' + fromN + ' sends a message or adds something?</b> Add this page to your Home Screen first. Open it from there and you can turn notifications on.</p>' + mail;
     if (!canPush) return mail;
-    return '<p><b>Want to know when ' + fromN + ' sends a message?</b></p><button type="button" class="btn" data-al="on"' + (alBusy ? ' disabled' : '') + ' style="align-self:flex-start">Turn on notifications</button>' + say + mail;
+    return '<p><b>Want to know when ' + fromN + ' sends a message or adds something?</b></p><button type="button" class="btn" data-al="on"' + (alBusy ? ' disabled' : '') + ' style="align-self:flex-start">Turn on notifications</button>' + say + mail;
   }
   function alDraw() { var b = document.getElementById('al-box'); if (b) { b.innerHTML = alHtml(); b.classList.toggle('hidden', !b.innerHTML); } }
   function alSend(s, show, changes) { var j = s.toJSON(); return call({ action: 'list_alerts', op: 'on', sub: { endpoint: j.endpoint, keys: j.keys }, tz: Intl.DateTimeFormat().resolvedOptions().timeZone, show: show, changes: changes }).then(function (d) { if (d.status !== 200) throw new Error('no'); al = d; }); }
@@ -517,6 +531,11 @@
     else p = call({ action: 'list_alerts', op: 'mail', mail: what === 'mail-on' }).then(function (d) { if (d.status !== 200) throw new Error('no'); al = Object.assign(d, { on: al.on }); });
     p.catch(function () { alMsg = 'That didn’t work. Check your connection and try again.'; }).then(function () { alBusy = false; alDraw(); });
   }
+  app.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-tell]'); if (!b) return; e.stopImmediatePropagation();
+    var t = list.t, was = tells[t] || 'all'; tells[t] = b.dataset.tell; alDraw();
+    call({ action: 'list_tell', tell: b.dataset.tell }).then(function (d) { if (d.status !== 200) throw new Error('no'); }).catch(function () { tells[t] = was; alMsg = 'That didn’t save. Try again.'; alDraw(); });
+  });
   app.addEventListener('click', function (e) { var b = e.target.closest('[data-al]'); if (b) { e.stopImmediatePropagation(); alAct(b.dataset.al); } });
   app.addEventListener('change', function (e) {
     var k = e.target.dataset.alSet; if (!k) return; var on = e.target.checked, was = al[k];
@@ -755,7 +774,7 @@
     }).join('') + '</div>';
     html += '<div id="al-box" class="card alb' + (al ? '' : ' hidden') + '">' + alHtml() + '</div>';
     app.innerHTML = html + invitesHtml(false) + TRY + ownHtml(false);
-    saveBind(); alLoad();
+    saveBind(); alLoad(); tellSeen();
     if (first) window.scrollTo(0, 0);
   }
   function report() { if (window.duReport) window.duReport({ kind: 'list', ref: token, about: '', block: 'You can also ask them to stop sharing, or ignore the list.', done: function (m) { showUndo(m, null); } }); }
@@ -1099,7 +1118,7 @@
   load();
   /* ---------- New version of this page? Pick it up by itself ----------
      Change BUILD every time this page is published. */
-  var BUILD = '2026-12-30-1';
+  var BUILD = '2026-12-30-2';
   var lastLook = 0, newBuild = '';
   function busy() {
     return rec || document.querySelector('.sheet-bd, .chat') || /^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || '') ||
