@@ -1,0 +1,13 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["P7Y692P29G.org.diverseuniverse.app"],
+        "components": [
+          { "/": "/e", "comment": "Event invites" },
+          { "/": "/l", "comment": "Shared lists" }
+        ]
+      }
+    ]
+  }
+}
