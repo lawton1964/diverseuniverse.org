@@ -241,8 +241,8 @@
     var status = me ? me.status : pick;
     var h = (framed ? '' : saved() && lists.length ? '<a class="linkish" href="/l">‹ Shared with you</a>' : BRAND) + '<section class="hero">' + EARS + '<small>' + esc(host) + ' invited you' + (invName ? ', ' + esc(invName) : '') + '</small><h1>' + esc(ev.name) + '</h1>' +
       (when() || ev.at_time ? '<p>' + esc([when(), ev.at_time].filter(Boolean).join(' · ')) + '</p>' : '') +
-      (ev.place ? '<div class="row">' + esc(ev.place) + '</div>' : '') +
-      '<div class="stats"><span>' + (c.going || 0) + ' going</span>' + (c.maybe ? '<span>' + c.maybe + ' maybe</span>' : '') + (c.open ? '<span>' + c.open + ' still to bring</span>' : '') + '</div></section>';
+      (ev.place ? '<div class="row">' + esc(ev.place) + '</div>' : ev.held_place && !(me && me.wait === 'no') ? '<div class="row">Address shows once ' + esc(host) + ' says yes</div>' : '') +
+      (ev.held ? '' : '<div class="stats"><span>' + (c.going || 0) + ' going</span>' + (c.maybe ? '<span>' + c.maybe + ' maybe</span>' : '') + (c.open ? '<span>' + c.open + ' still to bring</span>' : '') + '</div>') + '</section>';
     if (ev.link_shut && !me) { app.innerHTML = BRAND + '<section class="hero">' + EARS + '<small>' + esc(host) + ' invited people</small><h1>' + esc(ev.name) + '</h1></section><section class="card"><h2>This invite link has closed</h2><p class="note">' + esc(host) + ' set it to only work for a while. Ask them to send it again, and it’ll open for you.</p></section>' + tryBox(); return; }
     if ((ev.photos || []).length) h += '<section class="pics" aria-label="Photos">' + ev.photos.map(function (x) { return '<a href="' + esc(x.url) + '" target="_blank" rel="noopener"><img src="' + esc(x.url) + '" alt="Photo from ' + esc(host) + '" loading="lazy" /></a>'; }).join('') + '</section>';
     if (ev.cancelled) { app.innerHTML = h + '<p class="off">' + esc(host) + ' has cancelled this one.</p>' + tryBox(); return; }
@@ -252,8 +252,9 @@
     h += '<section class="card"><h2><span class="num ' + (me ? 'done' : '') + '">1</span>Are you coming?</h2><div class="opts" role="radiogroup" aria-label="Are you coming?">' +
       [['going', 'Yes'], ['maybe', 'Maybe'], ['no', 'Can’t']].map(function (o) { return '<button type="button" role="radio" aria-checked="' + (status === o[0]) + '" class="' + (status === o[0] ? 'on' : '') + '" data-st="' + o[0] + '">' + o[1] + '</button>'; }).join('') + '</div>' +
       (ev.approve && !me && !invName ? '<p class="note">' + esc(host) + ' approves new guests, so your reply waits for their OK.</p>' : '') +
-      (!me || pick ? '<input type="text" id="nm" maxlength="40" autocomplete="given-name" placeholder="Your name, so ' + esc(host) + ' knows" value="' + esc(me ? me.name : invName || myName) + '" />' + (me && me.has_email ? '' : '<input type="email" id="em" maxlength="120" autocomplete="email" inputmode="email" placeholder="Your email' + (ev.need_email ? '' : ' (optional)') + '" value="' + esc(myEmail) + '" /><p class="note em-why">' + (ev.need_email ? esc(host) + ' asks guests for an email. It ties this invite to you, so it shows up in your Diverse Universe app.' : 'Add it and this invite shows up in your Diverse Universe app, with any others.') + ' ' + esc(host) + ' won’t see it.</p>') + '<button type="button" class="go" data-go>' + (me ? 'Update my reply' : 'Send my reply') + '</button>' : '<p class="note">Thanks, ' + esc(me.name) + '. ' + (waiting ? '' : me.status === 'going' ? 'See you there!' : me.status === 'maybe' ? 'Let ' + esc(host) + ' know when you’re sure.' : 'Sorry you can’t make it.') + ' Tap above to change it.</p>' + (waiting ? '<p class="note wait">Waiting for ' + esc(host) + ' to approve you. You can pick something to bring and chat once you’re in.</p>' : '')) +
+      (invName && (!ev.need_email || ev.me.has_email) ? '<p class="note">One tap and ' + esc(host) + ' knows. You can change it later.</p>' : !me || pick ? '<input type="text" id="nm" maxlength="40" autocomplete="given-name" placeholder="Your name, so ' + esc(host) + ' knows" value="' + esc(me ? me.name : invName || myName) + '" />' + (me && me.has_email ? '' : '<input type="email" id="em" maxlength="120" autocomplete="email" inputmode="email" placeholder="Your email' + (ev.need_email ? '' : ' (optional)') + '" value="' + esc(myEmail) + '" /><p class="note em-why">' + (ev.need_email ? esc(host) + ' asks guests for an email. It ties this invite to you, so it shows up in your Diverse Universe app.' : 'Add it and this invite shows up in your Diverse Universe app, with any others.') + ' ' + esc(host) + ' won’t see it.</p>') + '<button type="button" class="go" data-go>' + (me ? 'Update my reply' : 'Send my reply') + '</button>' : '<p class="note">Thanks, ' + esc(me.name) + '. ' + (waiting ? '' : me.status === 'going' ? 'See you there!' : me.status === 'maybe' ? 'Let ' + esc(host) + ' know when you’re sure.' : 'Sorry you can’t make it.') + ' Tap above to change it.</p>' + (waiting ? '<p class="note wait">Waiting for ' + esc(host) + ' to approve you. You can pick something to bring and chat once you’re in.</p>' : '')) +
       '</section>';
+    if (invName) h += '<p class="note" style="text-align:center">This invite is just for ' + esc(invName) + '. Not you? Ask ' + esc(host) + ' for your own.</p>';
     h += keepCard();
     // Step 3: something to bring
     var canAdd = me && !waiting && me.status !== 'no';
@@ -323,7 +324,8 @@
     var st = t.closest('[data-st]');
     if (st) {
       pick = st.dataset.st;
-      if (ev.me && ev.me.status !== 'invited') { op({ type: 'reply', status: pick, name: ev.me.name }, function () { pick = ''; toast('Reply updated'); }); return; }
+      // Their own link already says who they are, so one tap is the whole reply
+      if (ev.me && (ev.me.status !== 'invited' || !ev.need_email || ev.me.has_email)) { op({ type: 'reply', status: pick, name: ev.me.name }, function () { pick = ''; toast('Thanks! ' + (ev.host_name || 'Your host') + ' will see it'); }); return; }
       render(); var n = document.getElementById('nm'); if (n && !n.value) n.focus(); return;
     }
     if (t.closest('[data-go]')) {
@@ -365,5 +367,6 @@
 })();
 </script>
 <script src="/report.js" defer></script>
+<script src="/open.js" defer></script>
 </body>
 </html>
