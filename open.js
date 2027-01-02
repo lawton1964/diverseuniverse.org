@@ -1,14 +1,15 @@
 /* "Open in the app", for anyone who already has Diverse Universe. Facebook, Messenger, Instagram and others open links in
-   their own browser and never hand them to an app, so people need a button. Used by /e and /l */
+   their own browser and never hand them to an app, so people need a button. Used by /e, /l and /c */
 (function () {
   var UA = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), android = /Android/.test(UA);
   var solo = navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
   if (window.top !== window.self || solo || (!ios && !android)) return;
-  var page = (/^\/([el])(?:\.html)?$/.exec(location.pathname) || [])[1], hash = location.hash;
+  var page = (/^\/([elc])(?:\.html)?$/.exec(location.pathname) || [])[1], hash = location.hash;
   var tok = (/^#([A-Za-z0-9_-]{20,64})(?=$|[~&])/.exec(hash) || [])[1] || (page === 'l' && (/[?&]list=([A-Za-z0-9_-]{20,64})(?=$|&)/.exec(location.search) || [])[1]);
   if (!page || !tok || /~stop$/.test(hash)) return;
+  if (page === 'c' && ios) return; // the iPhone app can't open these until its next update
   // Only what was in the link they were sent: the page makes up its own guest id, and the app shouldn't use that one
-  var gid = page === 'e' ? (/~([A-Za-z0-9_-]{12,40})(?=$|[&~])/.exec(hash) || [])[1] : '', key = page === 'l' ? (/[#&]k=([A-Za-z0-9_-]{30,80})(?=$|&)/.exec(hash) || [])[1] : '';
+  var gid = page !== 'l' ? (/~([A-Za-z0-9_-]{12,64})(?=$|[&~])/.exec(hash) || [])[1] : '', key = page === 'l' ? (/[#&]k=([A-Za-z0-9_-]{30,80})(?=$|&)/.exec(hash) || [])[1] : '';
   var path = '/' + page + '#' + tok + (gid ? '~' + gid : '') + (key ? '&k=' + key : ''), here = 'https://diverseuniverse.org' + path;
   var KEY = 'du_open_tried', tried = 0; try { tried = Number(sessionStorage.getItem(KEY)) || 0; sessionStorage.removeItem(KEY); } catch (e) {}
   var bar = document.createElement('div'); bar.id = 'open-app';

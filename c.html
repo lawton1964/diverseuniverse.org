@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://rhozzzyfucjcswpienpb.supabase.co; connect-src 'self' https://rhozzzyfucjcswpienpb.supabase.co; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'" />
+  <meta name="referrer" content="no-referrer" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#E9E2F2" />
+  <meta name="color-scheme" content="light" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Costs" />
+  <link rel="apple-touch-icon" href="/icons/maxi-apple-touch-icon.png" />
+  <link rel="icon" href="/icons/maxi-favicon-32.png" />
+  <title>Shared costs</title>
+  <meta property="og:title" content="Shared costs" />
+  <meta property="og:description" content="Add what you paid and see who owes who. No app needed." />
+  <meta property="og:image" content="https://diverseuniverse.org/icons/maxi-512.png" />
+  <style>
+    @font-face { font-family: 'DM Sans'; src: url('/DMSans.woff2') format('woff2'); font-weight: 400 800; font-display: swap; }
+    :root { --coral: #FFA898; --ink: #33211E; --ink2: #5A4540; --muted: #7A6560; --line: #E9E3E6; --soft: #FFF2EF; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: #FFFFFF; color: var(--ink); font-family: 'DM Sans', system-ui, sans-serif; font-size: 17px; line-height: 1.5; -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%; }
+    main { max-width: 560px; margin: 0 auto; padding: 18px 18px 60px; display: flex; flex-direction: column; gap: 16px; }
+    button, input { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    .brand { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; font-weight: 700; color: var(--ink2); text-decoration: none; }
+    .brand img { width: 26px; height: 26px; border-radius: 8px; }
+    .hero { position: relative; margin-top: 46px; background: var(--coral); border-radius: 26px; padding: 22px 20px 20px; }
+    .ears { position: absolute; right: 34px; bottom: 100%; overflow: hidden; pointer-events: none; }
+    .ears-out { fill: #FFFFFF; stroke: var(--ink); stroke-width: 3; }
+    .ears-in { fill: #FFA898; }
+    .hero small { display: block; font-size: 0.8rem; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; opacity: 0.75; }
+    .hero h1 { margin: 4px 0 0; font-size: 1.9rem; line-height: 1.1; letter-spacing: -0.02em; font-weight: 800; }
+    .hero p { margin: 10px 0 0; font-weight: 600; }
+    .hero .row { display: flex; gap: 8px; align-items: center; margin-top: 6px; font-weight: 600; }
+    .stats { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+    .stats span { padding: 5px 11px; border-radius: 99px; background: rgba(255,255,255,0.6); font-size: 0.86rem; font-weight: 700; }
+    .card { border: 1.5px solid var(--line); border-radius: 20px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .card h2 { margin: 0; font-size: 1.05rem; display: flex; align-items: center; gap: 10px; }
+    .num { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--ink); color: #FFFFFF; font-size: 0.82rem; display: grid; place-items: center; }
+    .num.done { background: #2E9E6B; }
+    .opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .opts button { min-height: 52px; border-radius: 14px; border: 1.5px solid var(--line); background: #FFFFFF; font-weight: 800; }
+    .opts button.on { background: var(--ink); border-color: var(--ink); color: #FFFFFF; }
+    input[type=text] { width: 100%; min-height: 50px; border-radius: 14px; border: 1.5px solid var(--line); padding: 0 14px; font-size: 1rem; outline: none; }
+    input[type=text]:focus { border-color: var(--ink); }
+    input[type=email] { width: 100%; min-height: 50px; margin-top: 10px; border-radius: 14px; border: 1.5px solid var(--line); padding: 0 14px; font-size: 1rem; outline: none; }
+    input[type=email]:focus { border-color: var(--ink); }
+    .em-why { margin: 6px 2px 0; font-size: .88rem; }
+    .go { min-height: 52px; border: 0; border-radius: 14px; background: var(--ink); color: #FFFFFF; font-weight: 800; font-size: 1rem; }
+    .go:disabled { opacity: 0.5; }
+    .bring { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; border: 1.5px solid var(--line); }
+    .bring div { flex: 1; min-width: 0; }
+    .bring b { display: block; }
+    .bring small { color: var(--muted); font-size: 0.82rem; }
+    .bring small.need { color: #B45A1E; font-weight: 700; }
+    .bring button { flex: none; min-height: 40px; padding: 0 14px; border-radius: 99px; border: 1.5px solid var(--ink); background: #FFFFFF; font-weight: 800; font-size: 0.88rem; }
+    .bring button.on { background: var(--ink); color: #FFFFFF; }
+    .bring.taken { background: var(--soft); border-color: transparent; }
+    .bring button.x { min-height: 36px; width: 36px; padding: 0; border: 0; font-size: 1.3rem; color: var(--muted); background: none; }
+    .people { display: flex; flex-wrap: wrap; gap: 6px; }
+    .people span { padding: 6px 11px; border-radius: 99px; border: 1.5px solid var(--line); font-size: 0.88rem; font-weight: 600; }
+    .people span.maybe { border-style: dashed; color: var(--ink2); }
+    .msg { max-width: 85%; padding: 8px 12px; border-radius: 14px; border: 1.5px solid var(--line); font-size: 0.95rem; }
+    .msg small { display: block; font-size: 0.74rem; font-weight: 700; color: var(--muted); }
+    .msg.me { align-self: flex-end; background: var(--soft); border-color: transparent; }
+    .say { display: flex; gap: 8px; }
+    .say input { flex: 1; }
+    .say button { flex: none; padding: 0 16px; border-radius: 14px; border: 0; background: var(--ink); color: #FFFFFF; font-weight: 800; }
+    .note { font-size: 0.9rem; color: var(--muted); margin: 0; }
+    .pics { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -18px; padding: 0 18px; }
+    .pics a { flex: none; scroll-snap-align: start; }
+    .pics img { display: block; height: 180px; width: auto; max-width: 78vw; object-fit: cover; border-radius: 16px; }
+    .pics a:only-child img { width: 100%; max-width: 100%; height: auto; max-height: 320px; }
+    .pics a:only-child { flex: 1; }
+    .al { border-top: 1.5px solid var(--line); padding-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+    .linkish { background: none; border: 0; padding: 0; text-decoration: underline; align-self: flex-start; cursor: pointer; }
+    a.card.inv { text-decoration: none; color: inherit; gap: 2px; }
+    .keep-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+    .keep-btns .go { flex: 1 1 100%; }
+    .go.ghost { background: #FFFFFF; color: var(--ink); border: 1.5px solid var(--ink); display: grid; place-items: center; text-decoration: none; }
+    a.go { display: grid; place-items: center; text-decoration: none; }
+    .steps { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; }
+    .linkish { color: var(--ink2); font-weight: 700; font-size: 0.9rem; }
+    .note.wait { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: #FFE6DC; color: #33211E; }
+    .off { background: var(--soft); border-radius: 16px; padding: 14px; font-weight: 700; }
+    .try { background: var(--soft); border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 8px; }
+    .try b { font-size: 1.05rem; }
+    .try a { align-self: flex-start; padding: 11px 18px; border-radius: 14px; background: var(--coral); color: var(--ink); font-weight: 800; text-decoration: none; }
+    .toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--ink); color: #FFFFFF; padding: 11px 18px; border-radius: 14px; font-weight: 700; font-size: 0.92rem; max-width: calc(100vw - 32px); }
+    .hidden { display: none !important; }
+    .msg small { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .mact { margin-left: auto; display: inline-flex; gap: 4px; }
+    .mini { min-height: 28px; padding: 2px 9px; border-radius: 8px; border: 1px solid rgba(51,33,30,.18); background: transparent; color: inherit; font: inherit; font-size: .75rem; font-weight: 700; cursor: pointer; }
+    .msg.hid { opacity: .7; font-style: italic; }
+
+    /* ---------- The app's own look: Sunrise ---------- */
+    :root { --ink: #2C2733; --ink2: #4B4454; --muted: #5E5667; --line: rgba(44, 39, 51, 0.13); --soft: #FBE4E6; --go: #FF9E7D; --goink: #2C1A14; }
+    html { background: #FBDDDD; } body { background: none; }
+    body::before { content: ''; position: fixed; inset: 0; z-index: -1; background: linear-gradient(180deg, #E9E2F2 0%, #FBDDDD 48%, #FFE7CC 100%); }
+    .hero { background: #fff; box-shadow: 0 10px 26px rgba(60, 35, 40, 0.10); }
+    .card { background: #fff; border-color: transparent; }
+    .own { background: #fff; border: 0; border-radius: 26px; padding: 20px 0 0 20px; display: grid; grid-template-columns: minmax(0, 1fr) 128px; gap: 0 14px; overflow: hidden; box-shadow: 0 10px 26px rgba(60, 35, 40, 0.10); }
+    .own h2 { margin: 0; font-size: 1.3rem; line-height: 1.2; letter-spacing: -0.01em; } .own p { margin: 8px 0 0; color: var(--ink2); font-size: 0.96rem; }
+    .own ul { margin: 10px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: 0.94rem; font-weight: 600; } .own li { display: flex; gap: 8px; } .own li svg { flex: none; margin-top: 3px; }
+    .own .pic { grid-column: 2; grid-row: 1 / span 2; align-self: end; height: 198px; overflow: hidden; border: 5px solid var(--ink); border-bottom: 0; border-radius: 24px 24px 0 0; margin-right: 18px; } .own .pic img { display: block; width: 100%; }
+    .own .do { grid-column: 1 / -1; padding: 14px 20px 18px 0; display: flex; flex-direction: column; align-items: center; gap: 2px; background: #fff; position: relative; }
+    .own .do a, .own .do button.main { width: 100%; min-height: 54px; display: grid; place-items: center; border: 0; border-radius: 16px; background: var(--go); color: var(--goink); font-weight: 800; font-size: 1.05rem; text-decoration: none; cursor: pointer; }
+    .stats span, .bring.taken, .msg.me { background: var(--soft); } .num { background: var(--soft); color: var(--ink); } .num.done { background: #2E9E6B; color: #fff; }
+    .opts button { background: var(--soft); border-color: transparent; } .opts button.on { background: var(--ink); } .go { background: var(--go); color: var(--goink); } .go.ghost { background: #fff; color: var(--ink); }
+    .hero { padding: 24px 22px 22px; } .hero h1 { font-size: 2.1rem; } .hero small { letter-spacing: 0; text-transform: none; font-size: 0.95rem; font-weight: 700; } .off, a.card.inv { background: #fff; }
+  
+    .bal { font-size: 2.6rem; font-weight: 800; line-height: 1.1; letter-spacing: -.02em; margin: 2px 0 0; }
+    .r { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1.5px solid var(--line); } .r:first-of-type { border-top: 0; } .r div { flex: 1; min-width: 0; overflow-wrap: anywhere; } .r b { display: block; } .r small { color: var(--muted); } .r strong { white-space: nowrap; }
+    .r button { flex: none; min-height: 44px; padding: 0 14px; border-radius: 99px; border: 1.5px solid var(--ink); background: #fff; font-weight: 800; font-size: .88rem; } .r button.x { width: 44px; padding: 0; border: 0; font-size: 1.3rem; color: var(--muted); }
+    .add { display: grid; grid-template-columns: 1fr 110px; gap: 8px; } .add .go { grid-column: 1 / -1; }
+    .err { min-height: 1.5em; margin: 0; color: #A5371F; font-weight: 600; } .err:empty { display: none; } button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid #B45A1E; outline-offset: 2px; }
+  </style>
+</head>
+<body>
+<main id="main"><p class="note">Opening…</p></main>
+<div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+<script>
+(function () {
+  var API = 'https://rhozzzyfucjcswpienpb.supabase.co/functions/v1/costs', KEY_PUB = "'sb_publishable_7dUKGv8MFs8Tc0PHEzz3YA_MGIvw10K'", m = /^#([A-Za-z0-9_-]{20,64})~([A-Za-z0-9_-]{20,64})$/.exec(location.hash), g = null, busy = false, draft = { t: '', a: '' }, err = '', sure = '';
+  var main = document.getElementById('main');
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function $(c) { return '$' + (c / 100).toLocaleString('en-AU', { minimumFractionDigits: c % 100 ? 2 : 0, maximumFractionDigits: 2 }); }
+  function nm(p) { if (p === g.me) return 'You'; var x = g.people.filter(function (y) { return y.pid === p; })[0]; return x ? x.name : 'Someone'; }
+  function today() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+  function toast(t) { var el = document.getElementById('toast'); el.textContent = t; el.classList.remove('hidden'); clearTimeout(toast.t); toast.t = setTimeout(function () { el.classList.add('hidden'); }, 2600); }
+  function call(body) { return fetch(API, { method: 'POST', headers: { 'content-type': 'application/json', apikey: KEY_PUB }, body: JSON.stringify(Object.assign({ token: m[1], key: m[2] }, body)) }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok) { var e = new Error(d.error || r.status); e.status = r.status; throw e; } g = d.group; return d; }); }); }
+  function shut(t) { main.innerHTML = '<a class="brand" href="/"><img src="/icons/maxi-192.png" alt="" />Diverse Universe</a><section class="card"><h1 style="margin:0;font-size:1.4rem">' + t + '</h1><p class="note">Ask whoever sent it for a new link.</p></section>'; }
+  function render() {
+    var me = g.people.filter(function (p) { return p.pid === g.me; })[0], b = me.bal, n = g.people.length;
+    main.innerHTML = '<a class="brand" href="/"><img src="/icons/maxi-192.png" alt="" />Diverse Universe</a>' +
+      '<section class="hero" style="margin-top:0"><small>Shared costs</small><h1>' + esc(g.name) + '</h1><p>' + esc(['You'].concat(g.people.filter(function (p) { return p.pid !== g.me; }).map(function (p) { return p.name; })).join(', ').replace(/, ([^,]*)$/, ' and $1')) + '</p><p style="margin-top:16px">' + (b > 0 ? 'You’re owed' : b < 0 ? 'You owe' : g.costs.length ? 'You’re all square' : 'No costs yet') + '</p>' + (b ? '<p class="bal">' + $(Math.abs(b)) + '</p>' : '') + '</section>' +
+      (g.pay.length ? '<section class="card"><h2>To square up</h2><div>' + g.pay.map(function (p) { var k = p.from + ':' + p.to + ':' + p.a; return '<div class="r"><div><b>' + esc(nm(p.from)) + (p.from === g.me ? ' pay ' : ' pays ') + esc(p.to === g.me ? 'you' : nm(p.to)) + '</b><small>' + $(p.a) + '</small></div>' + (p.mine ? '<button type="button" data-paid="' + k + '">' + (sure === k ? 'Yes, it’s paid' : 'Mark paid') + '</button>' : '') + '</div>'; }).join('') + '</div><p class="note">No money moves through here. Pay each other the way you usually do, then mark it paid.</p></section>' : '') +
+      '<section class="card"><h2>Add what you paid</h2><form class="add" id="add"><input type="text" id="t" maxlength="80" placeholder="What for" aria-label="What it was for" autocomplete="off" value="' + esc(draft.t) + '" /><input type="text" id="a" inputmode="decimal" maxlength="12" placeholder="$" aria-label="Amount in dollars" autocomplete="off" value="' + esc(draft.a) + '" /><button class="go" type="submit"' + (busy ? ' disabled' : '') + '>Add it</button></form><p class="err" role="alert">' + esc(err) + '</p></section>' +
+      (g.costs.length ? '<section class="card"><h2>Costs, ' + $(g.total) + ' all up</h2><div>' + g.costs.map(function (c) { return '<div class="r"><div><b>' + esc(c.t) + '</b><small>' + esc(nm(c.by)) + ' paid, split ' + n + ' ways</small></div><strong>' + $(c.a) + '</strong>' + (c.mine ? '<button type="button" class="x" data-del="' + esc(c.id) + '" aria-label="Remove ' + esc(c.t) + '">' + (sure === c.id ? '✓' : '×') + '</button>' : '') + '</div>'; }).join('') + '</div></section>' : '') +
+      (g.settled.length ? '<section class="card"><h2>Paid back</h2><div>' + g.settled.map(function (s) { return '<div class="r"><div><b>' + esc(nm(s.from)) + ' paid ' + esc(s.to === g.me ? 'you' : nm(s.to)) + '</b></div><strong>' + $(s.a) + '</strong>' + (s.mine ? '<button type="button" class="x" data-undo="' + esc(s.id) + '" aria-label="Undo this payment">×</button>' : '') + '</div>'; }).join('') + '</div></section>' : '') +
+      '<p class="note">This link is just for ' + esc(me.name) + '. Anyone who has it can add costs as you, so keep it to yourself.</p>';
+  }
+  var SAY = { changed: 'The amounts have changed. Have another look.', not_yours: 'Only the person who added it can change that.', too_many: 'That’s as many costs as a group can hold.' };
+  function op(o, said) { if (busy) return; busy = true; err = ''; sure = ''; call({ action: 'g_op', op: o }).then(function () { if (o.type === 'add') draft = { t: '', a: '' }; toast(said); }).catch(function (e) { if (e.status === 404) { g = null; shut('This link doesn’t work any more'); return; } err = SAY[e.message] || 'That didn’t save. Check your connection and try again.'; if (e.message === 'changed') setTimeout(load, 50); }).then(function () { busy = false; if (g) render(); }); }
+  function load(quiet) { return call({ action: 'g_get' }).then(function () { if (quiet && document.activeElement && document.activeElement.tagName === 'INPUT') return; render(); }).catch(function (e) { if (e.status === 404) { g = null; shut('This link doesn’t work any more'); } else if (!g) { main.innerHTML = '<section class="card"><p class="note">Couldn’t open this. Check your connection.</p><button type="button" class="go" data-again>Try again</button></section>'; } }); }
+  main.addEventListener('input', function (e) { if (e.target.id === 't') draft.t = e.target.value; if (e.target.id === 'a') draft.a = e.target.value; });
+  main.addEventListener('submit', function (e) { e.preventDefault(); var t = draft.t.trim(), a = Math.round(parseFloat(draft.a.replace(/[^\d.]/g, '')) * 100); if (!t || !(a > 0) || a > 1e9) { err = t ? 'Add the amount.' : 'Add what it was for.'; render(); document.getElementById(t ? 'a' : 't').focus(); return; } op({ type: 'add', t: t, a: a, d: today() }, 'Added'); });
+  main.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return; if (b.hasAttribute('data-again')) { load(); return; }
+    var p = b.getAttribute('data-paid'), d = b.getAttribute('data-del'), u = b.getAttribute('data-undo');
+    if (p) { if (sure !== p) { sure = p; render(); return; } var x = p.split(':'); op({ type: 'paid', from: x[0], to: x[1], a: Number(x[2]) }, 'Marked as paid'); }
+    else if (d) { if (sure !== d) { sure = d; render(); toast('Tap again to remove it'); return; } op({ type: 'del', id: d }, 'Removed'); }
+    else if (u) op({ type: 'unpaid', id: u }, 'Payment undone');
+  });
+  if (!m) { shut('This link is missing a bit'); return; }
+  load(); setInterval(function () { if (document.visibilityState === 'visible' && !busy && g && !sure) load(true); }, 20000);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && g) load(true); });
+})();
+</script>
+<script src="/report.js" defer></script>
+<script src="/open.js" defer></script>
+</body>
+</html>

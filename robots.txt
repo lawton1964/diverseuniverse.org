@@ -2,5 +2,7 @@ User-agent: *
 Disallow: /r.html
 Disallow: /l.html
 Disallow: /l$
+Disallow: /c.html
+Disallow: /c$
 
 Sitemap: https://diverseuniverse.org/sitemap.xml
